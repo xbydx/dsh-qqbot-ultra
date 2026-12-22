@@ -1,4 +1,4 @@
-# dsh-im-qqbot 组合配置示例
+# qqbot-ultra 组合配置示例
 #
 # 运行: pnpm dsh --config ./cordis.yml
 #
@@ -94,7 +94,7 @@
 
 # ── QQ Bot IM 驱动 ──
 - id: im-qqbot
-  name: '@tencent-connect/dsh-qqbot'
+  name: 'qqbot-ultra'
   config:
     appId: ${QQBOT_APPID}
     appSecret: ${QQBOT_SECRET}
