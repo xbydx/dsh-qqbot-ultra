@@ -1,248 +1,250 @@
 <div align="center">
 
-<img width="120" src="https://img.shields.io/badge/🤖-QQ_Bot-blue?style=for-the-badge" alt="QQ Bot" />
+<img width="120" src="https://img.shields.io/badge/🤖-QQBot_Ultra-2b6cff?style=for-the-badge" alt="QQBot Ultra" />
 
-**基于 [deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) (dsh) 的 QQ Bot 插件，将 DeepSeek AI 助手接入 QQ 私聊与群聊。**
+# QQBot Ultra
 
-[![npm version](https://img.shields.io/npm/v/@tencent-connect/dsh-qqbot)](https://www.npmjs.com/package/@tencent-connect/dsh-qqbot)
+**基于 [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6 的多机器人增强版 DSH 插件。让多个 QQ 机器人同时在线，把 DeepSeek Harness 接入 QQ 私聊和群聊。**
+
+[![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/tencent-connect/dsh-qqbot)](https://github.com/tencent-connect/dsh-qqbot)
-[![GitHub forks](https://img.shields.io/github/forks/tencent-connect/dsh-qqbot?style=social)](https://github.com/tencent-connect/dsh-qqbot/forks?include=active)
-[![QQ Bot](https://img.shields.io/badge/QQ_Bot-API_v2-red)](https://bot.q.qq.com/wiki/)
+[![GitHub](https://img.shields.io/badge/GitHub-xbydx%2Fdsh-qqbot--ultra-181717)](https://github.com/xbydx/dsh-qqbot-ultra)
 
-<br/>
-
-**[English](./README_EN.md) | 简体中文**
-
-扫码加入 QQ 群 / 频道
-
-<table>
-<tr>
-<td align="center" width="50%"><img src="./assets/docs/qqgroup.jpg" height="360" alt="QQ 群二维码" /><br /><b>QQ 开发者交流群</b><br /><sub>1群: 1032635674 · 2群: 1056948758</sub></td>
-<td align="center" width="50%"><img src="./assets/docs/qqchannel.jpg" height="360" alt="QQ 频道二维码" /><br /><b>QQ 开发者社区频道</b><br /><sub>频道号: 20dnumts4z</sub></td>
-</tr>
-</table>
+[English](./README_EN.md) | 简体中文
 
 </div>
 
-## 架构
+---
 
-```
-QQ 用户 → QQ WebSocket → dsh-qqbot → ctx.agents → dsh agent loop → LLM
-                                 ↑                           │
-                                 └── session/event ──────────┘
-                                       (assistant reply → QQ sendMarkdown)
-```
+## 这是什么？
+
+**QQBot Ultra** 是 DeepSeek Harness（DSH）的 QQ 机器人插件，基于腾讯官方 `@tencent-connect/dsh-qqbot` 0.5.6 修改而来。
+
+它在原版能力之上加入了**多机器人管理**：你可以在 DSH 侧边栏里同时连接多个 QQ 机器人，每个机器人使用自己的 AppID / AppSecret 接入 QQ；它们会同时在线，可以分别用于不同的群、频道或私聊场景。
+
+- **多机器人同时在线**：同时连接多个 QQ 机器人，不是切换登录，而是全部保持在线、各自收发消息。
+- **一个面板统一管理**：列表里可以添加、重命名、选择、删除机器人，并查看在线状态。
+- **按机器人独立配置**：选中哪个机器人，下方设置面板就配置哪个；服务范围、模型、提示词、消息处理方式等都可以分别设置。
+- **保留原版全部聊天能力**：私聊/群聊、流式回复、上下文会话、视觉理解、文件发送、审批与提问按钮、主动推送、访问控制等。
+
+> QQBot Ultra 是社区增强版，不是腾讯官方发布的版本。上游版权与 MIT 许可归原项目所有。
+
+---
+
+## 功能亮点
+
+### 多机器人管理
+
+进入侧边栏 **QQBot Ultra**，页面顶部会显示当前选中机器人的 **Logo、名称和「切换机器人」按钮**。
+
+点击「切换机器人」打开 **管理 QQ 机器人** 面板：
+
+| 操作 | 说明 |
+|------|------|
+| 添加机器人 | 填写名称、AppID、AppSecret，点击「添加并连接」；保存后机器人立即上线并出现在列表。 |
+| 查看状态 | 列表每项显示名称、AppID 和在线状态。 |
+| 选择机器人 | 点击「选择」后，下方设置面板会切换到该机器人；其它机器人仍保持在线。 |
+| 重命名 | 可修改主机器人和额外机器人的显示名称。 |
+| 删除机器人 | 可删除额外机器人并断开连接；主机器人不能删除（可更换凭据或解绑）。 |
+
+> 每个额外机器人都需要先在 QQ 开放平台创建一个独立的机器人应用，并拿到属于它自己的 **AppID** 和 **AppSecret**。同一个 AppID 不能重复添加。
+
+### 继承原版能力
+
+- **私聊与群聊**：QQ 群、私聊均可对话；每个私聊用户或群聊各自使用独立会话上下文。
+- **群聊 @ 开关**：「群聊仅回复 @机器人的消息」可开启或关闭。
+- **流式输出**：私聊可按设置流式发送回复。
+- **消息处理方式**：支持「排队」（当前任务结束后处理新消息）与「插话」（立即补充到当前任务）。
+- **斜杠命令**：会话管理、模型切换、状态查询等。
+- **视觉理解**：配合视觉模型分析 QQ 消息中的图片。
+- **文件发送**：通过 `qqbot_send_file` 将本地文件发送给 QQ 用户，默认启用路径白名单。
+- **提问与审批**：支持内联按钮和审批请求，可在 QQ 里完成选择或确认。
+- **访问控制**：私聊、群聊、命令分别支持「所有人 / 白名单 / 关闭」。
+- **主动推送**：定时任务等非 QQ 入站回合可以主动把结果推送到 QQ。
+- **二维码/凭据绑定**：首次使用可扫码绑定，凭据保存到 DSH profile。
+
+### 相比上游 0.5.6 的改动
+
+- 新增完整的**多机器人管理器**与顶部机器人切换栏，可同时运行多个机器人。
+- 新增 `<profileDir>/qqbot-bots.json` 持久化额外机器人配置（文件权限 0600）。
+- 每个机器人拥有独立的会话路由、连接状态与配置覆盖。
+- 修复重命名机器人时的「无效的请求信封」错误。
+- 修复额外机器人读取主机器人配置做 AppID 校验，导致 QQ 群收到 `AccessConfigConflict` 内部错误的问题。
+- 优化添加机器人后的反馈：立即提示并刷新列表，同时让新机器人连接上线。
+- 修正添加机器人表单的输入框对齐与宽度。
+- 包名、插件标识与界面标题改为 **QQBot Ultra**（npm 包名 `dsh-qqbot-ultra`）。
+
+---
 
 ## 安装
 
-### 方式一：桌面版安装（推荐）
+### 方式一：DSH 桌面端（推荐）
 
-无需命令行，全程在应用内完成：
+1. 打开 DSH，进入左侧栏 **插件**（或插件市场）。
+2. 选择从 npm / 插件市场添加，输入包名并安装：
 
-1. **安装**：左侧栏点击「插件」→「添加插件」→ 输入 `@tencent-connect/dsh-qqbot@latest` → 安装并立即启动
+   ```text
+   dsh-qqbot-ultra
+   ```
 
-<img src="./assets/docs/install.png" alt="端内添加插件" width="560" />
+3. 安装完成后，侧边栏会出现 **QQBot Ultra** 入口。
+4. 如果之前装过旧版 QQ 机器人插件（`@tencent-connect/dsh-qqbot` 或旧名称 `qqbot-ultra`），**请先停用旧插件**，避免两个插件同时占用 `im-qqbot`。
 
-2. **连接**：左下角头像 → 设置 →「QQ 机器人」→ 手机 QQ 扫码连接
-
-<img src="./assets/docs/setting.png" alt="设置页扫码连接" width="560" />
-
-扫码成功后凭据自动保存，后续启动无需再次扫码。
-
-### 方式二：手动执行
+### 方式二：命令行安装到 profile
 
 ```bash
-# 安装到 profile
-npx @deepseek-ai/dsh plugin --profile qqbot add @tencent-connect/dsh-qqbot
-
-# 启动
-npx @deepseek-ai/dsh --profile qqbot
+npx @deepseek-ai/dsh plugin --profile <你的profile名> add dsh-qqbot-ultra
+npx @deepseek-ai/dsh --profile <你的profile名>
 ```
 
-首次启动时，插件检测到凭据未配置会自动进入扫码引导：终端输出二维码 → 手机 QQ 扫码绑定 → 凭据自动保存到 profile，后续启动无需再次扫码。
+### 方式三：从 GitHub 仓库安装
 
-无端内绑定页的环境（如纯 CLI）可设置 `QQBOT_BIND_OPEN_BROWSER=1`，额外拉起系统浏览器扫码页作为降级通道。
+在 DSH 插件管理中选择从 GitHub / Git 地址安装：
 
-<img src="./assets/docs/qrcode.png" alt="二维码扫码示意图" width="280" />
-
-> **提示**：建议升级至 `0.4.0` 以上版本扫码，支持点击链接在浏览器打开，避免部分终端二维码渲染错位的问题。
-
-### 方式三：本地路径安装
-
-```bash
-# 构建
-cd /path/to/dsh-qqbot
-pnpm install && pnpm build
-
-# 安装到 profile（本地路径）
-npx @deepseek-ai/dsh plugin --profile qqbot add /path/to/dsh-qqbot
-
-# 启动
-export QQBOT_APPID="你的AppID" QQBOT_SECRET="你的AppSecret"
-npx @deepseek-ai/dsh --profile qqbot
+```text
+https://github.com/xbydx/dsh-qqbot-ultra.git
 ```
 
-### 方式四：--patch 开发模式
+或在命令行指定仓库地址（具体参数以你使用的 DSH 版本为准）。
 
-```bash
-export QQBOT_APPID="你的AppID" QQBOT_SECRET="你的AppSecret"
-npx @deepseek-ai/dsh web --patch /path/to/dsh-qqbot/cordis.dev.yml
-```
+> 环境要求：DeepSeek Harness 0.2.0-rc.2 或更高版本；当前版本在 DSH Desktop 0.3.0-rc.4 上验证通过。
 
-## 配置项
+---
 
-| 配置 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `appId` | string | **必填** | QQ Bot AppID（或通过 `QQBOT_APPID` 环境变量） |
-| `appSecret` | string | **必填** | QQ Bot AppSecret（或通过 `QQBOT_SECRET` 环境变量） |
-| `provider` | string | `deepseek-official` | LLM 提供商名称 |
-| `model` | string | `deepseek-chat` | 模型名称 |
-| `preset` | string | - | Agent preset id |
-| `cwd` | string | `~/.dsh-qqbot/workspace` | Agent 工作目录；可在设置页修改，支持绝对路径或 `~` 开头 |
-| `requireMention` | boolean | `true` | 群聊是否需要 @bot 才触发 |
-| `groupPrompt` | string | - | 群聊额外 system prompt |
-| `directPrompt` | string | - | 私聊额外 system prompt |
-| `textChunkLimit` | number | `4500` | 单条消息最大字符数 |
-| `streaming` | boolean | `true` | 是否启用流式输出（群聊始终不启用） |
-| `sessionIdleTimeout` | number | `1800000` | 会话闲置超时(ms)，默认 30 分钟；`<=0` 表示不回收 |
-| `processingTimeoutMs` | number | `1800000` | 处理超时(ms)，超时中断当前 turn；`<=0` 表示不超时 |
-| `maxQueue` | number | `20` | 并发队列最大长度（queue 模式忙时缓冲合并上限） |
-| `messageHandlingMode` | `queue`/`interrupt` | `queue` | 消息处理方式：排队／插话 |
-| `historyLimit` | number | `10` | 群历史缓冲条数 |
-| `askTimeoutMs` | number | `300000` | 待答问题超时(ms)，默认 5 分钟（ask_user_question） |
-| `showToolResults` | boolean | `false` | 是否展示工具调用成功结果（错误始终展示） |
-| `debug` | boolean | `false` | 调试模式 |
+## 快速上手
 
-### 消息处理方式（messageHandlingMode）
+### 1. 打开插件页面
 
-默认「排队」：当前任务结束后再处理新消息；切到「插话」后，任务进行中的新消息会立即补充到当前任务，不再排队。切换需保存并重载插件，会中断进行中的任务。
+安装完成后，点击左侧栏 **QQBot Ultra**，会看到顶部机器人栏和下方设置面板。
 
-### 访问控制（access）
+### 2. 绑定第一个机器人（主机器人）
 
-| 配置 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `access.c2cMode` | `open`/`allowlist`/`disabled` | `open` | 私聊访问模式 |
-| `access.c2cAllow` | string[] | `[]` | 私聊白名单（user openid） |
-| `access.groupMode` | `open`/`allowlist`/`disabled` | `open` | 群聊访问模式 |
-| `access.groupAllow` | string[] | `[]` | 群聊白名单（group openid） |
-| `access.commandMode` | `open`/`allowlist`/`disabled` | `open` | QQ 斜杠命令模式，白名单按发送者 OpenID 独立校验 |
+- 首次没有凭据时，按页面提示用手机 QQ 扫码绑定；或者
+- 在面板中点击「更换凭据」，填入主机器人的 **AppID / AppSecret**。
+- 也可以通过环境变量 `QQBOT_APPID`、`QQBOT_SECRET` 提供凭据。
 
-QQ 斜杠命令与群聊、私聊共用“所有人／白名单／关闭”模式：先按接入规则进入对话，再按发送者身份校验命令；审批和提问按钮沿用各自鉴权。命令白名单保存在独立的身份文件中，切换模式不影响名单。
+绑定成功后，页面会显示「已绑定 · 在线」，顶部显示该机器人的名称。
 
-三类名单（私聊、群、命令）均支持三种添加方式：**配对码**、**手动按 OpenID 批量添加**、**导出/复制**。注意 OpenID 不是 QQ 号或群号；拿不到 OpenID 时用配对码添加。
+### 3. 添加更多机器人
 
-- **配对码**：在账号设置中生成，让用户在对应对话里直接发给机器人即可加入名单。同一码可连续添加多人，错误场景（群码发到私聊等）不影响其有效性。
-- **撤销语义**：移除身份后，移除前生成的同类配对码不能将其重新加回，重新授权需生成新码；其余人仍可继续认领。
+1. 点击顶部 **切换机器人**。
+2. 在弹窗中的「添加机器人」区域依次填写：
+   - **名称**：给这个机器人起个好认的名字，例如「工作号」
+   - **AppID**：QQ 开放平台里该机器人的 AppID
+   - **AppSecret**：对应的 AppSecret
+3. 点击 **添加并连接**。
+4. 新机器人连接成功后，会出现在机器人列表里并显示在线状态。
+5. 点击 **完成** 关闭弹窗。
 
-配置接口的 GET 返回 `config.accessRevision`，更新 `access` 时应一并提交该值；名单或模式已变化时返回 409，不覆盖现有授权。
+重复以上步骤即可继续添加更多机器人，没有数量上限（受你的 QQ 开放平台应用数量和本机资源限制）。
 
-### 主动推送（proactiveDelivery）
+### 4. 切换并配置某个机器人
 
-QQ 入站触发的回合始终被动回复；定时任务等服务回合始终主动推送到 QQ。下表只控制「非 QQ 输入（如桌面续聊 QQ 会话）」的回合：
+- 点击 **切换机器人** → 在某个机器人旁边点 **选择** → 点 **完成**。
+- 顶部机器人栏会变成所选机器人的 Logo 和名称。
+- 下方的「服务范围」「基础设置」「模型」「提示词」等保存后，只作用于**当前选中的机器人**。
+- 切换选择**不会让其它机器人掉线**，它们依然在后台同时在线。
 
-| 配置 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `proactiveDelivery.externalTurns` | `off`/`c2c`/`all` | `c2c` | `off` 不推送；`c2c` 仅推送私聊；`all` 私聊和群聊都推送 |
+### 5. 重命名或删除
 
-### 富媒体理解（media）
+- 在管理弹窗中点击对应机器人的 **重命名**，输入新名称。
+- 额外机器人可以点击 **删除**，删除后会停止该机器人的连接并从列表中移除。
+- 主机器人不可删除；如需换号，请使用「更换凭据」或「解绑」。
 
-| 配置 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `media.enabled` | boolean | `true` | 是否启用富媒体理解（图片/视频下载 + 工具分析） |
-| `media.maxMB` | number | `200` | 富媒体下载大小上限(MB) |
-| `media.ttlHours` | number | `24` | 富媒体存活时长(小时)，0=永不过期 |
+---
 
-### 视觉理解（vision）
+## 在 QQ 里怎么用
 
-| 配置 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `vision.enabled` | boolean | `false` | 是否启用视觉理解（qqbot_describe_image 工具） |
-| `vision.provider` | string | - | 视觉模型 provider（如 pi-ai） |
-| `vision.model` | string | - | 视觉模型 id（如 qwen-vl-max） |
-| `vision.maxBytes` | number | `10MB` | 图片字节上限 |
-| `vision.maxTokens` | number | `1024` | 输出 token 上限 |
-| `vision.timeoutMs` | number | `120000` | 视觉调用超时(ms) |
+### 私聊
 
-### 附件发送（sendFile）
+把机器人加为好友或通过 QQ 开放平台的测试入口进入私聊，直接发送消息即可。回复会以 Markdown 形式发送，长回复会按配置自动分段。
 
-| 配置 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `sendFile.restrictPaths` | boolean | `true` | 是否启用路径白名单（仅 media + cwd + extraRoots） |
-| `sendFile.extraRoots` | string[] | `[]` | 额外允许访问的根目录 |
+### 群聊
 
-## 内置命令
+把机器人拉进 QQ 群后，**默认需要 @机器人** 才会触发回复。触发后它会读取当前消息，必要时结合群历史记录回答。
 
-| 命令 | 说明 |
+想让机器人回复群里**所有消息（不 @ 也回复）**时，需要同时满足两件事：
+
+1. **在 DSH 设置里关闭**「群聊仅回复 @机器人的消息」（即 `requireMention` 关闭）。
+2. **在 QQ 群权限里允许机器人获取全部群消息**。手机 QQ 的入口大致为：打开群 → 群机器人 → 选择该机器人 → 设置 → 找到「机器人可获取的群聊消息范围」→ 选择「获取群内全部消息」（不同 QQ 版本文字可能略有差异；部分能力需要把机器人设为群管理员）。
+
+> 只关闭插件里的 @ 开关还不够：QQ 平台默认只向机器人推送 @ 它的群消息。平台不推送的消息，插件收不到。
+
+### 内置指令
+
+| 指令 | 作用 |
 |------|------|
-| `/new`（别名 `/reset` `/clear`） | 开始新会话（清空上下文） |
-| `/compact` | 压缩会话历史（摘要替换旧记录，保留上下文） |
-| `/unarchive`（别名 `/restore`） | 取消归档当前会话（归档后消息不会被处理） |
+| `/new`（别名 `/reset`、`/clear`） | 开始新会话，清空当前上下文 |
+| `/compact` | 压缩会话历史，用摘要替换旧记录 |
+| `/unarchive`（别名 `/restore`） | 取消归档当前会话 |
 | `/model` | 查看或切换模型 |
-| `/preset` | 查看或切换 agent preset（新会话生效） |
-| `/stop` | 中止当前生成 |
-| `/bot-ping` | 网络延迟检测（返回传输与处理耗时） |
+| `/preset` | 查看或切换 Agent preset（新会话生效） |
+| `/stop` | 中止当前正在生成的回复 |
+| `/bot-ping` | 检测延迟 |
 | `/bot-version` | 查看版本信息 |
 | `/bot-status` | 查看当前会话状态 |
-| `/bot-help` | 查看所有指令 |
+| `/bot-help` | 查看全部指令 |
 
-## 会话路由
+使用的模型、工具和权限取决于你当前 DSH profile 中的 Agent 与 preset 配置。
 
-sessionKey: `qqbot:${appId}:${scope}:${peerId}`，新会话铸造 UUID 会话 id 并持久化到 `model-prefs.json`，重启后按持久化 id 恢复；0.5.x 老会话按原派生 id 沿用。
+---
 
-解析策略：进程内复用 → 持久化恢复 → 全新创建。
+## 常用设置
 
-QQ 群聊和私聊的补充提示词按当前 Agent 作用域加载，恢复会话时继续使用对应场景的配置。
+在 **QQBot Ultra** 页面下方可以直接修改（保存后生效；部分设置会重载插件并中断进行中的任务）：
 
-## 设计原则
+| 设置 | 默认值 | 说明 |
+|------|--------|------|
+| 群聊仅回复 @机器人的消息（`requireMention`） | 开 | 关闭后，平台推送的群消息都会交给机器人处理；另需 QQ 群权限允许获取全部消息 |
+| 流式输出（`streaming`） | 开 | 私聊时逐段显示回复 |
+| 显示工具调用结果（`showToolResults`） | 关 | 是否把工具执行结果也发到 QQ；错误始终显示 |
+| 消息处理方式（`messageHandlingMode`） | 排队 `queue` | 「排队」等当前任务结束；「插话」立即补充到当前任务 |
+| 服务范围（`access`） | 所有人 | 私聊、群聊、斜杠命令都可设为所有人 / 白名单 / 关闭 |
+| Agent 工作目录（`cwd`） | `~/.dsh-qqbot/workspace` | 机器人的默认工作目录，支持绝对路径或 `~` 开头 |
+| 提供方 / 模型 / Preset | 随 profile | 为当前机器人指定回答使用的 LLM 和 Agent preset |
+| 群聊 / 私聊提示词 | 空 | 为当前机器人追加角色设定或额外指令 |
+| 视觉理解（`vision`） | 关 | 开启后可选择视觉模型分析 QQ 图片消息 |
+| 附件发送（`sendFile`） | 受路径白名单限制 | 可额外添加允许发送文件的目录 |
 
-- **纯 Cordis 插件** — 遵循 dsh "Plugins, not loop changes" 原则
-- **声明式依赖** — `inject = ['agents']`，不直接耦合其他插件
-- **会话隔离** — 每个 QQ 私聊用户/群聊各一个独立 Agent
-- **Preset 支持** — 可通过 `agent-presets` 服务挂载预设（工具集、prompt 等）
-- **闲置回收** — 超时自动 dispose Agent，防止内存泄漏（回收后仍可按会话映射主动推送）
-- **Markdown 输出** — 回复以 Markdown 格式发送，支持代码块/表格感知切分
-- **图片理解** — 支持 `qqbot_describe_image` 视觉理解，可分析用户发送的图片
-- **附件发送** — 支持 `qqbot_send_file` 将本地文件发送给用户（默认启用路径白名单）
-- **问答互动** — 支持 `ask_user_question`，单选生成内联按钮（点一个其余变灰）、多选回复编号，逐题推进 + 问题级超时
-- **操作确认** — 支持 `approval/request`，关键操作通过「允许/拒绝」按钮请求用户确认
+更多配置项（历史缓冲条数、超时、主动推送、媒体大小等）可参考 `lib/config.js` 与设置页说明。
 
-## 二次开发
+---
 
-欢迎 fork 本仓库进行改造。
+## 安全与数据
 
-```bash
-# 1. Fork 后 clone
-git clone https://github.com/<你的用户名>/dsh-qqbot.git
-cd dsh-qqbot
+- 额外机器人的凭据保存在当前 profile 目录的 `qqbot-bots.json` 中，写入权限为 `0600`（仅当前用户可读写）。**该文件包含明文 AppSecret，请勿分享或提交到公开仓库。**
+- 主机器人的凭据保存在你的 DSH profile 配置中。
+- 本 GitHub 仓库是发布产物，**不含任何真实 AppID / AppSecret、`qqbot-bots.json` 或聊天记录**。
+- 公开仓库里的 `cordis.patch.yml` 只是 bundle 模板，凭据字段使用环境变量占位符，真实凭据由你自己的 profile / 环境提供。
+- 迁移或备份机器人时，请同时备份 profile 中的 `cordis.patch.yml` 与 `qqbot-bots.json`，并妥善保管。
 
-# 2. 安装依赖并构建
-pnpm install && pnpm build
+---
 
-# 3. 开发模式（watch，改动即时生效）
-pnpm dev
+## 仓库说明
 
-# 4. 用 --patch 在真实环境调试
-export QQBOT_APPID="你的AppID" QQBOT_SECRET="你的AppSecret"
-npx @deepseek-ai/dsh web --patch ./cordis.dev.yml
+- 本仓库是**编译后的可运行发行版**（`lib/` 下的 JavaScript + 类型声明、客户端界面代码、资源和 locale），不包含上游 TypeScript `src/` 源工程与构建脚本。
+- 版本号沿用上游基线 `0.5.6`，`CHANGELOG.md` 保留原项目的开发记录。
+- 上游项目：<https://github.com/tencent-connect/dsh-qqbot>
+- 上游 npm 包：`@tencent-connect/dsh-qqbot`
 
-# 5. 运行测试
-pnpm test
-```
+### 常见问题
 
-### 改动去向
+**Q：为什么添加了新机器人，但页面上还是显示原来的？**
+A：添加成功后点「完成」，在列表里点击新机器人旁边的「选择」即可切换为当前配置对象；所有机器人同时在线，不需要退出原来的机器人。
 
-| 改动类型 | 建议路径 |
-|---------|---------|
-| bug 修复、通用能力增强 | 提 PR 回上游 |
-| 私有定制（自定义 prompt、工具集） | fork 独立维护，或优先尝试 preset（`agent-presets`）免改代码 |
+**Q：为什么我在设置里关掉了「仅回复 @」，群里普通消息还是不理？**
+A：QQ 平台默认只推送 @ 机器人的群消息。还需要群管理员在 QQ 群设置里把该机器人的「可获取的群聊消息范围」设为「获取群内全部消息」。
 
-## 社区衍生项目
+**Q：之前的聊天记录/会话还在吗？**
+A：会话按 `qqbot:<AppID>:<场景>:<对象>` 隔离保存。同一 AppID 升级后仍可沿用已有会话；不同的新增机器人拥有各自独立的会话。
 
-想看大家 fork 后做了什么？GitHub 的 fork 网络页支持只显示有独立提交的活跃 fork：
+**Q：可以同时用两个 QQ 号分别登录不同机器人吗？**
+A：可以。每个 AppID 都是完全独立的机器人身份，会各自收到自己所在群和私聊的消息。
 
-**[查看活跃的 fork](https://github.com/tencent-connect/dsh-qqbot/forks?include=active&sort=stargazers)**
+---
 
 ## License
 
 [MIT](./LICENSE)
+
+本项目基于 [tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 修改，原项目及其贡献者保留相应版权与许可。
