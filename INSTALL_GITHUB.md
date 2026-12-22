@@ -1,6 +1,6 @@
 # QQBot Ultra 0.5.6（多机器人增强版）
 
-这是 `qqbot-ultra` 0.5.6 的**编译后发布产物**（基于 `@tencent-connect/dsh-qqbot` 0.5.6，只有 `lib/` 下的运行时代码，不含 TypeScript 源码 `src/`），可直接作为 DSH 插件使用。
+这是 `dsh-qqbot-ultra` 0.5.6 的**编译后发布产物**（基于 `@tencent-connect/dsh-qqbot` 0.5.6，只有 `lib/` 下的运行时代码，不含 TypeScript 源码 `src/`），可直接作为 DSH 插件使用。
 
 ## 安全说明
 
@@ -10,7 +10,7 @@
 
 ## 压缩包
 
-- `qqbot-ultra-0.5.6-*.tgz` / `qqbot-ultra-0.5.6-*.zip`：解压后即为插件根目录，`package.json` 在根级。
+- `dsh-qqbot-ultra-0.5.6-*.tgz` / `dsh-qqbot-ultra-0.5.6-*.zip`：解压后即为插件根目录，`package.json` 在根级。
 
 ## 相对上游 0.5.6 的本地改动
 
@@ -19,7 +19,7 @@
 - 额外机器人访问控制隔离：不再拿主机器人的 profile 配置做 appId 校验，避免 `AccessConfigConflict` 内部错误发送到 QQ 群。
 - 添加机器人保存后立即反馈并刷新列表，服务端尽力触发一次插件重载。
 - 添加机器人表单的三个输入框（名称 / AppID / AppSecret）等宽对齐。
-- 包名与界面显示名改为 **QQBot Ultra**（`qqbot-ultra`）。
+- 包名与界面显示名改为 **QQBot Ultra**（npm 包名 `dsh-qqbot-ultra`）。
 
 ## 安装到 DSH
 
