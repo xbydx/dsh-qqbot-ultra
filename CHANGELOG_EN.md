@@ -6,6 +6,18 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.6.0] - 2026-12-22
+
+### New Features
+
+- **Full backup and restore**: in the **Manage QQ Bots** dialog, export a `.json` backup containing the primary bot, every additional bot, their settings and credentials (including AppSecrets), and the active selection. Import a backup file to validate it, overwrite all bots and settings, and reconnect them automatically. The file contains secrets; the UI warns you to keep it on a trusted device.
+- Added the `backup.export` and `backup.import` manager RPC methods. Imported data is rebuilt through a strict per-field allowlist; an invalid or unsupported backup never changes the running configuration.
+
+### Improvements
+
+- `install.sh` now installs `dsh-qqbot-ultra` by default instead of the upstream `@tencent-connect/dsh-qqbot`, and its help/output text was updated accordingly.
+- Release version bumped to `0.6.0` (based on upstream `@tencent-connect/dsh-qqbot` 0.5.6).
+
 ## [0.5.6] - 2026-12-07
 
 ### New Features

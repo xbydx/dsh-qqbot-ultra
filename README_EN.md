@@ -25,6 +25,7 @@ Highlights:
 - **Multiple bots online simultaneously** — connect several QQ bots; they all keep sending and receiving messages.
 - **One panel to manage them** — add, rename, select, and delete bots and see their online status.
 - **Per-bot settings** — selecting a bot switches which bot the settings panel below edits (service access, model, prompts, message handling, and more).
+- **One-click backup and restore** — export every bot's settings and credentials to a backup file and restore the whole setup on another machine or after reinstalling.
 - **All upstream chat features** — private and group chats, streaming, per-conversation sessions, vision, file replies, approval/question buttons, proactive delivery, and access control.
 
 > QQBot Ultra is a community fork, not an official Tencent release. The upstream project and its contributors retain copyright under the MIT license.
@@ -47,6 +48,17 @@ The **Manage QQ Bots** dialog provides:
 
 Each additional bot must first be created as a separate application on the QQ Open Platform so that it has its own AppID and AppSecret. The same AppID cannot be added twice.
 
+### Backup and import
+
+At the bottom of the manager dialog you'll find **Export backup** and **Import backup**:
+
+| Action | Description |
+|--------|-------------|
+| Export backup | Downloads `qqbot-ultra-backup-*.json` with the name, AppID, AppSecret, complete settings, and active selection of the primary and every additional bot. |
+| Import backup | Pick a previously exported `.json` file and confirm. It **overwrites** all current bots, credentials and settings; additional bots reconnect immediately and the primary bot reconnects after the plugin reloads. |
+
+> **The backup contains plaintext AppSecrets. Keep it only on a trusted local device; never upload or share it.** Imports are rebuilt through an allowlisted schema. A file that is not a QQBot Ultra backup, has an unsupported version, or contains invalid fields is rejected without changing the running configuration.
+
 ### Upstream capabilities
 
 - Private chats and group chats; each peer or group keeps its own agent session.
@@ -67,6 +79,8 @@ Each additional bot must first be created as a separate application on the QQ Op
 - Fixed additional bots checking the primary bot's AppID, which could send an `AccessConfigConflict` internal error into a QQ group.
 - Improved add-bot feedback: immediate notice and list refresh; the new bot connects and comes online.
 - Fixed alignment and width of the add-bot form inputs.
+- Added full **backup and import** for multi-bot settings, with validation before an import can touch the running configuration.
+- Fixed `install.sh` to install `dsh-qqbot-ultra` by default instead of the upstream `@tencent-connect/dsh-qqbot`.
 - Package and UI title renamed to **QQBot Ultra** (npm package `dsh-qqbot-ultra`).
 
 ## Installation
@@ -108,6 +122,12 @@ Requirements: DeepSeek Harness 0.2.0-rc.2 or newer. This release was verified on
 4. Click **Select / 选择** next to a bot and close the dialog with **完成**. The top bar changes to that bot, and settings saved below apply to the selected bot only. All bots remain online.
 5. Use **Rename / 重命名** to change names; additional bots can be deleted. The primary bot cannot be deleted.
 
+### Backup and migration
+
+- Open **Switch bot / 切换机器人** and click **Export backup** at the bottom of the dialog to save a `qqbot-ultra-backup-*.json` file.
+- After reinstalling or moving to another DSH installation, click **Import backup** in the same place and choose that file. Confirm to restore all bots and settings.
+- The exported file contains credentials. Treat it like a password: do not commit it to git or share it in chat.
+
 ### Replying to group messages without @mention
 
 Two conditions are required:
@@ -140,12 +160,13 @@ See `lib/config.js` and the settings page for all options (history buffer, timeo
 - Primary bot credentials live in the DSH profile configuration.
 - This GitHub repository is a distribution and contains **no real AppID/AppSecret, `qqbot-bots.json`, or chat records**.
 - The repository's `cordis.patch.yml` is only a bundle template with environment placeholders.
-- When backing up or migrating, keep both the profile's `cordis.patch.yml` and `qqbot-bots.json` private.
+- For backup or migration, use **Export backup / Import backup** in the manager dialog. The exported file contains the primary and additional bots' AppSecrets, so store it privately and never upload or share it.
+- `install.sh` now installs `dsh-qqbot-ultra` by default. You can also install it from the DSH plugin list or with `dsh plugin add dsh-qqbot-ultra`.
 
 ## Repository notes
 
 - This is a compiled distribution: `lib/` contains the runtime JavaScript, type declarations, client UI code, assets, and locale files. The upstream TypeScript `src/` project and build scripts are not included.
-- The version tracks the upstream baseline `0.5.6`; `CHANGELOG.md` keeps the original development history.
+- Current release: `0.6.0` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
 - Upstream project: <https://github.com/tencent-connect/dsh-qqbot>
 
 ### FAQ

@@ -4,6 +4,7 @@ node_modules/
 # logs & local runtime state
 *.log
 qqbot-bots.json
+qqbot-ultra-backup-*.json
 qqbot-reload-debug.log
 
 # os
