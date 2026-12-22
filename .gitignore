@@ -1,0 +1,11 @@
+# Node
+node_modules/
+
+# logs & local runtime state
+*.log
+qqbot-bots.json
+qqbot-reload-debug.log
+
+# os
+.DS_Store
+Thumbs.db
