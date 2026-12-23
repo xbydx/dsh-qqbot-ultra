@@ -166,7 +166,7 @@ See `lib/config.js` and the settings page for all options (history buffer, timeo
 ## Repository notes
 
 - This is a compiled distribution: `lib/` contains the runtime JavaScript, type declarations, client UI code, assets, and locale files. The upstream TypeScript `src/` project and build scripts are not included.
-- Current release: `0.6.0` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
+- Current release: `0.6.1` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
 - Upstream project: <https://github.com/tencent-connect/dsh-qqbot>
 
 ### FAQ

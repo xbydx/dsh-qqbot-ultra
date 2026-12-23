@@ -1,6 +1,6 @@
 {
   "name": "dsh-qqbot-ultra",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "icon": "./assets/icons/qq_logo.svg",
   "description": "QQBot Ultra：DeepSeek Harness 的多机器人 QQ 插件。多个 QQ 机器人同时在线，支持完整配置备份与恢复，在私聊和群聊里直接对话 AI。 / Multi-bot QQ plugin for DeepSeek Harness: run several QQ bots online, back up and restore all bot settings, and chat with AI in private and group chats.",
   "type": "module",

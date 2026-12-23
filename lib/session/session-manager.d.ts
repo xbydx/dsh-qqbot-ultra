@@ -60,7 +60,7 @@ export declare class SessionManager {
     private readonly promptHandles;
     /**
      * 在 agent.ctx 上安装 QQ prompt（幂等、fail-soft）：失败仅 warn，不打断会话建立。
-     * TODO(split-2): personaCard / turnContext 由 inbound 接线，当前恒空。
+     * turnContext 读取 record.turnMeta（由 inbound 每轮写入），personaCard 当前恒空。
      */
     private attachPrompt;
     /** 释放 prompt 注册项；须在 handle.dispose() 之前（agent 销毁后 ctx 可能失效）。 */

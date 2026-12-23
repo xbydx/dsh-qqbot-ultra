@@ -3,6 +3,7 @@
  */
 import type { Context } from '@deepseek-ai/cordis';
 import type { ChatScope, ReplyTarget } from '../types.ts';
+import type { TurnMeta } from '../prompt/turn-meta.ts';
 /** AgentSetup hook 类型 */
 export type AgentSetup = (agentCtx: Context) => Promise<void> | void;
 /** dsh SessionEvent 简化类型（用于统计 token 用量 / 导出） */
@@ -154,6 +155,8 @@ export interface SessionRecord {
     senderId: string;
     lastActivity: number;
     agentPreset?: string;
+    /** 本轮（最近一条入站消息）的场景/发送者事实，供每步的 qqbot:turn-meta 上下文读取。 */
+    turnMeta?: TurnMeta;
 }
 /** 会话状态信息（/status 用） */
 export interface SessionStatus {

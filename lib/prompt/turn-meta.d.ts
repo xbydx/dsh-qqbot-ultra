@@ -7,6 +7,10 @@ export declare const TURN_META_CONTEXT_NAME = "qqbot:turn-meta";
 export declare const TURN_META_ORDER = 100;
 export interface TurnMeta {
     scope: QQScope;
+    /** 本轮会话的对方标识：群聊为群 openid，私聊为对方 openid。 */
+    peerId?: string;
+    /** 场景展示名（可选）：群聊为已知群名，私聊为已知对方昵称；QQ 平台常不提供，缺省时由文本明确写「未知」。 */
+    sceneName?: string;
     /** 发送者展示名。 */
     senderName?: string;
     /** 发送者 QQ openid/号（群聊 @ 时一并给模型，便于称呼与区分）。 */

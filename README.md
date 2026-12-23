@@ -244,7 +244,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 ## 仓库说明
 
 - 本仓库是**编译后的可运行发行版**（`lib/` 下的 JavaScript + 类型声明、客户端界面代码、资源和 locale），不包含上游 TypeScript `src/` 源工程与构建脚本。
-- 当前发布版本 `0.6.0`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
+- 当前发布版本 `0.6.1`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
 - 上游项目：<https://github.com/tencent-connect/dsh-qqbot>
 - 上游 npm 包：`@tencent-connect/dsh-qqbot`
 

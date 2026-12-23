@@ -6,6 +6,17 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.6.1] - 2026-12-23
+
+### Fixed
+
+- **Chat scene detection**: private and group chats are no longer misled by a hard-coded "scene" line in old history or in the persona. On every inbound message the plugin regenerates the scene facts from that message's real source (private or group chat, whether the peer/group name is known, sender and time) and injects them into the current turn as required runtime context, unaffected by the "disable optional runtime context" setting. The section declares itself the current source of truth and tells the model to ignore stale scene labels in older messages or prompts.
+- When QQ does not provide a group name or peer nickname, the context now explicitly says it is unknown instead of inventing or reusing an old scene.
+
+### Improvements
+
+- Release version bumped to `0.6.1`.
+
 ## [0.6.0] - 2026-12-22
 
 ### New Features
