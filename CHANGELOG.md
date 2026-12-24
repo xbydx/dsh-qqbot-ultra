@@ -6,18 +6,43 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
-﻿## [0.7.1] - 2026-12-24
+## [0.7.4] - 2026-12-24
+
+### 改进
+
+- **可选扩展功能全部重写为独立实现**：Bing 搜索、全网热榜、QQ 音乐、Token 用量、语音合成、论文检索、Bilibili、视频制作与冷场主动冒泡（heartbeat）等全部模块重新编写，行为契约、工具名/参数/输出结构与旧版一致；保留配置项、设置页开关与原有校验。
+- 清理 LICENSE 中的第三方声明，仅保留原项目的 MIT 许可；README 当前发布版本号更新为 `0.7.4`。
+
+## [0.7.3] - 2026-12-24
+
+### 改进
+
+- 设置页分区「扩展工具」更名为「扩展功能」，并移除开关下方的来源说明文字。
+- 文档与配置项说明中的「扩展工具」统一改为「扩展功能」，不再标注可选功能的来源出处。
+
+## [0.7.2] - 2026-12-24
+
+### 新功能
+
+- **扩展功能包（extras）已可在设置页配置**：设置页新增「扩展功能」分区，可开关总开关与 8 个模块（必应搜索、全网热榜、B 站视频、论文检索、QQ 音乐、Token 用量、视频制作、语音合成），以及冷场主动冒泡（heartbeat）的全部参数。	ts 可改默认音色/语速/音调/最大字数，ing 可改搜索市场。保存仍走原有校验与受控保存流程，数值越界或类型不符会直接报错。未在设置页暴露的手写项（outDir、pythonBin、cacheDir 等）在保存时深合并保留，不会被清掉。
+- **单个扩展模块可关闭**：extras.<name>.enabled: false 时该模块的工具不再注册（例如 extras.video.enabled: false），其余工具照常工作。
 
 ### 修复
 
-- **DSH 0.4 下扩展工具与内置发送/识图工具未注册**：`tools`、`llm`、`attachments` 服务的 fiber 激活晚于插件 `apply`，启动时直接 `ctx.get()` 得到 `undefined`，导致 `qqbot_send_file`、`qqbot_describe_image` 以及 extras 的 8 个模块（`bing_search`、`bili_*`、`video_*`、`tts_speak`、`paper_*`、`qqmusic_read`、`rebang_hot`、`token_usage`）全部静默缺失。现改为 `ctx.inject(['tools', ...], scoped => …)` 注册，服务就绪后由 Cordis 回调，工具随插件 fiber 自动注销；依赖不可用或注册失败时只记录警告，不影响网关与其他模块。
+- 修复 extras 数值范围校验的键名错位问题（键名带 extras. 前缀导致范围检查未生效）。
+
+## [0.7.1] - 2026-12-24
+
+### 修复
+
+- **DSH 0.4 下扩展功能与内置发送/识图工具未注册**：`tools`、`llm`、`attachments` 服务的 fiber 激活晚于插件 `apply`，启动时直接 `ctx.get()` 得到 `undefined`，导致 `qqbot_send_file`、`qqbot_describe_image` 以及 extras 的 8 个模块（`bing_search`、`bili_*`、`video_*`、`tts_speak`、`paper_*`、`qqmusic_read`、`rebang_hot`、`token_usage`）全部静默缺失。现改为 `ctx.inject(['tools', ...], scoped => …)` 注册，服务就绪后由 Cordis 回调，工具随插件 fiber 自动注销；依赖不可用或注册失败时只记录警告，不影响网关与其他模块。
 - 发布版本号升级为 `0.7.1`。
 
 ## [0.7.0] - 2026-12-24
 
 ### 新功能
 
-- **可选扩展工具包（extras）**：移植自 [dsh-qqbot-plus](https://github.com/FanFFF/dsh-qqbot-plus)（MIT）的一批 QQ 工具，默认开启、按模块隔离注册：`bing_search`、`bili_read` / `bili_frames` / `bili_search` / `bili_hot`、`video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent`、`tts_speak`、`paper_search` / `paper_read`、`qqmusic_read`、`rebang_hot`、`token_usage`。
+- **可选扩展功能（extras）**：一批 QQ 工具，默认开启、按模块隔离注册：`bing_search`、`bili_read` / `bili_frames` / `bili_search` / `bili_hot`、`video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent`、`tts_speak`、`paper_search` / `paper_read`、`qqmusic_read`、`rebang_hot`、`token_usage`。
 - **冷场主动冒泡（heartbeat）**：可选开启；群聊安静一段时间后自动唤醒该群会话，模型说 1~2 句就发到群里，输出 `SILENT` 则本轮不说话。默认关闭，需在 `extras.heartbeat` 配置 `groupId`。
 - 配置项 `extras`（总开关、tts/paper/video/bing/heartbeat 子项）可写在 `cordis.patch.yml` 的 `im-qqbot.config.extras`，设置页暂不暴露。
 

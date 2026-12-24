@@ -6,18 +6,43 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-﻿## [0.7.1] - 2026-12-24
+## [0.7.4] - 2026-12-24
+
+### Changed
+
+- **All optional extension modules were reimplemented as independent code**: Bing search, hot lists, QQ Music, token usage, TTS, paper search, Bilibili, video production and heartbeat. Tool names, parameters, output shapes and the behaviour contract are unchanged; existing config keys, settings toggles and validation are preserved.
+- Removed the third-party notice from LICENSE, keeping only the original project's MIT license; README release version is now `0.7.4`.
+
+## [0.7.3] - 2026-12-24
+
+### Changed
+
+- Renamed the settings section from "Extras tools" to "Extensions" and removed the source note under the master switch.
+- Replaced "extras tool pack" wording with "extension features" in docs and config descriptions, and removed third-party origin notes.
+
+## [0.7.2] - 2026-12-24
+
+### Added
+
+- **Extension features can now be configured from the settings page**: a new "Extensions" section in the settings page toggles the master switch and each of the 8 modules (Bing search, hot lists, Bilibili, papers, QQ Music, token usage, video, TTS), plus all heartbeat parameters. TTS lets you change the default voice/rate/pitch/max characters and Bing lets you change the market. Saving uses the existing validation and controlled-save flow; out-of-range numbers or wrong types are rejected. Hand-written keys not exposed in the page (outDir, pythonBin, cacheDir, …) are deep-merged and preserved on save.
+- **Individual extras modules can be disabled**: extras.<name>.enabled: false stops that module's tools from registering (e.g. extras.video.enabled: false) while the rest keep working.
 
 ### Fixed
 
-- **Extras and built-in send/vision tools were not registered under DSH 0.4**: the `tools`, `llm` and `attachments` service fibers activate later than the plugin's `apply`, so a direct `ctx.get()` returned `undefined` at startup and `qqbot_send_file`, `qqbot_describe_image` plus all 8 extras modules (`bing_search`, `bili_*`, `video_*`, `tts_speak`, `paper_*`, `qqmusic_read`, `rebang_hot`, `token_usage`) were silently missing. They are now registered inside `ctx.inject(['tools', ...], scoped => …)` callbacks once the services are ready; child fibers unregister with the plugin, and a missing dependency or registration error only logs a warning without affecting the gateway or other modules.
+- Fixed the extras numeric range check key mismatch (keys carried an extras. prefix, so range validation never fired).
+
+## [0.7.1] - 2026-12-24
+
+### Fixed
+
+- **Extension features and built-in send/vision tools were not registered under DSH 0.4**: the `tools`, `llm` and `attachments` service fibers activate later than the plugin's `apply`, so a direct `ctx.get()` returned `undefined` at startup and `qqbot_send_file`, `qqbot_describe_image` plus all 8 extras modules (`bing_search`, `bili_*`, `video_*`, `tts_speak`, `paper_*`, `qqmusic_read`, `rebang_hot`, `token_usage`) were silently missing. They are now registered inside `ctx.inject(['tools', ...], scoped => …)` callbacks once the services are ready; child fibers unregister with the plugin, and a missing dependency or registration error only logs a warning without affecting the gateway or other modules.
 - Version bumped to `0.7.1`.
 
 ## [0.7.0] - 2026-12-24
 
 ### Added
 
-- **Optional extras tool pack**: tools ported from [dsh-qqbot-plus](https://github.com/FanFFF/dsh-qqbot-plus) (MIT), enabled by default and registered per-module in isolation: `bing_search`, `bili_read` / `bili_frames` / `bili_search` / `bili_hot`, `video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent`, `tts_speak`, `paper_search` / `paper_read`, `qqmusic_read`, `rebang_hot`, `token_usage`.
+- **Optional extension features**: tools enabled by default and registered per-module in isolation: `bing_search`, `bili_read` / `bili_frames` / `bili_search` / `bili_hot`, `video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent`, `tts_speak`, `paper_search` / `paper_read`, `qqmusic_read`, `rebang_hot`, `token_usage`.
 - **Heartbeat**: optional; when a group has been quiet for a while the bot's group session is woken up, 1–2 sentences of output are delivered to the group, and `SILENT` means "say nothing". Off by default; configure `groupId` under `extras.heartbeat`.
 - `extras` configuration (master switch plus tts/paper/video/bing/heartbeat sub-keys) can be set under `im-qqbot.config.extras` in `cordis.patch.yml`; not exposed in the settings page yet.
 

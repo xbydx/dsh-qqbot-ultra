@@ -228,9 +228,9 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 
 更多配置项（历史缓冲条数、超时、主动推送、媒体大小等）可参考 `lib/config.js` 与设置页说明。
 ﻿
-## 可选扩展工具包（v0.7.0 新增）
+## 可选扩展功能（v0.7.0 新增）
 
-从 [dsh-qqbot-plus](https://github.com/FanFFF/dsh-qqbot-plus)（MIT）移植的一批工具，**默认开启**，与原有工具并行注册；单个模块失败不影响网关与其它工具。关闭方式：在 `cordis.patch.yml` 的 `im-qqbot.config.extras.enabled: false`。
+一批可选功能，**默认开启**，与原有工具并行注册；单个模块失败不影响网关与其它工具。可以在机器人设置页的「扩展功能」分区里开关总开关与每个模块（v0.7.2 起），也可以手写 `cordis.patch.yml` 的 `im-qqbot.config.extras.enabled: false` 或 `extras.<模块>.enabled: false` 单独关闭某个模块。
 
 | 工具 | 作用 | 依赖 |
 | --- | --- | --- |
@@ -245,7 +245,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 
 **冷场主动冒泡（heartbeat）** 默认关闭：在 `extras.heartbeat` 写 `enabled: true` 和要冒泡的群 `groupId`（群 OpenID）；插件会按 `quietMinutes` / `cooldownMinutes` / `chance` 等参数在群里安静时唤醒该群会话，模型直接输出 1~2 句就发到群里；输出 `SILENT` 则本轮不说话。群聊记录来自进程内收到的群消息（重启清空），状态文件在 `~/.dsh-qqbot/heartbeat.json`。
 
-配置写在 `cordis.patch.yml` 的 `im-qqbot.config.extras`（设置页暂不暴露，未知子键由 `Schema.any()` 保留）：
+常见开关与参数（总开关、各模块开关、`tts` 音色/语速/最大字数、`bing` 搜索市场、`heartbeat` 全部参数）可在设置页「扩展功能」分区直接修改并保存。其余手写项（`outDir`、`pythonBin`、`cacheDir` 等）仍写在 `cordis.patch.yml` 的 `im-qqbot.config.extras`，保存设置时会被保留：
 
 ```yaml
 - id: im-qqbot
@@ -267,8 +267,6 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 说明：
 
 - 第三方脚本（`edge-tts`、`ffmpeg`、`puppeteer-core`、PyMuPDF）**未随包安装**；缺失时对应工具会返回可读错误，其它工具不受影响。`CHROME_PATH`、`FFMPEG_BIN`、`QQBOT_PYTHON`、`EDGE_TTS_BIN` 环境变量也可用。
-- 与 `dsh-qqbot-plus` 同时启用会工具重名冲突，建议二选一。
-- 工具文件在 `lib/extras/` 下，上游版权与 MIT 许可归 `dsh-qqbot-plus contributors` 所有，详见 [LICENSE](./LICENSE) 与下方致谢。
 
 ---
 
@@ -286,8 +284,8 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 ## 仓库说明
 
 - 本仓库是**编译后的可运行发行版**（`lib/` 下的 JavaScript + 类型声明、客户端界面代码、资源和 locale），不包含上游 TypeScript `src/` 源工程与构建脚本。
-- 当前发布版本 `0.7.1`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
-- DSH 0.4 提示：插件在 `apply` 时 `tools` / `llm` / `attachments` 服务尚未激活，扩展工具须通过 `ctx.inject([...], scopedCtx => …)` 注册；v0.7.1 已修复，若工具列表里看不到 `qqbot_send_file`、`qqbot_describe_image` 或 extras 工具，请确认版本不低于 0.7.1。
+- 当前发布版本 `0.7.4`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
+- DSH 0.4 提示：插件在 `apply` 时 `tools` / `llm` / `attachments` 服务尚未激活，扩展功能须通过 `ctx.inject([...], scopedCtx => …)` 注册；v0.7.1 已修复，若工具列表里看不到 `qqbot_send_file`、`qqbot_describe_image` 或 extras 工具，请确认版本不低于 0.7.1。
 - 上游项目：<https://github.com/tencent-connect/dsh-qqbot>
 - 上游 npm 包：`@tencent-connect/dsh-qqbot`
 

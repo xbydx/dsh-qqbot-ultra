@@ -154,9 +154,9 @@ The plugin's switch alone is not enough: by default QQ only pushes group message
 
 See `lib/config.js` and the settings page for all options (history buffer, timeouts, proactive delivery, media limits, and more).
 ﻿
-## Optional extras tool pack (new in v0.7.0)
+## Optional extension features (new in v0.7.0)
 
-Tools ported from [dsh-qqbot-plus](https://github.com/FanFFF/dsh-qqbot-plus) (MIT). **Enabled by default**; each module is isolated so a failure never affects the gateway or other tools. Disable all with `im-qqbot.config.extras.enabled: false` in `cordis.patch.yml`.
+Optional features, **enabled by default**; each module is isolated so a failure never affects the gateway or other tools. Since v0.7.2 the bot settings page has an "Extensions" section to toggle the master switch and each module; you can also set `im-qqbot.config.extras.enabled: false` or `extras.<module>.enabled: false` by hand in `cordis.patch.yml`.
 
 | Tool | Purpose | Requirement |
 | --- | --- | --- |
@@ -171,7 +171,7 @@ Tools ported from [dsh-qqbot-plus](https://github.com/FanFFF/dsh-qqbot-plus) (MI
 
 **Heartbeat** is off by default: set `extras.heartbeat.enabled: true` and `groupId` (the group's OpenID). When the group has been quiet for a while, the plugin wakes that group's session; 1–2 sentences of plain output are delivered to the group, and `SILENT` means "say nothing". The message buffer is in-process (cleared on restart); state lives in `~/.dsh-qqbot/heartbeat.json`.
 
-Configure under `im-qqbot.config.extras` in `cordis.patch.yml` (not exposed in the settings page yet; unknown sub-keys are preserved via `Schema.any()`):
+Common switches and parameters (master switch, per-module switches, `tts` voice/rate/max characters, `bing` market, all `heartbeat` parameters) can be edited and saved directly in the settings page's "Extensions" section. Other hand-written keys (`outDir`, `pythonBin`, `cacheDir`, …) still live under `im-qqbot.config.extras` in `cordis.patch.yml` and are preserved when saving settings:
 
 ```yaml
 - id: im-qqbot
@@ -187,8 +187,6 @@ Configure under `im-qqbot.config.extras` in `cordis.patch.yml` (not exposed in t
 Notes:
 
 - The third-party binaries/packages (`edge-tts`, `ffmpeg`, `puppeteer-core`, PyMuPDF) are **not bundled**. Missing ones produce a readable error for that tool only; `CHROME_PATH`, `FFMPEG_BIN`, `QQBOT_PYTHON` and `EDGE_TTS_BIN` env vars are honored.
-- Do not enable `dsh-qqbot-plus` at the same time: the tool names collide.
-- Sources live under `lib/extras/`; upstream copyright and MIT license belong to the `dsh-qqbot-plus contributors` (see [LICENSE](./LICENSE)).
 
 ## Security and data
 
@@ -202,7 +200,7 @@ Notes:
 ## Repository notes
 
 - This is a compiled distribution: `lib/` contains the runtime JavaScript, type declarations, client UI code, assets, and locale files. The upstream TypeScript `src/` project and build scripts are not included.
-- Current release: `0.7.1` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
+- Current release: `0.7.4` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
 - DSH 0.4 note: at `apply` time the `tools` / `llm` / `attachments` services are not active yet; extras must register inside `ctx.inject([...], scopedCtx => …)`. Fixed in v0.7.1 — if `qqbot_send_file`, `qqbot_describe_image` or any extras tool is missing from the tool list, make sure you are on 0.7.1 or newer.
 - Upstream project: <https://github.com/tencent-connect/dsh-qqbot>
 

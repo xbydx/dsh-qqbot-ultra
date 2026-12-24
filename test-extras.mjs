@@ -11,6 +11,7 @@ import { join } from 'node:path';
 function mockCtx(services = {}) {
     const tools = [];
     const effects = [];
+    const promises = [];
     const ctx = {
         logger: { info: () => {}, warn: (...a) => warnings.push(a.join(' ')), error: (...a) => warnings.push(a.join(' ')) },
         get: (name) => {
@@ -19,9 +20,12 @@ function mockCtx(services = {}) {
             return services[name];
         },
         effect: (fn) => { effects.push(fn); },
+        // Cordis 0.4 风格：依赖就绪后回调。mock 直接同步调用并收集 Promise。
+        inject: (_deps, fn) => { promises.push(Promise.resolve().then(() => fn(ctx))); },
     };
-    return { ctx, tools, effects };
+    return { ctx, tools, effects, promises };
 }
+const tick = () => new Promise((resolve) => setTimeout(resolve, 30));
 const warnings = [];
 
 // ---- bing：参数转标准 JSON Schema、输出 {text}、run 结果映射 ----
