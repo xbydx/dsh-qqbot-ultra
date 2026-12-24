@@ -1,99 +1,117 @@
 #!/usr/bin/env python3
-"""Cheap visual QC over a rendered JPEG frame sequence.
+"""QC pass over a directory of rendered frames.
 
-Usage: video-qc.py <frames-dir> [fps]
+Reads the JPEG sequence, reduces every frame to a 240x135 luminance thumbnail
+and looks for two defects that make a finished video feel broken:
+  * black runs  - frames whose average brightness is below 2.0
+  * freeze runs - adjacent frames whose average delta is below 0.06
+A run only counts when it lasts at least 0.7 s (black) or 0.8 s (freeze).
 
-Reports luminance means, frame-to-frame differences, and the runs of frames
-that are (near) black or effectively frozen. Output is a single JSON object
-on stdout.
+Usage: video-qc.py <frames-dir> [fps=30] [--json]
+Stdout: one JSON document {ok, frames, meanMin, meanMax, blackRuns,
+freezeRuns, blackSec, freezeSec} (runs list {start,end,seconds}).
 """
 import glob
 import json
 import os
 import sys
 
-import numpy as np
-from PIL import Image
-
-SAMPLE_SIZE = (240, 135)
-BLACK_MEAN_LIMIT = 2.0
-FREEZE_DIFF_LIMIT = 0.06
-MIN_BLACK_FRAMES = 2
-MIN_FREEZE_FRAMES = 2
+THUMB = (240, 135)
+DARK_LEVEL = 2.0
+STILL_DELTA = 0.06
+BLACK_SECONDS = 0.7
+FREEZE_SECONDS = 0.8
 
 
-def load_frames(frames_dir):
-    """Return sorted JPEG paths, or an empty list when the directory is bare."""
-    return sorted(glob.glob(os.path.join(frames_dir, '*.jpg')))
+def load_grayscale(path):
+    """Return a float32 luminance thumbnail, preferring Pillow and falling back to OpenCV."""
+    try:
+        from PIL import Image
+        import numpy as np
+        with Image.open(path) as image:
+            small = image.convert("L").resize(THUMB)
+            return np.asarray(small, dtype=np.float32)
+    except ImportError:
+        import cv2
+        import numpy as np
+        picture = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+        if picture is None:
+            raise
+        return cv2.resize(picture, THUMB).astype(np.float32)
 
 
-def measure_series(files):
-    """Luminance mean per frame, plus mean absolute difference to the previous frame."""
-    means = []
+def scan(frames_dir, fps):
+    files = sorted(
+        name for name in glob.glob(os.path.join(frames_dir, "*"))
+        if name.lower().endswith((".jpg", ".jpeg", ".png"))
+    )
+    import numpy as np
+
+    levels = []
     deltas = []
     previous = None
-    for filename in files:
-        grayscale = Image.open(filename).convert('L').resize(SAMPLE_SIZE)
-        pixels = np.asarray(grayscale, dtype=np.float32)
-        means.append(float(pixels.mean()))
+    total = len(files)
+    for path in files:
+        gray = load_grayscale(path)
+        levels.append(float(gray.mean()))
         if previous is not None:
-            deltas.append(float(np.abs(pixels - previous).mean()))
-        previous = pixels
-    return means, deltas
+            deltas.append(float(np.abs(gray - previous).mean()))
+        previous = gray
 
+    dark_floor = max(2, int(0.7 * fps))
+    still_floor = max(2, int(0.8 * fps))
 
-def runs_at_least(values, below_limit, minimum_length):
-    """Find [first_index, last_index] spans where values stay under a limit."""
-    spans = []
-    span_start = None
-    for index, value in enumerate(values):
-        if value < below_limit:
-            if span_start is None:
-                span_start = index
-            continue
-        if span_start is not None:
-            if index - span_start >= minimum_length:
-                spans.append([span_start, index - 1])
-            span_start = None
-    if span_start is not None and len(values) - span_start >= minimum_length:
-        spans.append([span_start, len(values) - 1])
-    return spans
+    def runs(flags, floor):
+        """Return [first, last] index pairs (inclusive) for runs of at least `floor`."""
+        collected = []
+        begin = None
+        for index, flag in enumerate(list(flags) + [False]):
+            if flag and begin is None:
+                begin = index
+            elif not flag and begin is not None:
+                if index - begin >= floor:
+                    collected.append([begin, index - 1])
+                begin = None
+        return collected
 
+    def seconds(pairs):
+        return round(sum(end - start + 1 for start, end in pairs) / fps, 2)
 
-def span_seconds(spans, fps):
-    """Convert inclusive frame spans into seconds."""
-    return round(sum(last - first + 1 for first, last in spans) / fps, 2)
-
-
-def analyze(frames_dir, fps):
-    files = load_frames(frames_dir)
-    if not files:
-        return {'ok': False, 'error': 'no frames'}
-
-    means, deltas = measure_series(files)
-    black_runs = runs_at_least(means, BLACK_MEAN_LIMIT, max(MIN_BLACK_FRAMES, int(0.7 * fps)))
-    freeze_runs = runs_at_least(deltas, FREEZE_DIFF_LIMIT, max(MIN_FREEZE_FRAMES, int(0.8 * fps)))
-
+    black = runs([level < DARK_LEVEL for level in levels], dark_floor)
+    freeze = runs([delta < STILL_DELTA for delta in deltas], still_floor)
     return {
-        'ok': True,
-        'frames': len(files),
-        'meanMin': round(min(means), 2),
-        'meanMax': round(max(means), 2),
-        'blackRuns': black_runs,
-        'freezeRuns': freeze_runs,
-        'blackSec': span_seconds(black_runs, fps),
-        'freezeSec': span_seconds(freeze_runs, fps),
+        "ok": True,
+        "frames": total,
+        "meanMin": round(min(levels), 2),
+        "meanMax": round(max(levels), 2),
+        "blackRuns": black,
+        "freezeRuns": freeze,
+        "blackSec": seconds(black),
+        "freezeSec": seconds(freeze),
     }
 
 
-def main():
-    if len(sys.argv) < 2:
-        print(json.dumps({'ok': False, 'error': 'frames dir required'}))
-        return
-    frames_dir = sys.argv[1]
-    fps = float(sys.argv[2]) if len(sys.argv) > 2 else 30.0
-    print(json.dumps(analyze(frames_dir, fps), ensure_ascii=False))
+def main(argv):
+    if not argv:
+        print(json.dumps({"ok": False, "error": "frames dir required"}))
+        return 1
+    frames_dir = argv[0]
+    fps = 30.0
+    if len(argv) > 1 and not argv[1].startswith("-"):
+        try:
+            fps = max(1.0, float(argv[1]))
+        except ValueError:
+            fps = 30.0
+    if not os.path.isdir(frames_dir):
+        print(json.dumps({"ok": False, "error": "frames dir not found"}))
+        return 1
+    report = scan(frames_dir, fps)
+    if report["frames"] == 0:
+        print(json.dumps({"ok": False, "error": "no frames"}))
+        return 0
+    print(json.dumps(report, ensure_ascii=False))
+    return 0
 
 
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

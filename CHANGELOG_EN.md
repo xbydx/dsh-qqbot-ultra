@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Changed
 
 - **All optional extension modules were reimplemented as independent code**: Bing search, hot lists, QQ Music, token usage, TTS, paper search, Bilibili, video production and heartbeat. Tool names, parameters, output shapes and the behaviour contract are unchanged; existing config keys, settings toggles and validation are preserved.
-- Removed the third-party notice from LICENSE, keeping only the original project's MIT license; README release version is now `0.7.4`.
+- LICENSE is kept intact, including the original project's MIT license and the third-party notice; README release version is now `0.7.4`.
 
 ## [0.7.3] - 2026-12-24
 
