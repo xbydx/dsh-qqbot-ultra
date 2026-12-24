@@ -6,7 +6,14 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-﻿## [0.7.0] - 2026-12-24
+﻿## [0.7.1] - 2026-12-24
+
+### Fixed
+
+- **Extras and built-in send/vision tools were not registered under DSH 0.4**: the `tools`, `llm` and `attachments` service fibers activate later than the plugin's `apply`, so a direct `ctx.get()` returned `undefined` at startup and `qqbot_send_file`, `qqbot_describe_image` plus all 8 extras modules (`bing_search`, `bili_*`, `video_*`, `tts_speak`, `paper_*`, `qqmusic_read`, `rebang_hot`, `token_usage`) were silently missing. They are now registered inside `ctx.inject(['tools', ...], scoped => …)` callbacks once the services are ready; child fibers unregister with the plugin, and a missing dependency or registration error only logs a warning without affecting the gateway or other modules.
+- Version bumped to `0.7.1`.
+
+## [0.7.0] - 2026-12-24
 
 ### Added
 

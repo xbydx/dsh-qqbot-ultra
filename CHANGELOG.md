@@ -6,7 +6,14 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
-﻿## [0.7.0] - 2026-12-24
+﻿## [0.7.1] - 2026-12-24
+
+### 修复
+
+- **DSH 0.4 下扩展工具与内置发送/识图工具未注册**：`tools`、`llm`、`attachments` 服务的 fiber 激活晚于插件 `apply`，启动时直接 `ctx.get()` 得到 `undefined`，导致 `qqbot_send_file`、`qqbot_describe_image` 以及 extras 的 8 个模块（`bing_search`、`bili_*`、`video_*`、`tts_speak`、`paper_*`、`qqmusic_read`、`rebang_hot`、`token_usage`）全部静默缺失。现改为 `ctx.inject(['tools', ...], scoped => …)` 注册，服务就绪后由 Cordis 回调，工具随插件 fiber 自动注销；依赖不可用或注册失败时只记录警告，不影响网关与其他模块。
+- 发布版本号升级为 `0.7.1`。
+
+## [0.7.0] - 2026-12-24
 
 ### 新功能
 
