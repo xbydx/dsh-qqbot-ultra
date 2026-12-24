@@ -6,6 +6,27 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+﻿## [0.7.0] - 2026-12-24
+
+### Added
+
+- **Optional extras tool pack**: tools ported from [dsh-qqbot-plus](https://github.com/FanFFF/dsh-qqbot-plus) (MIT), enabled by default and registered per-module in isolation: `bing_search`, `bili_read` / `bili_frames` / `bili_search` / `bili_hot`, `video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent`, `tts_speak`, `paper_search` / `paper_read`, `qqmusic_read`, `rebang_hot`, `token_usage`.
+- **Heartbeat**: optional; when a group has been quiet for a while the bot's group session is woken up, 1–2 sentences of output are delivered to the group, and `SILENT` means "say nothing". Off by default; configure `groupId` under `extras.heartbeat`.
+- `extras` configuration (master switch plus tts/paper/video/bing/heartbeat sub-keys) can be set under `im-qqbot.config.extras` in `cordis.patch.yml`; not exposed in the settings page yet.
+
+### Compatibility (DeepSeek Harness 0.4.0-alpha.1)
+
+- Host adapter: `agentPresets.serviceFor(agent, name)` is resolved dynamically on every call instead of caching the instance at plugin start (0.4's AgentPresetRegistry instance method, and the service may become ready later).
+- Host adapter: `buildForkSeed` is imported from the `@deepseek-ai/dsh-session` package root first, with the old `./fork` subpath as fallback; fixes losing context on model switch / fork under 0.4.
+- Extras tools register against the 0.4 `tools.register` contract (standard JSON Schema parameters + output.render).
+
+### Improved
+
+- `tts_speak` description now tells the model to send the generated voice with `qqbot_send_file` instead of the nonexistent `send_media`.
+- Video tool scripts are resolved from the module's own directory (`lib/extras/video/`) instead of the old `scripts/` layout.
+- Third-party requirements (`edge-tts`, `ffmpeg`, `puppeteer-core`, PyMuPDF) are not bundled; missing ones produce a readable error for that tool only; `CHROME_PATH`, `FFMPEG_BIN`, `QQBOT_PYTHON`, `EDGE_TTS_BIN` are honored.
+- Version bumped to `0.7.0`.
+
 ## [0.6.1] - 2026-12-23
 
 ### Fixed

@@ -227,6 +227,48 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 | 附件发送（`sendFile`） | 受路径白名单限制 | 可额外添加允许发送文件的目录 |
 
 更多配置项（历史缓冲条数、超时、主动推送、媒体大小等）可参考 `lib/config.js` 与设置页说明。
+﻿
+## 可选扩展工具包（v0.7.0 新增）
+
+从 [dsh-qqbot-plus](https://github.com/FanFFF/dsh-qqbot-plus)（MIT）移植的一批工具，**默认开启**，与原有工具并行注册；单个模块失败不影响网关与其它工具。关闭方式：在 `cordis.patch.yml` 的 `im-qqbot.config.extras.enabled: false`。
+
+| 工具 | 作用 | 依赖 |
+| --- | --- | --- |
+| `bing_search` | Bing 搜索：RSS 优先，HTML 回退，带查询词清洗与相关性回退 | 无 |
+| `bili_read` / `bili_frames` / `bili_search` / `bili_hot` | 读 B 站视频简介/字幕/弹幕/热评、发送视频画面拼图、搜索与热榜（`bili_frames` 需视觉模型） | 无（画面理解需 `vision`） |
+| `video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent` | 把脚本+风格渲染成 MP4，可选配音与 BGM | 可选：`puppeteer-core`、Chrome/Edge、`ffmpeg`、`edge-tts`、`styleRoot`/`bgmRoot` |
+| `tts_speak` | Edge 神经语音合成 mp3，再用 `qqbot_send_file` 发出 | `edge-tts`（`EDGE_TTS_BIN` 可指定） |
+| `paper_search` / `paper_read` | 检索开放获取论文并抽取 PDF 正文 | Python 3 + PyMuPDF（`QQBOT_PYTHON` 或 `extras.pythonBin`） |
+| `qqmusic_read` | 读 QQ 音乐歌曲信息/歌词/热评 | 无 |
+| `rebang_hot` | 今日热榜 / B 站热榜 | 无 |
+| `token_usage` | 统计当前会话的 Token 用量 | 无 |
+
+**冷场主动冒泡（heartbeat）** 默认关闭：在 `extras.heartbeat` 写 `enabled: true` 和要冒泡的群 `groupId`（群 OpenID）；插件会按 `quietMinutes` / `cooldownMinutes` / `chance` 等参数在群里安静时唤醒该群会话，模型直接输出 1~2 句就发到群里；输出 `SILENT` 则本轮不说话。群聊记录来自进程内收到的群消息（重启清空），状态文件在 `~/.dsh-qqbot/heartbeat.json`。
+
+配置写在 `cordis.patch.yml` 的 `im-qqbot.config.extras`（设置页暂不暴露，未知子键由 `Schema.any()` 保留）：
+
+```yaml
+- id: im-qqbot
+  config:
+    extras:
+      enabled: true            # 总开关
+      tts:
+        voice: zh-CN-XiaoyiNeural
+      paper:
+        pythonBin: python
+      video:
+        chromePath: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+      heartbeat:
+        enabled: false
+        groupId: ''
+        chance: 0.35
+```
+
+说明：
+
+- 第三方脚本（`edge-tts`、`ffmpeg`、`puppeteer-core`、PyMuPDF）**未随包安装**；缺失时对应工具会返回可读错误，其它工具不受影响。`CHROME_PATH`、`FFMPEG_BIN`、`QQBOT_PYTHON`、`EDGE_TTS_BIN` 环境变量也可用。
+- 与 `dsh-qqbot-plus` 同时启用会工具重名冲突，建议二选一。
+- 工具文件在 `lib/extras/` 下，上游版权与 MIT 许可归 `dsh-qqbot-plus contributors` 所有，详见 [LICENSE](./LICENSE) 与下方致谢。
 
 ---
 
@@ -244,7 +286,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 ## 仓库说明
 
 - 本仓库是**编译后的可运行发行版**（`lib/` 下的 JavaScript + 类型声明、客户端界面代码、资源和 locale），不包含上游 TypeScript `src/` 源工程与构建脚本。
-- 当前发布版本 `0.6.1`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
+- 当前发布版本 `0.7.0`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
 - 上游项目：<https://github.com/tencent-connect/dsh-qqbot>
 - 上游 npm 包：`@tencent-connect/dsh-qqbot`
 

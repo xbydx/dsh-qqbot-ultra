@@ -153,6 +153,42 @@ The plugin's switch alone is not enough: by default QQ only pushes group message
 | File sending (`sendFile`) | path allowlist | Add extra directories from which files may be sent. |
 
 See `lib/config.js` and the settings page for all options (history buffer, timeouts, proactive delivery, media limits, and more).
+﻿
+## Optional extras tool pack (new in v0.7.0)
+
+Tools ported from [dsh-qqbot-plus](https://github.com/FanFFF/dsh-qqbot-plus) (MIT). **Enabled by default**; each module is isolated so a failure never affects the gateway or other tools. Disable all with `im-qqbot.config.extras.enabled: false` in `cordis.patch.yml`.
+
+| Tool | Purpose | Requirement |
+| --- | --- | --- |
+| `bing_search` | Bing web search (RSS first, HTML fallback, query cleanup + relevance fallback) | none |
+| `bili_read` / `bili_frames` / `bili_search` / `bili_hot` | Bilibili video info/subtitles/danmaku/hot comments, frame collage (needs vision), search, hot list | none (`bili_frames` needs `vision`) |
+| `video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent` | Render a script + style pack into an MP4 with optional TTS/BGM | optional: `puppeteer-core`, Chrome/Edge, `ffmpeg`, `edge-tts`, `styleRoot`/`bgmRoot` |
+| `tts_speak` | Edge neural TTS to mp3; send with `qqbot_send_file` | `edge-tts` (`EDGE_TTS_BIN` overrides) |
+| `paper_search` / `paper_read` | Search open-access papers and extract PDF text | Python 3 + PyMuPDF (`QQBOT_PYTHON` or `extras.pythonBin`) |
+| `qqmusic_read` | QQ Music song info / lyrics / hot comments | none |
+| `rebang_hot` | Today's hot list / Bilibili hot list | none |
+| `token_usage` | Token usage counters for the current session | none |
+
+**Heartbeat** is off by default: set `extras.heartbeat.enabled: true` and `groupId` (the group's OpenID). When the group has been quiet for a while, the plugin wakes that group's session; 1–2 sentences of plain output are delivered to the group, and `SILENT` means "say nothing". The message buffer is in-process (cleared on restart); state lives in `~/.dsh-qqbot/heartbeat.json`.
+
+Configure under `im-qqbot.config.extras` in `cordis.patch.yml` (not exposed in the settings page yet; unknown sub-keys are preserved via `Schema.any()`):
+
+```yaml
+- id: im-qqbot
+  config:
+    extras:
+      enabled: true
+      heartbeat:
+        enabled: false
+        groupId: ''
+        chance: 0.35
+```
+
+Notes:
+
+- The third-party binaries/packages (`edge-tts`, `ffmpeg`, `puppeteer-core`, PyMuPDF) are **not bundled**. Missing ones produce a readable error for that tool only; `CHROME_PATH`, `FFMPEG_BIN`, `QQBOT_PYTHON` and `EDGE_TTS_BIN` env vars are honored.
+- Do not enable `dsh-qqbot-plus` at the same time: the tool names collide.
+- Sources live under `lib/extras/`; upstream copyright and MIT license belong to the `dsh-qqbot-plus contributors` (see [LICENSE](./LICENSE)).
 
 ## Security and data
 
@@ -166,7 +202,7 @@ See `lib/config.js` and the settings page for all options (history buffer, timeo
 ## Repository notes
 
 - This is a compiled distribution: `lib/` contains the runtime JavaScript, type declarations, client UI code, assets, and locale files. The upstream TypeScript `src/` project and build scripts are not included.
-- Current release: `0.6.1` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
+- Current release: `0.7.0` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
 - Upstream project: <https://github.com/tencent-connect/dsh-qqbot>
 
 ### FAQ

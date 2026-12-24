@@ -6,6 +6,27 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+﻿## [0.7.0] - 2026-12-24
+
+### 新功能
+
+- **可选扩展工具包（extras）**：移植自 [dsh-qqbot-plus](https://github.com/FanFFF/dsh-qqbot-plus)（MIT）的一批 QQ 工具，默认开启、按模块隔离注册：`bing_search`、`bili_read` / `bili_frames` / `bili_search` / `bili_hot`、`video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent`、`tts_speak`、`paper_search` / `paper_read`、`qqmusic_read`、`rebang_hot`、`token_usage`。
+- **冷场主动冒泡（heartbeat）**：可选开启；群聊安静一段时间后自动唤醒该群会话，模型说 1~2 句就发到群里，输出 `SILENT` 则本轮不说话。默认关闭，需在 `extras.heartbeat` 配置 `groupId`。
+- 配置项 `extras`（总开关、tts/paper/video/bing/heartbeat 子项）可写在 `cordis.patch.yml` 的 `im-qqbot.config.extras`，设置页暂不暴露。
+
+### 兼容性（DeepSeek Harness 0.4.0-alpha.1）
+
+- `host adapter`：`agentPresets.serviceFor(agent, name)` 改为每次调用时动态解析，不再在插件启动时缓存实例（0.4 的 AgentPresetRegistry 实例方法，且服务可能后就绪）。
+- `host adapter`：`buildForkSeed` 优先从 `@deepseek-ai/dsh-session` 包根导入，旧宿主（子路径 `./fork`）作为回退；修复 0.4 下模型切换/分支时丢失上下文的问题。
+- `extras` 工具按 0.4 的 `tools.register` 契约注册（标准 JSON Schema parameters + output.render）。
+
+### 改进
+
+- `tts_speak` 的描述改为用 `qqbot_send_file` 发送生成的语音，不再引用不存在的 `send_media`。
+- 视频工具脚本路径改为随模块同目录的 `lib/extras/video/`，不再依赖旧包的 `scripts/` 布局。
+- 第三方依赖（`edge-tts`、`ffmpeg`、`puppeteer-core`、PyMuPDF）不随包安装，缺失时对应工具返回可读错误；支持 `CHROME_PATH`、`FFMPEG_BIN`、`QQBOT_PYTHON`、`EDGE_TTS_BIN` 环境变量。
+- 发布版本号升级为 `0.7.0`。
+
 ## [0.6.1] - 2026-12-23
 
 ### 修复
