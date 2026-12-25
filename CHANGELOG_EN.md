@@ -6,6 +6,12 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.7.7] - 2026-12-25
+
+### Fixed
+
+- **Tool failure messages were still sent when "Show tool results" was off**: previously only successful results were controlled by the switch, while failures (such as `AutoReviewFailedError: AUTO_REVIEW_FAILED`) were always sent. With the switch off, neither successful nor failed tool results are sent to QQ; with it on, both are shown as before. Full tool records remain visible in DSH.
+
 ## [0.7.6] - 2026-12-25
 
 ### Changed

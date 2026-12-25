@@ -1,6 +1,6 @@
 {
   "name": "dsh-qqbot-ultra",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "icon": "./assets/icons/qq_logo.svg",
   "description": "QQBot Ultra：DeepSeek Harness 的多机器人 QQ 插件，内置 17 个可选扩展功能（网页搜索、B站、视频生成、语音合成、论文、音乐、热榜、Token 用量、冷场主动冒泡）。多个 QQ 机器人同时在线，支持完整配置备份与恢复。 / Multi-bot QQ plugin for DeepSeek Harness with optional extension features.",
   "type": "module",

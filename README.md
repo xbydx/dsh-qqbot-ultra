@@ -217,7 +217,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 |------|--------|------|
 | 群聊仅回复 @机器人的消息（`requireMention`） | 开 | 关闭后，平台推送的群消息都会交给机器人处理；另需 QQ 群权限允许获取全部消息 |
 | 流式输出（`streaming`） | 开 | 私聊时逐段显示回复 |
-| 显示工具调用结果（`showToolResults`） | 关 | 是否把工具执行结果也发到 QQ；错误始终显示 |
+| 显示工具调用结果（`showToolResults`） | 关 | 是否把工具执行结果（成功或失败）发到 QQ；关闭时都不发送 |
 | 消息处理方式（`messageHandlingMode`） | 排队 `queue` | 「排队」等当前任务结束；「插话」立即补充到当前任务 |
 | 服务范围（`access`） | 所有人 | 私聊、群聊、斜杠命令都可设为所有人 / 白名单 / 关闭 |
 | Agent 工作目录（`cwd`） | `~/.dsh-qqbot/workspace` | 机器人的默认工作目录，支持绝对路径或 `~` 开头 |
@@ -284,7 +284,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 ## 仓库说明
 
 - 本仓库是**编译后的可运行发行版**（`lib/` 下的 JavaScript + 类型声明、客户端界面代码、资源和 locale），不包含上游 TypeScript `src/` 源工程与构建脚本。
-- 当前发布版本 `0.7.6`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
+- 当前发布版本 `0.7.7`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
 - DSH 0.4 提示：插件在 `apply` 时 `tools` / `llm` / `attachments` 服务尚未激活，扩展功能须通过 `ctx.inject([...], scopedCtx => …)` 注册；v0.7.1 已修复，若工具列表里看不到 `qqbot_send_file`、`qqbot_describe_image` 或 extras 工具，请确认版本不低于 0.7.1。
 - 上游项目：<https://github.com/tencent-connect/dsh-qqbot>
 - 上游 npm 包：`@tencent-connect/dsh-qqbot`

@@ -143,7 +143,7 @@ The plugin's switch alone is not enough: by default QQ only pushes group message
 |---------|---------|-------------|
 | Mention required in groups (`requireMention`) | on | When off, answer every group message pushed by QQ (also change the QQ group permission above). |
 | Streaming (`streaming`) | on | Stream replies in private chats. |
-| Show tool results (`showToolResults`) | off | Also send successful tool results to QQ; errors are always shown. |
+| Show tool results (`showToolResults`) | off | Send tool results (success or failure) to QQ; when off, none are sent. |
 | Message handling (`messageHandlingMode`) | `queue` | Queue after the current task, or `interrupt` to add the message to the current task immediately. |
 | Access (`access`) | everyone | Private, group, and slash-command access can each be open, allowlist, or disabled. |
 | Working directory (`cwd`) | `~/.dsh-qqbot/workspace` | Agent working directory for this bot; absolute paths or `~` are supported. |
@@ -200,7 +200,7 @@ Notes:
 ## Repository notes
 
 - This is a compiled distribution: `lib/` contains the runtime JavaScript, type declarations, client UI code, assets, and locale files. The upstream TypeScript `src/` project and build scripts are not included.
-- Current release: `0.7.6` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
+- Current release: `0.7.7` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
 - DSH 0.4 note: at `apply` time the `tools` / `llm` / `attachments` services are not active yet; extras must register inside `ctx.inject([...], scopedCtx => …)`. Fixed in v0.7.1 — if `qqbot_send_file`, `qqbot_describe_image` or any extras tool is missing from the tool list, make sure you are on 0.7.1 or newer.
 - Upstream project: <https://github.com/tencent-connect/dsh-qqbot>
 

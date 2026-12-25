@@ -101,7 +101,7 @@ export interface ImQQBotConfig {
     historyLimit: number;
     /** 访问控制 */
     access: AccessControlConfig;
-    /** 是否展示工具调用成功结果（工具错误始终展示） */
+    /** 是否向 QQ 发送工具调用结果（关闭时不发送成功或失败结果） */
     showToolResults: boolean;
     /** 调试模式 */
     debug: boolean;

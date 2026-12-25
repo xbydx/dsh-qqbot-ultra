@@ -2,7 +2,7 @@
  * 工具调用结果 → Markdown 格式化
  *
  * 适配 QQ 消息通道：优先用工具自定义的 presentResult 视图，
- * fallback 到结果文本。错误始终展示，成功结果按 config 开关。
+ * fallback 到结果文本。是否发送由 outbound 的 showToolResults 开关统一决定。
  *
  * 数据形态对齐 dsh 的 tool/result 事件（SessionEventMap['tool/result']）：
  * message 是 ToolResultMessage，content 直接是 ContentBlock[]（如 { type: 'text', text }），
