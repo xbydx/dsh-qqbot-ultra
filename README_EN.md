@@ -156,22 +156,22 @@ See `lib/config.js` and the settings page for all options (history buffer, timeo
 ﻿
 ## Optional extension features (new in v0.7.0)
 
-Optional features, **enabled by default**; each module is isolated so a failure never affects the gateway or other tools. Since v0.7.2 the bot settings page has an "Extensions" section to toggle the master switch and each module; you can also set `im-qqbot.config.extras.enabled: false` or `extras.<module>.enabled: false` by hand in `cordis.patch.yml`.
+Optional features, **enabled by default**; each module is isolated so a failure never affects the gateway or other tools. Since v0.7.8 the bot settings page no longer has a separate "Extensions" section: every feature sits under a feature-theme card (see the "Settings page location" column below), and each theme header can be collapsed / expanded, all expanded by default. You can also set `im-qqbot.config.extras.enabled: false` or `extras.<module>.enabled: false` by hand in `cordis.patch.yml`.
 
-| Tool | Purpose | Requirement |
-| --- | --- | --- |
-| `bing_search` | Bing web search (RSS first, HTML fallback, query cleanup + relevance fallback) | none |
-| `bili_read` / `bili_frames` / `bili_search` / `bili_hot` | Bilibili video info/subtitles/danmaku/hot comments, frame collage (needs vision), search, hot list | none (`bili_frames` needs `vision`) |
-| `video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent` | Render a script + style pack into an MP4 with optional TTS/BGM | optional: `puppeteer-core`, Chrome/Edge, `ffmpeg`, `edge-tts`, `styleRoot`/`bgmRoot` |
-| `tts_speak` | Edge neural TTS to mp3; send with `qqbot_send_file` | `edge-tts` (`EDGE_TTS_BIN` overrides) |
-| `paper_search` / `paper_read` | Search open-access papers and extract PDF text | Python 3 + PyMuPDF (`QQBOT_PYTHON` or `extras.pythonBin`) |
-| `qqmusic_read` | QQ Music song info / lyrics / hot comments | none |
-| `rebang_hot` | Today's hot list / Bilibili hot list | none |
-| `token_usage` | Token usage counters for the current session | none |
+| Tool | Purpose | Settings page location | Requirement |
+| --- | --- | --- | --- |
+| `bing_search` | Bing web search (RSS first, HTML fallback, query cleanup + relevance fallback) | 搜索与资讯 (Search & news) | none |
+| `bili_read` / `bili_frames` / `bili_search` / `bili_hot` | Bilibili video info/subtitles/danmaku/hot comments, frame collage (needs vision), search, hot list | 视频与音乐 (Video & music) | none (`bili_frames` needs `vision`) |
+| `video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent` | Render a script + style pack into an MP4 with optional TTS/BGM | 视频与音乐 (Video & music) | optional: `puppeteer-core`, Chrome/Edge, `ffmpeg`, `edge-tts`, `styleRoot`/`bgmRoot` |
+| `tts_speak` | Edge neural TTS to mp3; send with `qqbot_send_file` | 语音合成 (Voice synthesis) | `edge-tts` (`EDGE_TTS_BIN` overrides) |
+| `paper_search` / `paper_read` | Search open-access papers and extract PDF text | 论文检索 (Paper search) | Python 3 + PyMuPDF (`QQBOT_PYTHON` or `extras.pythonBin`) |
+| `qqmusic_read` | QQ Music song info / lyrics / hot comments | 视频与音乐 (Video & music) | none |
+| `rebang_hot` | Today's hot list / Bilibili hot list | 搜索与资讯 (Search & news) | none |
+| `token_usage` | Token usage counters for the current session | 聊天与会话 (Chat & sessions) | none |
 
 **Heartbeat** is off by default: set `extras.heartbeat.enabled: true` and `groupId` (the group's OpenID). When the group has been quiet for a while, the plugin wakes that group's session; 1–2 sentences of plain output are delivered to the group, and `SILENT` means "say nothing". The message buffer is in-process (cleared on restart); state lives in `~/.dsh-qqbot/heartbeat.json`.
 
-Common switches and parameters (master switch, per-module switches, `tts` voice/rate/max characters, `bing` market, all `heartbeat` parameters) can be edited and saved directly in the settings page's "Extensions" section. Other hand-written keys (`outDir`, `pythonBin`, `cacheDir`, …) still live under `im-qqbot.config.extras` in `cordis.patch.yml` and are preserved when saving settings:
+Common switches and parameters (master switch, per-module switches, `tts` voice/rate/max characters, `bing` market, all `heartbeat` parameters) can be edited and saved directly on the settings page, under the matching feature theme: the master switch under 访问控制与安全 (access control & security), `bing` / `rebang` under 搜索与资讯 (search & news), `bilibili` / `qqmusic` / `video` under 视频与音乐 (video & music), `paper` under 论文检索 (paper search), `tts` under 语音合成 (voice synthesis), and `token` / `heartbeat` under 聊天与会话 (chat & sessions). The settings page has 11 collapsible themes (接入与绑定, 聊天与会话, 模型与提示词, 图片与文件, 提问与审批, 斜杠指令, 访问控制与安全, 搜索与资讯, 视频与音乐, 论文检索, 语音合成), all expanded by default. Other hand-written keys (`outDir`, `pythonBin`, `cacheDir`, …) still live under `im-qqbot.config.extras` in `cordis.patch.yml` and are preserved when saving settings:
 
 ```yaml
 - id: im-qqbot
@@ -200,7 +200,7 @@ Notes:
 ## Repository notes
 
 - This is a compiled distribution: `lib/` contains the runtime JavaScript, type declarations, client UI code, assets, and locale files. The upstream TypeScript `src/` project and build scripts are not included.
-- Current release: `0.7.7` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
+- Current release: `0.7.8` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
 - DSH 0.4 note: at `apply` time the `tools` / `llm` / `attachments` services are not active yet; extras must register inside `ctx.inject([...], scopedCtx => …)`. Fixed in v0.7.1 — if `qqbot_send_file`, `qqbot_describe_image` or any extras tool is missing from the tool list, make sure you are on 0.7.1 or newer.
 - Upstream project: <https://github.com/tencent-connect/dsh-qqbot>
 

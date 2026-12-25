@@ -230,7 +230,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 ﻿
 ## 可选扩展功能（v0.7.0 新增）
 
-一批可选功能，**默认开启**，与原有工具并行注册；单个模块失败不影响网关与其它工具。可以在机器人设置页的「扩展功能」分区里开关总开关与每个模块（v0.7.2 起），也可以手写 `cordis.patch.yml` 的 `im-qqbot.config.extras.enabled: false` 或 `extras.<模块>.enabled: false` 单独关闭某个模块。
+一批可选功能，**默认开启**，与原有工具并行注册；单个模块失败不影响网关与其它工具。从 v0.7.8 起，设置页不再有单独的「扩展功能 / 扩展模块」分区：所有功能按主题分组（见下表「设置页位置」），每个主题标题都可以折叠 / 展开且默认全部展开。也可以在 `cordis.patch.yml` 里手写 `im-qqbot.config.extras.enabled: false` 或 `extras.<模块>.enabled: false` 单独关闭某个模块。
 
 | 工具 | 作用 | 依赖 |
 | --- | --- | --- |
@@ -245,7 +245,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 
 **冷场主动冒泡（heartbeat）** 默认关闭：在 `extras.heartbeat` 写 `enabled: true` 和要冒泡的群 `groupId`（群 OpenID）；插件会按 `quietMinutes` / `cooldownMinutes` / `chance` 等参数在群里安静时唤醒该群会话，模型直接输出 1~2 句就发到群里；输出 `SILENT` 则本轮不说话。群聊记录来自进程内收到的群消息（重启清空），状态文件在 `~/.dsh-qqbot/heartbeat.json`。
 
-常见开关与参数（总开关、各模块开关、`tts` 音色/语速/最大字数、`bing` 搜索市场、`heartbeat` 全部参数）可在设置页「扩展功能」分区直接修改并保存。其余手写项（`outDir`、`pythonBin`、`cacheDir` 等）仍写在 `cordis.patch.yml` 的 `im-qqbot.config.extras`，保存设置时会被保留：
+常见开关与参数（总开关、各模块开关、`tts` 音色/语速/最大字数、`bing` 搜索市场、`heartbeat` 全部参数）可在设置页按功能主题直接修改并保存：总开关在「访问控制与安全」主题，`bing` / `rebang` 在「搜索与资讯」，`bilibili` / `qqmusic` / `video` 在「视频与音乐」，`paper` 在「论文检索」，`tts` 在「语音合成」，`token` 与 `heartbeat` 在「聊天与会话」。设置页共有 11 个可折叠主题（接入与绑定、聊天与会话、模型与提示词、图片与文件、提问与审批、斜杠指令、访问控制与安全、搜索与资讯、视频与音乐、论文检索、语音合成），默认全部展开。其余手写项（`outDir`、`pythonBin`、`cacheDir` 等）仍写在 `cordis.patch.yml` 的 `im-qqbot.config.extras`，保存设置时会被保留：
 
 ```yaml
 - id: im-qqbot
@@ -284,7 +284,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 ## 仓库说明
 
 - 本仓库是**编译后的可运行发行版**（`lib/` 下的 JavaScript + 类型声明、客户端界面代码、资源和 locale），不包含上游 TypeScript `src/` 源工程与构建脚本。
-- 当前发布版本 `0.7.7`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
+- 当前发布版本 `0.7.8`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
 - DSH 0.4 提示：插件在 `apply` 时 `tools` / `llm` / `attachments` 服务尚未激活，扩展功能须通过 `ctx.inject([...], scopedCtx => …)` 注册；v0.7.1 已修复，若工具列表里看不到 `qqbot_send_file`、`qqbot_describe_image` 或 extras 工具，请确认版本不低于 0.7.1。
 - 上游项目：<https://github.com/tencent-connect/dsh-qqbot>
 - 上游 npm 包：`@tencent-connect/dsh-qqbot`

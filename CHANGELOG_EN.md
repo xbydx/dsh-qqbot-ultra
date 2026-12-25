@@ -6,6 +6,16 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.7.8] - 2026-12-25
+
+### Changed
+
+- **The settings page is now organized by feature theme; every theme is collapsible and expanded by default**: the old flat sections became theme cards. Each header shows the theme name and a one-line summary, and clicking the header collapses / expands it; a button at the top toggles "collapse all / expand all". Order: Access & binding (QR / manual credentials, connection status, change credentials, unbind, plus a pointer to multi-bot & backup in the switcher) → Chat & sessions → Model & prompts → Images & files → Questions & approvals → Slash commands → Access control & security → Search & news → Video & music → Paper search → Voice synthesis.
+- **The "Extensions / extension modules" concept is gone; the 9 optional modules' features and switches now live in the themes they belong to**: Bing search and hot lists → "Search & news" (with search market); Bilibili, QQ Music cards, video production → "Video & music"; paper search (with PDF extraction) → "Paper search"; TTS (voice, rate, pitch, max characters) → "Voice synthesis"; token usage and heartbeat (all parameters) → "Chat & sessions"; the extras master switch "Enable optional tools" → "Access control & security". Tool names, config keys, validation, saving, and hand-written config preservation are unchanged; existing `extras.*` values are still read and written as before.
+- The "Model & prompts" theme directly shows the LLM, agent preset, working directory, and a "Extra prompts (group, direct)" sub-block with both prompt textareas; the "Images & files" theme directly shows enable-vision, vision model, and extra allowed directories. Neither needs a second-level menu any more.
+- Themes such as Questions & approvals, Slash commands, and Access control & security gained short feature notes; the "Show tool results" note now says clearly that with it off, neither successful nor failed tool results are sent.
+- The plugin version shown at the bottom-left of the settings page is now `0.7.8`.
+
 ## [0.7.7] - 2026-12-25
 
 ### Fixed
