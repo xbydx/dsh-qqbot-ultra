@@ -6,6 +6,19 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.7.6] - 2026-12-25
+
+### Changed
+
+- **Settings page model options are grouped under a "Models" secondary menu**: the LLM selector and vision understanding (switch + vision model) now live under a collapsible "Models (LLM, vision model)" row that starts collapsed; the "Model" field is renamed to "LLM", while Agent preset stays visible on its own.
+- **Group / private supplementary prompts moved into a "Supplementary prompts (group, private)" secondary menu**, collapsed by default, keeping the settings page compact; fields, validation and saving are unchanged.
+
+## [0.7.5] - 2026-12-25
+
+### Changed
+
+- **Settings page "Extensions" section is grouped into a secondary menu**: the switches and parameters for the 9 extension modules (Bing search, hot lists, Bilibili, paper search, QQ Music, video production, TTS, token usage and heartbeat) moved into a collapsible "Extension modules (N/9 enabled)" secondary menu that starts collapsed; click the row to expand or collapse. Only the master switch "Enable extensions" stays at the top level. Existing fields, validation, saving and hand-edited config preservation are unchanged.
+
 ## [0.7.4] - 2026-12-24
 
 ### Changed
