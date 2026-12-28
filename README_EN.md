@@ -146,6 +146,7 @@ The plugin's switch alone is not enough: by default QQ only pushes group message
 | Show tool results (`showToolResults`) | off | Send tool results (success or failure) to QQ; when off, none are sent. |
 | Message handling (`messageHandlingMode`) | `queue` | Queue after the current task, or `interrupt` to add the message to the current task immediately. |
 | Access (`access`) | everyone | Private, group, and slash-command access can each be open, allowlist, or disabled. |
+| Permission isolation (`permissions`) | on (users not listed fall back to Normal) | Three tiers (Normal / Trusted / Admin) decide which tools and slash commands each QQ sender may use, resolved by OpenID; edit presets and lists in the "安全与权限" (Security & Permissions) tab. |
 | Working directory (`cwd`) | `~/.dsh-qqbot/workspace` | Agent working directory for this bot; absolute paths or `~` are supported. |
 | Provider / model / preset | from profile | LLM and agent preset used by the selected bot. |
 | Group / direct prompt | empty | Extra role or instruction prompt for this bot. |
@@ -153,17 +154,19 @@ The plugin's switch alone is not enough: by default QQ only pushes group message
 | File sending (`sendFile`) | path allowlist | Add extra directories from which files may be sent. |
 
 See `lib/config.js` and the settings page for all options (history buffer, timeouts, proactive delivery, media limits, and more).
+
+**Permission isolation (v0.12.0):** the former "访问控制与安全" (Access Control & Security) tab is now **「安全与权限」** and also contains the slash-command access mode/whitelist moved from the "斜杠指令" tab. It adds three editable tiers — Normal (default fallback), Trusted (adds image generation, video, paper search, session commands), Admin (all 20 permission points, including sticker management, `/model`, `/preset`) — a 3×20 permission matrix, trusted/admin OpenID lists, and a restore-defaults button. Paired owners are automatically Admin. Denied tool/command calls fail with a readable "⛔ 权限不足…" message; non-QQ turns and `permissions.enabled: false` bypass the checks. Since v0.12.1 the first row of this tab is a rounded **robot-permission capsule**: Chat (green) / Work (blue, default) / Developer (orange) / Custom (gray-white); clicking one replaces all three tiers at once, any manual matrix toggle switches to Custom (`permissions.mode`). See `CHANGELOG_EN.md` for the full list.
 ﻿
 ## Optional extension features (new in v0.7.0)
 
-Optional features, **enabled by default**; each module is isolated so a failure never affects the gateway or other tools. Since v0.7.8 the bot settings page no longer has a separate "Extensions" section: every feature sits under a feature-theme card (see the "Settings page location" column below), and each theme header can be collapsed / expanded, all expanded by default. You can also set `im-qqbot.config.extras.enabled: false` or `extras.<module>.enabled: false` by hand in `cordis.patch.yml`.
+Optional features, **always auto-loaded by default** (there is no master switch / "enable optional tools" toggle on the settings page); each module is isolated so a failure never affects the gateway or other tools. Since v0.7.8 the bot settings page no longer has a separate "Extensions" section: every feature sits under a feature-theme card (see the "Settings page location" column below), and each theme header can be collapsed / expanded, all expanded by default. You can still set `extras.<module>.enabled: false` by hand in `cordis.patch.yml` to disable one module.
 
 | Tool | Purpose | Settings page location | Requirement |
 | --- | --- | --- | --- |
 | `bing_search` | Bing web search (RSS first, HTML fallback, query cleanup + relevance fallback) | 搜索与资讯 (Search & news) | none |
 | `bili_read` / `bili_frames` / `bili_search` / `bili_hot` | Bilibili video info/subtitles/danmaku/hot comments, frame collage (needs vision), search, hot list | 视频与音乐 (Video & music) | none (`bili_frames` needs `vision`) |
 | `video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent` | Render a script + style pack into an MP4 with optional TTS/BGM | 视频与音乐 (Video & music) | optional: `puppeteer-core`, Chrome/Edge, `ffmpeg`, `edge-tts`, `styleRoot`/`bgmRoot` |
-| `tts_speak` | Edge neural TTS to mp3; send with `qqbot_send_file` | 语音合成 (Voice synthesis) | `edge-tts` (`EDGE_TTS_BIN` overrides) |
+| `tts_speak` / `tts_voices` / `tts_tone` | Multi-engine TTS (v0.11.0): `edge` (free, default) / `doubao` / `mimo` / `bailian` / `gptsovits` / `openai`-compatible, with unified `speed` multiplier, 18 speaking tones/emotions via `tts_tone({ tone, speed })` (persists for later `tts_speak`; `reset:true` restores; `tts_speak` accepts per-call `tone`/`speed`), and voice listing (`tts_voices`: live Microsoft query for edge, Volcengine OpenAPI for Doubao when AK/SK are set, official tables or settings presets otherwise); send with `qqbot_send_file` | `edge-tts` (edge only); API keys / local servers for other engines; `ffmpeg` for Bailian speed-up & silk (`silk-wasm` for silk) |
 | `paper_search` / `paper_read` | Search open-access papers and extract PDF text | 论文检索 (Paper search) | Python 3 + PyMuPDF (`QQBOT_PYTHON` or `extras.pythonBin`) |
 | `qqmusic_read` | QQ Music song info / lyrics / hot comments | 视频与音乐 (Video & music) | none |
 | `rebang_hot` | Today's hot list / Bilibili hot list | 搜索与资讯 (Search & news) | none |
@@ -171,13 +174,12 @@ Optional features, **enabled by default**; each module is isolated so a failure 
 
 **Heartbeat** is off by default: set `extras.heartbeat.enabled: true` and `groupId` (the group's OpenID). When the group has been quiet for a while, the plugin wakes that group's session; 1–2 sentences of plain output are delivered to the group, and `SILENT` means "say nothing". The message buffer is in-process (cleared on restart); state lives in `~/.dsh-qqbot/heartbeat.json`.
 
-Common switches and parameters (master switch, per-module switches, `tts` voice/rate/max characters, `bing` market, all `heartbeat` parameters) can be edited and saved directly on the settings page, under the matching feature theme: the master switch under 访问控制与安全 (access control & security), `bing` / `rebang` under 搜索与资讯 (search & news), `bilibili` / `qqmusic` / `video` under 视频与音乐 (video & music), `paper` under 论文检索 (paper search), `tts` under 语音合成 (voice synthesis), and `token` / `heartbeat` under 聊天与会话 (chat & sessions). The settings page has 11 collapsible themes (接入与绑定, 聊天与会话, 模型与提示词, 图片与文件, 提问与审批, 斜杠指令, 访问控制与安全, 搜索与资讯, 视频与音乐, 论文检索, 语音合成), all expanded by default. Other hand-written keys (`outDir`, `pythonBin`, `cacheDir`, …) still live under `im-qqbot.config.extras` in `cordis.patch.yml` and are preserved when saving settings:
+Common parameters and per-module switches (`tts` engine/voice/speed/format and per-engine credentials, `bing` market, all `heartbeat` parameters, per-module switches) can be edited and saved directly on the settings page, under the matching feature theme: `bing` / `rebang` under 搜索与资讯 (search & news), `bilibili` / `qqmusic` / `video` under 视频与音乐 (video & music), `paper` under 论文检索 (paper search), `tts` under 语音合成 (voice synthesis), and `token` / `heartbeat` under 聊天与会话 (chat & sessions). The settings page has 11 collapsible themes (接入与绑定, 聊天与会话, 模型与提示词, 图片与文件, 提问与审批, 斜杠指令, 访问控制与安全, 搜索与资讯, 视频与音乐, 论文检索, 语音合成), all expanded by default. Other hand-written keys (`outDir`, `pythonBin`, `cacheDir`, …) still live under `im-qqbot.config.extras` in `cordis.patch.yml` and are preserved when saving settings:
 
 ```yaml
 - id: im-qqbot
   config:
     extras:
-      enabled: true
       heartbeat:
         enabled: false
         groupId: ''

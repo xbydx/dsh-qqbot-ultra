@@ -6,6 +6,7 @@ node_modules/
 qqbot-bots.json
 qqbot-ultra-backup-*.json
 qqbot-reload-debug.log
+downloads/
 
 # os
 .DS_Store

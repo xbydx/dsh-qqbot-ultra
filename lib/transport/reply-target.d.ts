@@ -22,6 +22,10 @@ import type { ReplyLimiter } from './reply-limiter.ts';
  */
 export declare function resolveReplyTarget(target: ReplyTarget, limiter: ReplyLimiter, allowEvent: boolean): ReplyTarget;
 /**
+ * 发送纯文本消息（msg_type=0，content 字段）——原生 QQ 表情 `<emoji:id>` 等内嵌格式只在 content 中生效。
+ */
+export declare function sendResolvedText(bot: QQBot, target: ReplyTarget, content: string): Promise<unknown>;
+/**
  * 发送 markdown：区分 msg_id 与 event_id。
  * 带 eventId 时通过 bot.send 的 extra 填 event_id（SDK sendMarkdown 不支持）；
  * 否则走 sendMarkdown 填 msg_id。

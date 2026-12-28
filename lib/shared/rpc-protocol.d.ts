@@ -61,6 +61,21 @@ export declare const ACCOUNT_METHODS: {
     readonly pairRename: "pair.rename";
     readonly pairRevoke: "pair.revoke";
 };
+/** 自定义表情包设置页端点（fetch 路由 path = `/api/dsh-qqbot/sticker`） */
+export declare const STICKER_RPC_ENDPOINT = "dsh-qqbot/sticker";
+/** 自定义表情包端点方法名（设置页上传 / 列表） */
+export declare const STICKER_METHODS: {
+    readonly list: "sticker.list";
+    readonly add: "sticker.add";
+};
+/** 语音合成设置页端点（fetch 路由 path = `/api/dsh-qqbot/tts`，v0.10.0） */
+export declare const TTS_RPC_ENDPOINT = "dsh-qqbot/tts";
+/** 语音合成端点方法名（引擎列表 / 音色查询 / 试听） */
+export declare const TTS_METHODS: {
+    readonly providers: "tts.providers";
+    readonly voices: "tts.voices";
+    readonly preview: "tts.preview";
+};
 /** 错误码（客户端按 code 区分冲突/重载/传输失败等语义） */
 export declare const RPC_ERROR_CODES: {
     /** 配置保存与他人写入冲突（旧 HTTP 409） */

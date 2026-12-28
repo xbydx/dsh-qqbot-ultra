@@ -6,6 +6,235 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.17.2] - 2026-12-28
+
+### Fixed: two leftover inline-validation issues in real browser interaction
+
+1. **Undo no longer leaves stale red border/text**: when the form was dirty due to other fields and a number field held an invalid value (e.g. group policy chance = 9), clicking "撤销修改" did not restore the input or clear its error because the field's `value` prop was unchanged. Added an external reset signal (`NumberFieldResetContext` + `fieldResetNonce`): on undo, config reload and save confirmation, number inputs resync to the current valid value and clear errors even when the value itself did not change.
+2. **No leftover red class on the inner input after correcting**: submit validation used to add `imqb-input-invalid`/`aria-invalid` manually to the custom number input, but the host input component puts `className` on its outer wrapper span, so React never cleaned the manually added class on the inner `<input>`. Custom number field error styling is now fully driven by React state (`data-field-error` + state class); native field cleanup stays unchanged.
+3. **Native field cleanup on external reset**: added `clearNativeFieldErrors()` to remove manually applied `data-field-error`, invalid classes and `aria-invalid` from native constrained fields on undo/reload while skipping React-managed custom number fields.
+4. **Verification**: expanded `test-v0171.mjs` to 13 cases; rendered the settings page with real React 19 + react-dom + jsdom and ran 15 DOM interaction tests (including heartbeat 8 numeric fields with no defaults false-positive, out-of-range errors and clearing, all 15 themes plus diagnostics/security entries), all passing; all 5 Node suites (87 cases) pass.
+
+## [0.16.0] - 2026-12-26
+
+### Added (16 enhancements, per-bot isolated config and data)
+
+1. **Group speaking policy**: multi-bot anti-collision — normal / mention-only / random / primary-preferred modes, non-mention cooldown and muted groups.
+2. **Group context digest**: per-group recent-message extractive summary injected when replying.
+3. **Scheduled subscriptions**: weather (wttr.in), RSS/Atom, GitHub latest release, news keywords (Google News RSS); daily/weekly/hourly push with 10-minute retry on failure.
+4. **TTS cache + per-conversation voice preference**: cache hits by text/engine/voice/speed/tone; new `tts_profile` tool remembers engine/voice/speed per group or user, also honored by auto voice replies.
+5. **Long-text segmented voice**: `tts_speak` accepts `split: true` and returns all segment files in `paths`.
+6. **Contextual sticker suggestion**: new `sticker_suggest` tool recommends 1-3 stickers by mood/context.
+7. **Rate limit & anti-spam**: per-user messages per minute, first-message delay for new strangers, blacklist silent drop, blocked-word filter with optional notice.
+8. **Admin confirmation for high-risk tools + audit log**: configurable tools ask admins to click Allow once/Reject via QQ buttons; config changes, denied tool calls, confirmations and blocked inbound are written to per-bot `audit/audit.jsonl`.
+9. **Failed-send retry queue**: text send failures are persisted (`bots/<appId>/retry/queue.json`) and retried with exponential backoff (max 5 attempts).
+10. **One-click diagnostics zip export** with redacted config, diagnostics, audit log and job states.
+11. **Long-reply pagination** with (1/3) page labels (configurable).
+12. **Auto session compaction** by message threshold + `/find keyword` history search.
+13. **Per-group/per-user persona & addressing** with `qqbot_persona` runtime overrides.
+14. **Poll & menu buttons**: `qqbot_poll` and `qqbot_menu` tools with interaction handlers.
+15. **Sticker auto-organize**: auto crop solid border, resize to <=512px and compress on add (skips animated GIFs, needs Pillow); new `sticker_save_image` one-step import.
+16. **Settings "群聊与增强 (v0.16.0)" section + jobs panel**: configure all above, view/pause/resume/remove reminders and subscriptions per bot, inspect retry queue.
+
+## [0.15.2] - 2026-12-26
+
+### Fixed (multi-bot isolation: several QQ bots can run at once without mixing data or permissions)
+
+- **Extra bots get the full toolset**: starting an extra bot used to pass `registerTools:false`, leaving it with plain chat only; removed, so every bot registers sticker/TTS/reply/reminder/memory tools.
+- **Tool-name collision and cross-bot call guard**: extra bots' tools are suffixed with `_<appId>`; a tool guard backed by agent ownership rejects a bot-A session calling bot-B tools while desktop sessions stay allowed. `qqbot_reply` hints follow each bot's suffix.
+- **All per-bot settings RPCs route by appId**: sticker, TTS, memory, diagnostics, and account/pairing panels read and write the bot currently being edited instead of the primary bot.
+- **Per-bot data directories**: stickers, memory, reminders, TTS output and heartbeat state default to `<plugin-data>/bots/<appId>/<module>`; legacy shared directories are migrated once to the primary bot only; fixed Windows `EIO` directory copy via recursive file copy.
+- **Extra-bot access list persists**: whitelist/admin/pairing changes on extra bots write back to their own config.
+- **New/migrated bots no longer inherit the primary bot's custom data directories** (sticker/memory/reminder/TTS/heartbeat), preventing two bots from sharing one store.
+
+## [0.15.1] - 2026-12-26
+
+### Changed (auto voice reply settings reworked)
+
+- Auto voice reply in the TTS settings is now a **single master switch + character limit**: master switch off = never send voice; when on, a "send voice for replies up to N characters" number input appears (10–300, default 60); replies longer than that stay text; plus a "group chats too" switch (off = private chat only).
+- Replaces the two parallel switches (private auto voice / group auto voice). The limit is saved per bot and shown in the diagnostics panel.
+
+## [0.15.0] - 2026-12-26
+
+### Added (all-in-one enhancement pack: sticker batch management / voice enhancements / reminders / memory isolation / diagnostics)
+
+- **Sticker library batch management & export/import**: settings page gains a search box (name / emotion / scene / tag / folder), multi-select mode (select all visible / delete selected / re-label selected), one-click re-label of unlabeled stickers, export library to zip, and import from a zip or exported folder (id conflicts get new ids). New RPCs: `sticker.removeMany / relabel / export / import`.
+- **TTS automatic fallback**: new switch "fall back on primary engine failure" (default on) — runtime failures (timeout, quota, expired key, etc.) retry up to 3 configured engines in order Edge → Doubao → MiMo → Bailian → GPT-SoVITS → OpenAI, and the result notes which engine actually spoke; misconfiguration or invalid voice errors are not masked.
+- **Auto voice replies**: switches for private-chat and group auto voice (`extras.tts.autoVoice = off | c2c | all`, default off); short plain-text replies (≤ `autoVoiceMaxChars`, default 60 chars, no links/code) are synthesized and sent as a voice message, falling back to text on failure.
+- **Split replies with human-like pacing**: long replies are split into 1-3 messages by paragraph/sentence with a ±30% jittered delay (default 600 ms) between parts; configurable via `reply.split / splitMax / splitDelayMs` or the "分条发送 + 拟人节奏" switch.
+- **Scheduled reminders**: new tools `reminder_add` (`delay_seconds` or `at`, `repeat` none/daily/weekly), `reminder_list`, `reminder_remove` (session-scoped); a background service checks due reminders every 15 s, sends them back to the originating chat, retries failures after 1 minute with failCount/lastError, and persists to `~/.dsh-qqbot/reminders/`.
+- **Per-chat memory isolation + memory manager UI**: memories are tagged with `group:<id>` / `c2c:<id>` scope (`extras.memory.isolation`, default on) and only recalled in the same chat (legacy unscoped memories still visible); new "记忆管理" settings theme to search / edit / delete memories via RPC (`dsh-qqbot/memory`: `memory.list/update/remove`).
+- **Runtime diagnostics panel**: new "运行诊断" settings theme checking version/Node, Python + Pillow, ffmpeg, sticker library count and folders, sticker label model, vision model, TTS engines/fallback/autoVoice, memory count, reminder count, permissions and reply options, each with status and fix hint (`dsh-qqbot/diag`: `diag.check`).
+- **Permissions**: added `reminder` permission (`reminder_add/list/remove`), total 21 → 22, included in the chat tier presets.
+- **Config & backup**: `reply` gains `split / splitMax / splitDelayMs` (validated in backups); new extras whitelist keys `memory.isolation`, `reminder.*`, `tts.fallback`, `tts.autoVoice`, `tts.autoVoiceMaxChars`.
+
+## [0.14.0] - 2026-12-26
+
+### Added (replying to specific messages: quote + @mention + one-by-one replies)
+
+- **Auto quote + @mention**: every outgoing reply in a group now starts with `<@!senderOpenId>` and carries `message_reference: { message_id, ignore_get_message_error: true }` pointing at the triggering message; if the quote is rejected/expired it automatically retries without the reference. C2C replies quote only.
+- **New `qqbot_reply` tool**: when several people/messages need separate answers, call `qqbot_reply({ to: "nickname or openid", text })` once per person — each call sends its own message, @-mentions that sender and quotes their latest message; `message_id` (exact or prefix) quotes a specific earlier message; `quote` / `mention` booleans override per call. Helpful errors list who spoke recently.
+- **Recent-message registry**: inbound messages plus group history buffer entries (including chatter that never triggered the bot, 1 h TTL) are recorded per conversation for `to` / `message_id` resolution and mention decoration; isolated per bot.
+- **Per-turn reply ledger**: texts already sent through `qqbot_reply` are recorded; an assistant answer identical to them (or their concatenation) is skipped by the outbound router to avoid double sending; cleared at turn end.
+- **Prompt guidance**: the per-turn QQ scene note now includes a "回复方式" line instructing the model to reply one-by-one via `qqbot_reply` when multiple people/messages need answers.
+- **Config `reply`**: `reply.quote` (default true) and `reply.mention` (default true), with two new switches in the settings "引用与 @（逐条回复）" block; whitelisted in config-routes, validated in backup export/import, client draft validation and saved independently per bot.
+- **Permission**: new "回复消息（引用/@）" permission for `qqbot_reply` (incl. suffixed multi-bot aliases), granted by default to normal/trusted/admin across all three presets; total permissions 20 → 21.
+
+## [0.13.1] - 2026-12-26
+
+### Added (sticker library · tag-folder file tree + labels shown right after recognition)
+
+- **Tag folders (file tree)**: `extras.sticker.groupFolders` (default on). New stickers are stored under `<library>/<tag>/<file>`, where the tag is chosen as emotion → scene → first keyword → `未分类` (sanitized). Flat legacy files are migrated idempotently on startup / when the settings page opens; files follow moves when renamed or retagged, and empty folders are cleaned up after deletion.
+- **Settings-page file tree filter**: a tag-folder bar (All / 📁 tag (count)) above the sticker grid; each card shows `📁 tag/` plus the recognized labels; upload and keep-confirmation notices now list `标签：emotion / scene / keywords…` and the folder directly.
+- **New `sticker_tree` tool (instruction-style tool for the AI)**: with no arguments it returns the tag-folder tree and hints, and explicitly tells the model to first locate the tag folder, then call `sticker_tree({ folder })` / `sticker_search({ folder })` / `sticker_pick({ folder })` to choose inside that folder and send with `qqbot_send_file`. `sticker_search` / `sticker_pick` / `sticker_list` accept an optional `folder` filter. Tool belongs to the `sticker_use` permission.
+- **Toggle & wiring**: new "按标签自动整理文件夹（文件树）" switch in the sticker theme; when off, files stay flat while `sticker_tree` still groups by label. `config-routes` allows `sticker.groupFolders`, saved independently per bot.
+
+## [0.13.0] - 2026-12-26
+
+### Added / Fixed (sticker library · dedicated sticker label model + more reliable recognition)
+
+- **Dedicated sticker label model**: the "表情包与自定义表情" tab now has its own **表情包管理模型** selector (`extras.sticker.labelProvider` / `labelModel`), fully decoupled from the vision model in "图片与文件" (`config.vision`). Auto-naming/auto-tagging on first upload only calls this model; leaving it empty skips auto-labelling with a readable hint.
+- **Test button**: the sticker library toolbar now has a "测试识别" button (RPC `sticker.test`) that runs the label model on the first sticker in the library and shows the returned name / emotion / scene / tags or the full error, without storing or modifying anything.
+- **Fixes for incorrect sticker recognition**:
+  - GIF / BMP stickers are converted to a PNG first frame (≤1024px, alpha kept) via Pillow before calling the model — most vision models reject `image/gif` or `image/bmp`.
+  - `maxTokens` 400 → 1200 (configurable via `extras.sticker.labelMaxTokens`, capped at 4000) so reasoning models don't exhaust the budget before emitting JSON; tolerant parsing handles code fences, surrounding text, trailing commas, curly quotes and field-style plain text; plain subject names are completed to "主体（场合 / 心情时用）".
+  - Reasoning/text block fallback and explicit errors for truncated / empty / non-JSON output.
+  - Automatically declares image input modality in DSH `settings.yaml` for the sticker label model when missing.
+- QQ-side `sticker_add` uses the same dedicated model config; `config-routes` whitelist allows the two new fields per bot.
+
+## [0.12.5] - 2026-12-26
+
+### Removed completely (Security & Permissions · "Default tier" option)
+
+- **The "Default tier" option is now fully removed, not merely hidden**: the `permissions.defaultTier` config field, schema entry, settings-page defaults / validation, backup import/export validation, and runtime lookup are all gone. Users not listed in `trustedUsers` / `adminUsers` (and not a paired owner) are **always treated as Normal**, with no configurable default tier.
+- Legacy configs / backups that still contain `defaultTier` are ignored on load, and the key is stripped from `config.get` / `bots.configGet` responses and backup exports; `config.set` rejects it (`permissions 不支持修改字段: defaultTier`).
+
+## [0.12.4] - 2026-12-26
+
+### UI tweak (Security & Permissions · bot permission capsule)
+
+- **Corner radius matches the host segmented control**: the `.imqb-perm-capsule` outer frame now uses `var(--dsw-radius-md)` instead of a full `999px` pill, and option buttons use `var(--dsw-radius-sm)` — the same radius tokens as the host `SegmentedControl`.
+- **Removed the "Default tier" option row**: the 普通 / 信任 / 管理员 segmented control above the permission matrix is gone (hidden in the UI in this version; the `defaultTier` config field was removed entirely in v0.12.5).
+
+## [0.12.3] - 2026-12-26
+
+### Fixed ("Query voices" HTTP 404 / "plugin not enabled or version does not support in-app config")
+
+- **Root cause**: upgrading only replaced files on disk in the profile (`node_modules/dsh-qqbot-ultra`), while the DSH host process kept running the previously loaded plugin (e.g. v0.9.5). The settings page showed the new UI, but the old host had no `/api/dsh-qqbot/tts` route (added in v0.10.0), so "Query voices" got HTTP 404 and the client mapped it to the misleading "plugin not enabled or version does not support in-app config" message.
+- **Version handshake**: the host now reports `pluginVersion` from `config.get` and `bots.configGet` (single source: `lib/shared/plugin-version.js`). When the settings page version differs from the host (or an old host reports nothing), a yellow banner appears at the top: fully quit DeepSeek Harness (tray icon → Quit), reopen it, and new features such as voice listing will work.
+- **Clearer TTS voice errors**: `transport/404` now explains that the host is still running an old plugin lacking the TTS endpoint and asks for a full restart; `plugin/reloading` asks to wait a few seconds and retry.
+- Plugin version badge in the settings status card now shows the real version (was stuck at `0.7.8`).
+
+## [0.12.2] - 2026-12-26
+
+### Fixed / Changed (every bot's full settings are independent)
+
+- **Extra bots can now save all settings independently**: `bots.configSet` previously omitted `extras` from its whitelist (TTS engine / voice / speed / tone / vendor API keys, sticker directory & GIF conversion / auto-label, heartbeat parameters, Bilibili / hot lists / music / video / paper / token switches, search market), so saving them was silently dropped; extra bots now share the same whitelist (`EDITABLE_CONFIG_KEYS` exported from `config-routes`) and the same per-key schema validation (`validateEditableConfigPatch`).
+- **Fully independent** (no more "unspecified fields follow the primary bot"): new bots get a deep-copied snapshot of all settings-page fields from the primary; on startup / import, legacy partial patches are completed into full snapshots and persisted. Changing anything on the primary (including permissions, voice, stickers, heartbeat) no longer affects other bots.
+- Nested keys (`extras` / `vision` / `sendFile` / `permissions` / `access`) are merged onto the effective value and stored whole, preserving hand-written extras entries (`outDir`, `cacheDir`, `edgeTts`, …).
+- Backup export: extra bots now export their own full effective config; importing old backups fills missing keys from the imported primary config.
+- Settings page "安全与权限" hint now states that every bot keeps its own independent copy of all settings and permissions.
+
+## [0.12.1] - 2026-12-26
+
+### Added (first row of "Security & Permissions": Robot permission capsule)
+
+- **Four-option "Robot permission" capsule**: new config key `permissions.mode` (`chat` / `work` / `developer` / `custom`, default `work`). The first row of the theme shows the label on the left and a rounded segmented capsule on the right, color-coded per mode:
+  - **Chat (green)**: chat-only capability (search, hot lists, Bilibili, QQ Music, TTS, ASR, vision, QQ face, stickers, memory, token, send file, `/stop`); normal and trusted share the same set, admin additionally keeps sticker management and session commands; no image generation, video, papers, `/model` or `/preset`.
+  - **Work (blue, default)**: identical to the v0.12.0 default tiers — normal = chat basics; trusted adds image generation, video, papers and session commands; admin = all 20 permissions.
+  - **Developer (orange)**: all three tiers get all 20 permissions.
+  - **Custom (gray-white)**: whatever you tick in the matrix below; any manual toggle automatically switches the mode to Custom.
+- "Restore default preset" also resets the mode to Work; configs without `mode` infer the mode from the tier matrix.
+- Config validation, backup and `config.set` now accept `permissions.mode` (invalid values rejected).
+
+## [0.12.0] - 2026-12-26
+
+### Added (permission isolation with three tiers: Normal / Trusted / Admin)
+
+- **Three permission tiers** via a new `permissions` config: Normal ⊂ Trusted ⊂ Admin, each tier editable per permission point in settings (plus "restore default preset"). Defaults: Normal = search, hot lists, Bilibili, QQ Music, TTS/tone, ASR, vision, QQ faces, sticker use, memory, token usage, file sending, `/stop`; Trusted adds image generation/editing, video production, paper search, session commands (`/new`, `/compact`, `/unarchive`); Admin = all 20 permissions (adding sticker management, `/model`, `/preset`).
+- **20 isolatable permission points** (`lib/security/permissions.js`) covering 35 tools and slash commands. Unlisted host tools are not restricted by the plugin.
+- **Tier resolution by sender OpenID**: `permissions.adminUsers` → admin; paired owners (slash-command allowlist) are treated as admin automatically; `permissions.trustedUsers` → trusted; everyone else falls back to `permissions.defaultTier` (default normal).
+- **Enforced at tool level** (`lib/security/tool-guard.js`): wraps `ctx.get('tools').register` and `inject` callbacks so `qqbot_send_file`, `qqbot_describe_image` and all extras tools check the current turn's sender before executing, throwing a readable "⛔ 权限不足…" error when denied. Works with multi-bot tool suffixes.
+- **Enforced for slash commands** too (`/model`, `/preset`, `/new`, `/compact`, `/unarchive`, `/stop`; basic `/bot-*` commands always allowed).
+- **Non-QQ turns allowed**: desktop follow-ups, proactive pushes and heartbeat turns have no QQ sender and bypass the check; `permissions.enabled=false` disables all restrictions.
+- **Settings UI**: the "访问控制与安全" tab was renamed to **「安全与权限」** and expanded with the tier switch, default tier selector, a 3-column × 20-row permission matrix, trusted/admin OpenID lists, and a restore-defaults button. The previous access controls (C2C/group modes, whitelists, pairing panels) plus the slash-command mode and command whitelist moved here from the "斜杠指令" tab, which now only lists commands.
+- **Validation & backup**: `config.set` validates `permissions` strictly; the key is included in the multi-bot patch whitelist and backup/restore validation.
+- **Tests**: 5 new permission-isolation tests; 24 tests all pass.
+
+## [0.11.0] - 2026-12-26
+
+### Added (agent tool `tts_tone` for speaking tone + speed, on top of v0.10.0 multi-engine TTS)
+
+- **New tool `tts_tone`**: lets the agent change **how it sounds** whenever the mood calls for it — tone/emotion and speaking speed:
+  - `tts_tone({ tone: "温柔", speed: 0.9 })` → all following `tts_speak` calls use that tone and speed automatically (persists until changed); pass only `tone` or only `speed` to change one; `tts_tone({})` shows the current style; `tone:"list"` lists every tone; `tts_tone({ reset: true })` restores neutral + settings default. Not written to config (resets on restart).
+  - Unknown tone / out-of-range speed produce readable errors listing valid values.
+- **18 built-in tones** (`lib/extras/tts/tone.js`, each with description + suitable scenes, Chinese aliases accepted): neutral, happy, excited, gentle, sweet, angry, sad, serious, calm, whisper, shy, surprised, playful, comforting, cold, tired, crying, bored. Aliases: 高兴→happy, 卖萌/可爱→sweet, 悄悄话/轻声→whisper, 委屈/哽咽→crying, 冷静→calm, 犯困→tired, 默认/自然→neutral…
+- **`tts_speak` accepts a per-call `tone`** (overrides the current tone for that message only; `tone:"neutral"` forces neutral); result now includes `tone` / `toneLabel`.
+- **Per-engine mapping** (the `note` says how the tone was applied):
+  - `edge`: native `--pitch` (base pitch + tone offset, clamped ±50Hz) + `--rate` (tone pace multiplier) + `--volume` (e.g. whisper -45%);
+  - `doubao`: `voice_settings.instructions` (e.g. `["用开心愉悦、轻快上扬的语气说"]`) + `pitch` (semitones -12~12) + `volume` (0.5~2.0) + `speed`;
+  - `mimo`: natural-language instruction ("语气要求：…");
+  - `bailian`: `qwen-audio-*` / `cosyvoice-*` → `input.instruction`; qwen3 models whose name contains `instruct` → `input.instructions`; plain `qwen3-tts-flash` has no official tone instruction → nothing added, speed only, and the note honestly says it did not natively apply; if the API rejects the instruction (e.g. cosyvoice system voices), it retries once without the field and notes the fallback;
+  - `gptsovits`: no tone parameter — speed only, tone comes from the reference audio (noted);
+  - `openai`-compatible: sends `instructions`; on HTTP 400/422 (local servers that don't support it) retries once without `instructions` and notes "未生效（HTTP 400）".
+- **Settings → 语音合成**: new "默认语气（情绪）" dropdown (18 options, default neutral); `extras.tts.tone` added to the config whitelist and defaults.
+- **Tests**: new group [12] "tts tone & speed" (3 tests) — 19 passed total; live `edge-tts` check on the same sentence: neutral 20880B, happy (1.06×) 19728B, whisper (0.9×) 23184B.
+
+## [0.10.0] - 2026-12-25
+
+### Added (multi-engine TTS: six voice backends + voice listing / switching / speed / preview)
+
+- `tts_speak` / `tts_voices` now route to six engines, selectable in Settings → 语音合成 or per call via `provider`:
+  - `edge` (default, free Microsoft Edge neural voices via `edge-tts`): native speed (`--rate`) and pitch (`--pitch`); voice list is **queried live from Microsoft** (`edge-tts --list-voices`, falling back to the Bing voices endpoint / built-in Chinese list; currently 309 voices, 14 Chinese).
+  - `doubao` (Volcengine Doubao Seed-TTS 3.0): HTTP unidirectional streaming `POST /api/v3/text-to-speech/{voice}/streaming` with `X-Api-Key`, default model `doubao-seed-tts-3.0`, JSONL base64 audio chunks; native `voice_settings.speed`. With Volcengine AccessKey/SecretKey it calls OpenAPI `ListSpeakers` (V4 signing) to **list account voices from the server**; otherwise a built-in 3.0 voice table is shown and any voice id can be typed.
+  - `mimo` (Xiaomi MiMo-V2.5-TTS): OpenAI-compatible `POST /v1/chat/completions` with `api-key`, default `mimo-v2.5-tts`; 9 preset voices; speed/style via natural-language instruction (approximate).
+  - `bailian` (Aliyun Bailian / DashScope): default `qwen3-tts-flash` via `multimodal-generation` with 48 official system voices; `cosyvoice-*` / `qwen-audio-*` models switch to the `SpeechSynthesizer` endpoint (needs the WorkspaceId base URL). No server-side speed param → speed is applied with local ffmpeg `atempo` (falls back to original speed with a note when ffmpeg is missing).
+  - `gptsovits` (local GPT-SoVITS `api_v2`, `POST /tts`, default `http://127.0.0.1:9880`): reference audio + prompt text/lang + native `speed_factor`; supports multi-voice presets (`name|refAudio|promptText|lang` lines or a JSON array) and passing a reference audio path as `voice`.
+  - `openai` (any OpenAI-compatible `/v1/audio/speech`): sends `model/voice/speed/response_format`; voice list = custom comma-separated voices + 10 generic names.
+- **Unified `speed` multiplier (0.5–2.0, 1 = normal)**: mapped to native parameters where available (edge `--rate`, doubao `voice_settings.speed`, GPT-SoVITS `speed_factor`, OpenAI-compatible `speed`), MiMo instruction, Bailian ffmpeg `atempo`. `tts_speak` gains `provider` / `speed` (legacy `rate` strings like `"+10%"` still work) and returns `provider` / `speed` / `note`.
+- **`tts_voices` upgrade**: `provider` (default current; `"list"` lists all engines with readiness), `query` (matches id/name/gender/language/style/scene), `refresh` (bypass 6h cache); output states the source (live server / settings presets / built-in table).
+- **Settings theme 语音合成 rebuilt**: engine dropdown (switches to that engine's default voice), voice input + voice dropdown with auto-load / 查询音色 / 试听当前音色 playback, speed, output format (mp3/silk), max chars, and per-engine fields (API keys as password inputs; Doubao AK/SK; GPT-SoVITS presets textarea; OpenAI-compatible URL/model/voices).
+- **New settings RPC endpoint `/api/dsh-qqbot/tts`** (`lib/host/tts-rpc.js`, registered in `lib/index.js` regardless of binding): `tts.providers`, `tts.voices` (uses unsaved draft credentials), `tts.preview` (synthesizes a sample and returns a dataUrl).
+- **Fixed**: `lib/runtime/config-routes.js` extras whitelist now includes the `sticker` group (missed in v0.9.5, which caused extras saves to be rejected / fields dropped on echo) and all new `tts` keys; `tts.speed` range 0.5–2, `tts.gptVoices` up to 8000 chars.
+- Tests: new groups [10] TTS multi-provider (mocked Doubao JSONL / MiMo / Bailian qwen3-tts-flash + cosyvoice / GPT-SoVITS / OpenAI-compatible / Volcengine signing) and [11] tts RPC — 16 passed; live `edge-tts` synthesis at 1.0x and 1.4x, live voice list (309 voices, 14 Chinese), `tts.preview` and silk fallback verified on the dev machine.
+
+## [0.9.5] - 2026-12-25
+
+### Added (settings entry: upload custom stickers directly + grid with tags)
+
+- The "表情包与自定义表情" settings theme now includes a custom sticker manager: an "上传表情包" button (multi-select) plus a dashed drag-and-drop area; accepts png/jpg/gif/webp/bmp and sniffs the real format from magic bytes when the extension is missing/wrong.
+- Uploads run through the same pipeline as chat `sticker_add`: AI auto-labelling via `config.vision` (graceful, readable hint when no vision model is configured), optional static→GIF, and similarity dedupe — when similarity is above 80% the panel lists the similar stickers with percentages and asks the user to pick "仍然保留新图" or "不保留，放弃上传".
+- Grid view: each card shows the picture, its name directly underneath and tag chips (emotion, scene, keywords; up to 5 chips + `+N`), plus GIF / AI badges. Responsive columns: 4 by default, 5 at container width ≥660px, 6 at ≥860px (CSS container queries on the panel width).
+- New settings RPC endpoint `/api/dsh-qqbot/sticker` (`lib/host/sticker-rpc.js`, registered in `lib/index.js`): `sticker.list` (inline dataUrl previews for images ≤3MB, ≤24MB total, newest first, max 200) and `sticker.add` (base64 upload → temp file → `addSticker`).
+- Tests: new group [9] sticker RPC + wiring assertions; 13 passed.
+
+## [0.9.4] - 2026-12-25
+
+### Added (custom sticker upload + AI auto-labelling + similarity dedupe + tags for all 546 QQ faces)
+
+- **Custom stickers**: send a picture to the bot and say "save as sticker" — `sticker_add` stores it in the local sticker library. New settings theme "表情包与自定义表情" with switches for the library, "convert static images to GIF on upload" (`extras.sticker.convertToGif`) and "AI names/tags the sticker on first upload" (`extras.sticker.autoLabel`). When name/emotion/scene are missing, the plugin asks the configured `config.vision` model to look at the picture and generate a semantic name "画面内容（适用场合 / 表达心情）" + emotion + scene + tags; degrades gracefully without a vision model.
+- **Semantic names in the stored file name**: `s<id>_<slug>.<ext>` (e.g. `s1a2b3c4_猫猫无语-被怼到没话说.gif`); renaming via `sticker_update` renames the file too.
+- **Similarity dedupe (ask before keeping)**: new `img_hash.py` computes dHash + aHash perceptual hashes with Pillow. Before storing, the new picture is compared with every existing custom sticker: identical content hash = 100%, otherwise weighted dHash/aHash similarity. **Above 80% nothing is stored and nothing is auto-labelled** — `sticker_add` returns the similar stickers with percentages and tells the model to ask the user whether to keep the new one; only a follow-up call with `force:true` stores it (otherwise skip or merge labels with `sticker_update`). Without Pillow it falls back to exact content-hash dedupe with a note.
+- **All 546 QFace QQ system faces tagged**: the 404 faces with pictures were reviewed image by image (`audit: vision`), the 142 without bundled images by official name/semantics (`audit: meta`). Every face has `emotion`, `scene` and `tags` (avg 7.3 keywords including name, mood, scene and colloquial phrases like 上班摸鱼 / 求安慰 / 被夸 / 端午 / 过年). `qqface_list` scoring now uses these fields and prints "情绪:…｜场景:…｜标签:…" so the model can pick the right face from chat context quickly.
+- Smoke tests updated to 12 passing (tags coverage, similarity thresholds, semantic file names, similar→ask→force flow). Real-image check: resized/re-encoded copy 1.000 (>0.8 → asks), different picture 0.738 (stored directly).
+
+## [0.9.3] - 2026-12-25
+
+### Fixed (real-chat test: native `<emoji:id>` shows as plain text → native mode disabled by default)
+
+- **Verified in a real QQ group/private chat**: the v0.9.2 `mode:"native"` message arrived as a plain text message containing the literal tag (`<emoji:4>` etc.), not as a QQ face. This matches the official note that emoji inline tags are channel-only; official bots cannot send native QQ system faces in private/group chats.
+- **Native mode disabled by default** (`extras.qqface.allowNative` defaults to false): `qqface_send` never sends literal tags anymore — a `mode:"native"` request automatically falls back to image mode and tells the model why, so the face picture is sent via `qqbot_send_file` as before. Only an explicit `allowNative: true` (channel debugging) keeps the raw native send; `preferNative` is deprecated.
+- Tool descriptions no longer steer the model toward native tags; smoke tests updated (default fallback sends nothing via the text channel; allowNative:true keeps the v0.9.2 assertions), 11 passed.
+
+## [0.9.2] - 2026-12-25
+
+### Added (trying genuine QQ native faces via `<emoji:id>`)
+
+- **`qqface_send` gains `mode: "native"`**: instead of returning a picture, it sends a plain-text QQ message (`msg_type=0`, `content` field) containing the official inline tag, e.g. `qqface_send({ name: "得意", mode: "native", text: "哈哈哈{face}" })` sends `哈哈哈<emoji:4>`. `text` is optional; without a `{face}` placeholder the face is appended.
+- **Official Emoji list mapping (116 system emoji)** in `lib/extras/qqface/data/bot-emoji.json`. Official IDs (得意=4, 微笑=14, 笑哭=182) are a different numbering from the QFace QQ face codes (得意=104, 微笑=100); they are matched by name. Faces absent from the official list (白眼, 裂开, 心碎 …) fall back to a close Unicode emoji; official-only names (加油, 骚扰, 加油抱抱) can be requested directly.
+- **New plain-text send path**: `transport/reply-target.js` adds `sendResolvedText()` using `bot.send({ msgType: MsgType.TEXT, content })` (the SDK's `sendText` would auto-switch to markdown when markdown support is on, and `<emoji:id>` only works in `content`); `gateway/bootstrap.js` exposes `sender.sendText`; `extras/core.js` injects `sendText` and the current-session target resolver into the qqface module. Default remains image mode; set `extras.qqface.preferNative: true` to default to native mode.
+- ⚠️ **Platform caveat**: the official inline-format page says `<emoji:id>` only works in `content`, and the text-interaction page marks faces as "channel only". Whether QQ parses it in group/private chat is unverified here; if users see literal `<emoji:…>` text, use `mode: "image"` instead. Smoke tests cover the native path (11 passed).
+
 ## [0.7.8] - 2026-12-25
 
 ### Changed
