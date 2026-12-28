@@ -6,6 +6,17 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.20.0] - 2026-12-28
+
+### Added: top-of-settings "User Management" five roles + slash-command drag-and-drop permission board
+
+1. **Top "User Management" panel**: placed at the very top of the entire settings page (before every theme card), managing five mutually exclusive QQ OpenID lists: **Super Admin / Admin / Whitelist / Guest / Blacklist**. Adding an ID to a role removes it from the other roles automatically (one role per user); each role shows its member count; anyone not listed defaults to Guest; pairing-claimed owners are automatically Super Admin. The old tier lists in Security & Permissions moved here and are no longer duplicated.
+2. **Runtime enforcement**: `PermissionService` adds `roleOf` (priority: Super Admin > Blacklist > Admin > Whitelist > Guest) with `tierOf` kept compatible with the three-tier matrix; **blacklisted users** are dropped by the gateway right after admission and denied all tools/slash commands (even when permission isolation is off; Super Admin is exempt); config schema, save validation and backup/restore all support the new fields.
+3. **Slash-command permission board**: inside the Slash Commands theme, all slash commands are shown in a **two-column grid** (`/name`, aliases, description, granted-role badges). Drag on empty space to **marquee-select** multiple commands, Ctrl/⌘-click to multi-select, select all/clear; drag one or many cards onto the **four rounded-rectangle role blocks** below (Super Admin / Admin / Whitelist / Guest) to grant; click any block to inspect the commands available to that role, remove one by one or clear the whole block.
+4. **Per-command grants**: new `permissions.commandGrants = { superadmin, admin, trusted, guest }` evaluated strictly by command name and alias groups (granting any alias grants the group, e.g. `/new`=`/reset`=`/clear`); removing a command from every block denies even admins; when `commandGrants` is absent the old three-tier command points are still derived for backward compatibility. Toggling command points in the matrix or switching the bot permission preset resets to derived defaults.
+5. **Dimmed when isolation is off**: turning off "Enable permission isolation" fades and disables the command board together with the permission matrix (opacity 0.42 + grayscale(1)).
+6. **Version & tests**: bumped to `0.20.0`; new `test-v0200.mjs` (8 cases); eight active suites now total **98 passing cases**.
+
 ## [0.19.1] - 2026-12-28
 
 ### Improved: dim subordinate options when "Enable permission isolation" is off

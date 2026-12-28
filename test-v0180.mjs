@@ -41,9 +41,9 @@ try {
         const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
         const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
         const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-        assert.equal(pkg.version, '0.19.1');
-        assert.equal(PLUGIN_VERSION, '0.19.1');
-        assert.ok(client.includes('const PLUGIN_VERSION = "0.19.1"'));
+        assert.equal(pkg.version, '0.20.0');
+        assert.equal(PLUGIN_VERSION, '0.20.0');
+        assert.ok(client.includes('const PLUGIN_VERSION = "0.20.0"'));
         for (const f of ['lib/extras/common.js', 'lib/extras/cron-util.js', 'lib/extras/web-extract.js',
             'lib/extras/knowledge/index.js', 'lib/extras/knowledge/extract_text.py', 'lib/extras/webread/index.js',
             'lib/extras/ai-jobs/index.js', 'lib/extras/todo/index.js', 'lib/extras/briefing/index.js',

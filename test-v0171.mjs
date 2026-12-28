@@ -307,9 +307,9 @@ await test('12. 外部重置（撤销修改/刷新配置）机制：fieldResetNo
 });
 
 await test('13. 版本三处一致为 0.18.0', () => {
-    assert.equal(pkg.version, '0.19.1');
-    assert.equal(PLUGIN_VERSION, '0.19.1');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.19.1"'));
+    assert.equal(pkg.version, '0.20.0');
+    assert.equal(PLUGIN_VERSION, '0.20.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.20.0"'));
 });
 
 console.log(`\n结果：${passed} 项通过，${failures.length} 项失败`);

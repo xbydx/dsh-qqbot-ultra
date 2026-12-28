@@ -6,7 +6,7 @@
 
 **DeepSeek Harness（DSH）的多机器人 QQ 插件，基于 [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6 深度增强。**
 
-**当前版本：v0.19.1** · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复 · 知识库 RAG 与文件管理面板 / 网盘接入 / 每日简报 / 定时 AI 任务 / 语音对话模式 / 办公文件工具箱
+**当前版本：v0.20.0** · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复 · 知识库 RAG 与文件管理面板 / 网盘接入 / 顶部用户管理五角色 / 斜杠指令拖拽授权 / 每日简报 / 定时 AI 任务 / 语音对话模式 / 办公文件工具箱
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -120,7 +120,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 4. 配置完任意设置后点击底部 **保存**。首次部署或升级后，请**彻底退出 DeepSeek Harness（托盘右键退出）再重开**，确保宿主加载的是新版插件代码。
 5. 如果设置页顶部出现黄色提示「设置页与宿主插件版本不一致」，说明宿主仍在跑旧代码，同样需要彻底重启 DSH。
 
-> 当前已发布的 npm 版本与 GitHub `main` 版本一致：**v0.19.1**。
+> 当前已发布的 npm 版本与 GitHub `main` 版本一致：**v0.20.0**。
 
 ---
 
@@ -221,7 +221,8 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 | 6 | 斜杠指令 | 查看当前可用指令与说明 |
 | 7 | 安全与权限 | 机器人权限四档胶囊、启停权限隔离、三级权限矩阵、信任/管理员名单、恢复默认预设、私聊/群聊/斜杠命令准入、配对码白名单 |
 | 8 | 群聊与增强 | 群内发言策略、群聊摘要、定时订阅、限流防刷与内容安全、群/用户级人设、自动压缩、失败重试、TTS 缓存、表情包自动整理、任务面板（提醒 / 订阅 / AI 任务 / 简报） |
-| 9 | 知识库与网页阅读（v0.18.0） | 知识库开关、分段长度（200~2000）、检索片段数（1~10）、单文档字数上限；网页阅读开关/最多字数/抓取超时/默认存入知识库；v0.19.0 新增 AI 知识库文件管理面板（文件夹路径、文件列表、上传/删除、文件自动解析与 AI 自动分类勾选项）与网盘接入（WebDAV / 本机同步目录 / rclone） |
+| 9 | 用户管理（v0.20.0） | 设置页最上方；超级管理员 / 管理员 / 白名单 / 访客 / 黑名单五角色 QQ OpenID 名单（互斥、自动迁移）；黑名单全局生效 |
+| 10 | 知识库与网页阅读（v0.18.0） | 知识库开关、分段长度（200~2000）、检索片段数（1~10）、单文档字数上限；网页阅读开关/最多字数/抓取超时/默认存入知识库；v0.19.0 新增 AI 知识库文件管理面板（文件夹路径、文件列表、上传/删除、文件自动解析与 AI 自动分类勾选项）与网盘接入（WebDAV / 本机同步目录 / rclone） |
 | 10 | 待办、简报与定时 AI 任务（v0.18.0） | 待办任务板开关；每日简报时间/城市/新闻关键词/聚合项/模型润色/检查间隔；定时 AI 任务调度间隔/默认 provider 与 model/执行记录数；群聊纪要默认周期与每群每天消息上限 |
 | 11 | 表情包工坊与音视频办公（v0.18.0） | 表情包工坊默认转 GIF/入库/发送偏好；音视频文件大小上限与送入模型的最大字数；办公工具箱 Python 路径/批量图片上限/默认图片质量 |
 | 12 | 语音对话、翻译与用量预算（v0.18.0） | 语音对话模式启用/入站自动转写/自动语音回复/最大字数/识别语言/回复有效期；翻译与双语默认模式/目标语言/自动翻译入站/术语表/专用 provider 与 model；用量单价（输入/输出/缓存读/缓存写）、日/月预算、告警目标、货币单位及用量费用面板 |
@@ -463,7 +464,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 
 - **知识库 RAG（问答）**：`knowledge_add` 支持直接文本、本地文件（txt/md/csv/json/html/docx/pptx/xlsx/pdf）与网页 URL；`knowledge_search` 按关键词检索相关片段并附来源标题，`knowledge_list` / `knowledge_remove` / `knowledge_stats` 管理文档；知识按机器人独立存储在 `bots/<appId>/knowledge/knowledge.json`。
 - **v0.19.0 知识库文件管理面板**：在设置页「知识库与网页阅读」主题内，顶部显示当前本地知识库文件夹位置（面包屑 + 绝对路径），下方为文件/文件夹详细列表，支持上传（按钮/拖放）、新建文件夹、删除、解析与「AI 分类」；勾选「文件自动解析」「解析后由 AI 自动分类管理」后，上传/导入文件会自动提取正文入库，并由模型判断分类、在 `knowledge/files/` 下新建分类目录移动文件、更新来源与标签（模型不可用时按扩展名规则兜底）；面板下方可接入 WebDAV（坚果云 / Nextcloud / AList 等）、本机/同步盘目录（百度网盘同步空间 / OneDrive 同步文件夹等）与 rclone 远程（OneDrive / Google Drive / Dropbox 等），支持测试、浏览并导入文件或整个文件夹（单次最多 30 个文件、单文件 50MB、总量 100MB）。AI 还可通过 `knowledge_file_list` / `knowledge_mkdir` / `knowledge_file_parse` / `knowledge_organize` / `knowledge_file_delete` 自主管理文件。
-- **v0.19.1 权限隔离视觉优化**：关闭「启用权限隔离」开关后，下方权限矩阵勾选项、说明文字、「恢复默认预设」按钮与等级名单整体灰白淡化（opacity 0.42 + 灰度滤镜，带过渡），并同步禁用交互；重新打开后恢复。
+- **v0.20.0 权限隔离视觉优化**：关闭「启用权限隔离」开关后，下方权限矩阵勾选项、说明文字、「恢复默认预设」按钮与等级名单整体灰白淡化（opacity 0.42 + 灰度滤镜，带过渡），并同步禁用交互；重新打开后恢复。
 - **网页阅读与稍后读**：`web_read` 抓取网页正文、标题、摘要与要点（可 `save:true` 存入知识库、`later:true` 加入稍后读）；`read_later_add/list/read/remove` 管理稍后读列表。
 - **定时 AI 任务**：`ai_job_add` 用 5 字段 Cron 或每天/每周/每小时/间隔分钟创建任务，到点调用模型并把结果发回创建任务的会话；`ai_job_list` / `ai_job_pause` / `ai_job_remove` / `ai_job_run` 管理；失败会记录并向目标发送提醒。
 - **待办与任务板**：`todo_add` 支持截止时间、负责人、优先级（high/medium/low）、备注；`todo_list` / `todo_done` / `todo_update` / `todo_remove` / `todo_report` 管理；任务按会话隔离。
@@ -620,7 +621,7 @@ A：主机器人自动使用迁移后的原数据目录；额外机器人各自�
 
 ## 测试、开发与版本
 
-- 当前版本：`0.19.1`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
+- 当前版本：`0.20.0`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
 - 本仓库 `lib/` 为已编译的纯 JavaScript 运行时文件；仓库不含 TypeScript `src/`，日常安装请直接从 npm 或 GitHub 获取，无需本地 `npm run build`。
 - 回归测试（在仓库目录直接运行）：
 
@@ -636,7 +637,7 @@ node test-multibot-v0152.mjs
 
 - 完整变更记录：[CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md)。
 - 反馈问题：<https://github.com/xbydx/dsh-qqbot-ultra/issues>。
-- 文档更新日期：2026-12-28，对应代码版本 v0.19.1。
+- 文档更新日期：2026-12-28，对应代码版本 v0.20.0。
 
 ---
 

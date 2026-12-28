@@ -6,7 +6,7 @@
 
 **A multi-bot QQ plugin for DeepSeek Harness (DSH), deeply enhanced from [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6.**
 
-**Current version: v0.19.1** · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG & file manager panel / cloud-drive import / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
+**Current version: v0.20.0** · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG & file manager panel / cloud-drive import / top user management with five roles / slash-command drag-and-drop grants / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -304,7 +304,7 @@ Private chat, group chat and slash commands each support **Open / Allowlist / Cl
 
 - **Knowledge-base RAG**: `knowledge_add` accepts text, local files (txt/md/csv/json/html/docx/pptx/xlsx/pdf) or a web URL; `knowledge_search` returns relevant chunks with source titles; `knowledge_list` / `knowledge_remove` / `knowledge_stats` manage documents; stored per bot at `bots/<appId>/knowledge/knowledge.json`.
 - **v0.19.0 knowledge file manager**: inside the Knowledge & web reading theme, the top shows the current local knowledge folder (breadcrumbs + absolute path) and below is a detailed file/folder list with upload (button/drag-and-drop), new folder, delete, parse and "AI classify". With "Auto-parse files" and "AI auto-organize after parsing" checked, uploaded/imported files are extracted into the index, classified by the model into a category folder under `knowledge/files/` (moving the file and updating source/tags), with an extension-based fallback when the model is unavailable. The panel also connects WebDAV (Jianguoyun / Nextcloud / AList etc.), local/sync folders (Baidu Netdisk sync space / OneDrive sync folders etc.) and rclone remotes (OneDrive / Google Drive / Dropbox etc.), with test, browse and single-file/folder import (max 30 files, 50MB per file, 100MB total). The AI can also manage files with `knowledge_file_list` / `knowledge_mkdir` / `knowledge_file_parse` / `knowledge_organize` / `knowledge_file_delete`.
-- **v0.19.1 permission isolation visual tweak**: turning off "Enable permission isolation" fades the matrix checkboxes, descriptions, "Restore default preset" button and tier lists below to gray-white (opacity 0.42 + grayscale filter with transition) and disables their interaction until switched back on.
+- **v0.20.0 permission isolation visual tweak**: turning off "Enable permission isolation" fades the matrix checkboxes, descriptions, "Restore default preset" button and tier lists below to gray-white (opacity 0.42 + grayscale filter with transition) and disables their interaction until switched back on.
 - **Web reading & read-later**: `web_read` extracts title/text/summary/points (optionally `save:true` into the knowledge base or `later:true` into read-later); `read_later_add/list/read/remove` manage the list.
 - **Scheduled AI jobs**: `ai_job_add` accepts a 5-field Cron or daily/weekly/hourly/interval schedule, calls the model when due and sends the result back to the originating chat; `ai_job_list` / `ai_job_pause` / `ai_job_remove` / `ai_job_run` manage jobs; failures are recorded and briefly notified.
 - **Todo board**: `todo_add` supports due date, assignee, priority (high/medium/low) and note; `todo_list` / `todo_done` / `todo_update` / `todo_remove` / `todo_report` manage per-chat tasks.
@@ -374,7 +374,7 @@ Yes. Primary bot keeps migrated data; extra bot directories are separate and nev
 
 ## Testing, Development & Version
 
-- Current version: `0.19.1` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
+- Current version: `0.20.0` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
 - This repository is a compiled runtime distribution (`lib/` contains plain JavaScript, declarations, client UI, assets and locales); it does not include the upstream TypeScript `src/` or build pipeline. Install from npm/GitHub; no local build needed.
 - Regression tests (run in the repository root):
 
@@ -390,7 +390,7 @@ node test-multibot-v0152.mjs
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md).
 - Issues: <https://github.com/xbydx/dsh-qqbot-ultra/issues>.
-- Documentation updated 2026-12-28 for code version v0.19.1.
+- Documentation updated 2026-12-28 for code version v0.20.0.
 
 ---
 
