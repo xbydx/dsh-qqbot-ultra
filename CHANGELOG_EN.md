@@ -6,6 +6,15 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.17.3] - 2026-12-28
+
+### Docs: complete rewrite of Chinese and English READMEs (docs and version bump only)
+
+1. **Chinese README rewritten**: installation and first run, multi-bot management, QQ usage, 16 settings themes, 22 permission points and four permission presets, full tool reference, detailed feature guides (TTS, stickers, memory, reminders/subscriptions, diagnostics/auto-repair), config and data directories, FAQ, and testing/development notes.
+2. **English README rewritten in sync**: `README_EN.md` now covers the same feature scope as the Chinese edition.
+3. **Version and metadata**: `package.json`, `lib/shared/plugin-version.js`, and `lib/client.js` are aligned at `0.17.3`; `package.json` description updated. Runtime behavior is unchanged from v0.17.2.
+4. **Release purpose**: refresh the README shown on the npm package page.
+
 ## [0.17.2] - 2026-12-28
 
 ### Fixed: two leftover inline-validation issues in real browser interaction

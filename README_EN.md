@@ -6,7 +6,7 @@
 
 **A multi-bot QQ plugin for DeepSeek Harness (DSH), deeply enhanced from [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6.**
 
-**Current version: v0.17.2** · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair
+**Current version: v0.17.3** · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -345,7 +345,7 @@ Yes. Primary bot keeps migrated data; extra bot directories are separate and nev
 
 ## Testing, Development & Version
 
-- Current version: `0.17.2` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
+- Current version: `0.17.3` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
 - This repository is a compiled runtime distribution (`lib/` contains plain JavaScript, declarations, client UI, assets and locales); it does not include the upstream TypeScript `src/` or build pipeline. Install from npm/GitHub; no local build needed.
 - Regression tests (run in the repository root):
 
@@ -359,7 +359,7 @@ node test-multibot-v0152.mjs
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md).
 - Issues: <https://github.com/xbydx/dsh-qqbot-ultra/issues>.
-- Documentation updated 2026-12-28 for code version v0.17.2.
+- Documentation updated 2026-12-28 for code version v0.17.3.
 
 ---
 

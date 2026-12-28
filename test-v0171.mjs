@@ -306,10 +306,10 @@ await test('12. 外部重置（撤销修改/刷新配置）机制：fieldResetNo
     assert.equal(customInput.getAttribute('aria-invalid'), 'true');
 });
 
-await test('13. 版本三处一致为 0.17.2', () => {
-    assert.equal(pkg.version, '0.17.2');
-    assert.equal(PLUGIN_VERSION, '0.17.2');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.17.2"'));
+await test('13. 版本三处一致为 0.17.3', () => {
+    assert.equal(pkg.version, '0.17.3');
+    assert.equal(PLUGIN_VERSION, '0.17.3');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.17.3"'));
 });
 
 console.log(`\n结果：${passed} 项通过，${failures.length} 项失败`);

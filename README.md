@@ -6,7 +6,7 @@
 
 **DeepSeek Harness（DSH）的多机器人 QQ 插件，基于 [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6 深度增强。**
 
-**当前版本：v0.17.2** · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复
+**当前版本：v0.17.3** · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -115,7 +115,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 4. 配置完任意设置后点击底部 **保存**。首次部署或升级后，请**彻底退出 DeepSeek Harness（托盘右键退出）再重开**，确保宿主加载的是新版插件代码。
 5. 如果设置页顶部出现黄色提示「设置页与宿主插件版本不一致」，说明宿主仍在跑旧代码，同样需要彻底重启 DSH。
 
-> 当前已发布的 npm 版本与 GitHub `main` 版本一致：**v0.17.2**。
+> 当前已发布的 npm 版本与 GitHub `main` 版本一致：**v0.17.3**。
 
 ---
 
@@ -569,7 +569,7 @@ A：主机器人自动使用迁移后的原数据目录；额外机器人各自�
 
 ## 测试、开发与版本
 
-- 当前版本：`0.17.2`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
+- 当前版本：`0.17.3`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
 - 本仓库 `lib/` 为已编译的纯 JavaScript 运行时文件；仓库不含 TypeScript `src/`，日常安装请直接从 npm 或 GitHub 获取，无需本地 `npm run build`。
 - 回归测试（在仓库目录直接运行）：
 
@@ -583,7 +583,7 @@ node test-multibot-v0152.mjs
 
 - 完整变更记录：[CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md)。
 - 反馈问题：<https://github.com/xbydx/dsh-qqbot-ultra/issues>。
-- 文档更新日期：2026-12-28，对应代码版本 v0.17.2。
+- 文档更新日期：2026-12-28，对应代码版本 v0.17.3。
 
 ---
 
