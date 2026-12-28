@@ -6,7 +6,7 @@
 
 **DeepSeek Harness（DSH）的多机器人 QQ 插件，基于 [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6 深度增强。**
 
-**当前版本：v0.20.0** · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复 · 知识库 RAG 与文件管理面板 / 网盘接入 / 顶部用户管理五角色 / 斜杠指令拖拽授权 / 每日简报 / 定时 AI 任务 / 语音对话模式 / 办公文件工具箱
+**当前版本：v0.20.1** · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复 · 知识库 RAG 与文件管理面板 / 网盘接入 / 顶部用户管理五角色 / 斜杠指令拖拽授权 / 每日简报 / 定时 AI 任务 / 语音对话模式 / 办公文件工具箱
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -465,6 +465,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 - **知识库 RAG（问答）**：`knowledge_add` 支持直接文本、本地文件（txt/md/csv/json/html/docx/pptx/xlsx/pdf）与网页 URL；`knowledge_search` 按关键词检索相关片段并附来源标题，`knowledge_list` / `knowledge_remove` / `knowledge_stats` 管理文档；知识按机器人独立存储在 `bots/<appId>/knowledge/knowledge.json`。
 - **v0.19.0 知识库文件管理面板**：在设置页「知识库与网页阅读」主题内，顶部显示当前本地知识库文件夹位置（面包屑 + 绝对路径），下方为文件/文件夹详细列表，支持上传（按钮/拖放）、新建文件夹、删除、解析与「AI 分类」；勾选「文件自动解析」「解析后由 AI 自动分类管理」后，上传/导入文件会自动提取正文入库，并由模型判断分类、在 `knowledge/files/` 下新建分类目录移动文件、更新来源与标签（模型不可用时按扩展名规则兜底）；面板下方可接入 WebDAV（坚果云 / Nextcloud / AList 等）、本机/同步盘目录（百度网盘同步空间 / OneDrive 同步文件夹等）与 rclone 远程（OneDrive / Google Drive / Dropbox 等），支持测试、浏览并导入文件或整个文件夹（单次最多 30 个文件、单文件 50MB、总量 100MB）。AI 还可通过 `knowledge_file_list` / `knowledge_mkdir` / `knowledge_file_parse` / `knowledge_organize` / `knowledge_file_delete` 自主管理文件。
 - **v0.20.0 权限隔离视觉优化**：关闭「启用权限隔离」开关后，下方权限矩阵勾选项、说明文字、「恢复默认预设」按钮与等级名单整体灰白淡化（opacity 0.42 + 灰度滤镜，带过渡），并同步禁用交互；重新打开后恢复。
+- **v0.20.1 权限隔离开关置顶**：把「启用权限隔离」移到「安全与权限」主题最上方；机器人权限胶囊（聊天 / 工作 / 开发者 / 自定义）也纳入淡化区，关闭时胶囊彩色圆点与选中底色变淡为灰白且不可点击，重新打开后恢复。
 - **网页阅读与稍后读**：`web_read` 抓取网页正文、标题、摘要与要点（可 `save:true` 存入知识库、`later:true` 加入稍后读）；`read_later_add/list/read/remove` 管理稍后读列表。
 - **定时 AI 任务**：`ai_job_add` 用 5 字段 Cron 或每天/每周/每小时/间隔分钟创建任务，到点调用模型并把结果发回创建任务的会话；`ai_job_list` / `ai_job_pause` / `ai_job_remove` / `ai_job_run` 管理；失败会记录并向目标发送提醒。
 - **待办与任务板**：`todo_add` 支持截止时间、负责人、优先级（high/medium/low）、备注；`todo_list` / `todo_done` / `todo_update` / `todo_remove` / `todo_report` 管理；任务按会话隔离。
@@ -621,7 +622,7 @@ A：主机器人自动使用迁移后的原数据目录；额外机器人各自�
 
 ## 测试、开发与版本
 
-- 当前版本：`0.20.0`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
+- 当前版本：`0.20.1`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
 - 本仓库 `lib/` 为已编译的纯 JavaScript 运行时文件；仓库不含 TypeScript `src/`，日常安装请直接从 npm 或 GitHub 获取，无需本地 `npm run build`。
 - 回归测试（在仓库目录直接运行）：
 
@@ -637,7 +638,7 @@ node test-multibot-v0152.mjs
 
 - 完整变更记录：[CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md)。
 - 反馈问题：<https://github.com/xbydx/dsh-qqbot-ultra/issues>。
-- 文档更新日期：2026-12-28，对应代码版本 v0.20.0。
+- 文档更新日期：2026-12-28，对应代码版本 v0.20.1。
 
 ---
 

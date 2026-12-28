@@ -6,6 +6,14 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.20.1] - 2026-12-28
+
+### Changed: "Enable permission isolation" moved to the top; permission capsule follows the toggle
+
+1. **Switch on top**: the "Enable permission isolation" switch is moved out of the "Permission tiers" sub-block to the very top of the "Security & permissions" theme, as its first setting; the switch itself always stays clickable so it can be turned back on.
+2. **Capsule linked**: the bot permission capsule (Chat / Work / Developer / Custom) now sits in the `.imqb-perm-dependent` fade container together with the matrix, hints and "Restore default preset" button; when isolation is off the whole area becomes gray-white (`opacity 0.42 + grayscale(1)`), capsule buttons are `disabled: busy || !permissions.enabled`, and everything restores when switched back on.
+3. **Version & tests**: bumped to `0.20.1`; new `test-v0201.mjs` (3 cases); nine active suites now total **101 passing cases**. Not pushed to GitHub or published to npm yet (awaiting confirmation).
+
 ## [0.20.0] - 2026-12-28
 
 ### Added: top-of-settings "User Management" five roles + slash-command drag-and-drop permission board
