@@ -6,7 +6,7 @@
 
 **A multi-bot QQ plugin for DeepSeek Harness (DSH), deeply enhanced from [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6.**
 
-**Current version: v0.17.3** · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair
+**Current version: v0.18.0** · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -52,6 +52,11 @@ Beyond chatting, QQBot Ultra provides:
 | Interaction | `qqbot_poll` button polls, `qqbot_menu` button menus, `qqbot_persona`, idle heartbeat |
 | Papers | `paper_search`, `paper_read` |
 | Operations | Runtime diagnostics; Diagnostics & Repair (5 groups / 33 checks, progress & ordered status, diagnose-then-fix, repair model, detailed report export); diagnostic bundle; audit log; `token_usage` |
+| Knowledge & web | Per-bot local RAG knowledge base (txt/md/csv/json/html/docx/pptx/xlsx/pdf/web URL ingestion, chunked retrieval with sources); readable web extraction & summaries; read-later list |
+| Productivity | Todo board (due date / assignee / priority / report); daily briefing (weather + todos + today's reminders + keyword news, optional LLM polish); custom Cron AI jobs; structured group minutes with Markdown export |
+| Creation & office | Sticker workshop (image generation + caption + GIF + library save in one call); audio/video transcription & summaries (chapter timestamps + Markdown/txt); office toolbox (Word/Excel/PPT/Markdown/CSV/HTML/TXT generation, PDF merge/split/extract/compress/OCR, batch image conversion/compression) |
+| Voice dialog & translation | Voice dialog mode (QQ voice → auto ASR → short spoken-style model reply → auto TTS voice message); translation tool and per-chat auto-translate / bilingual group replies |
+| Usage & cost | Per-day/per-model token and estimated cost statistics, settings usage chart, daily/monthly budget alerts |
 
 ---
 
@@ -163,9 +168,9 @@ Commands are subject to access control and permission tiers.
 
 ---
 
-## Settings Page: 16 Themes
+## Settings Page: 20 Themes
 
-Each bot stores its own settings:
+Each bot stores its own settings (top to bottom):
 
 1. **接入与绑定** (Access & binding) — credentials, binding status, QR bind / change credentials / unbind.
 2. **聊天与会话** (Chat & sessions) — mention requirement, streaming, show tool results, quote/mention toggles, pagination, split sending + pacing, queue/interrupt, Token usage, idle heartbeat.
@@ -174,15 +179,19 @@ Each bot stores its own settings:
 5. **提问与审批** (Questions & approvals) — inline question/approval behavior (advanced keys such as `askTimeoutMs` in `cordis.patch.yml`).
 6. **斜杠指令** (Slash commands) — available command list.
 7. **安全与权限** (Security & permissions) — robot-permission capsule, permission switch, 3-tier matrix, trusted/admin OpenIDs, restore defaults, private/group/command access, pairing-code allowlists.
-8. **群聊与增强** (Groups & enhancements) — group policy, group summary, subscriptions, anti-spam/security, persona, auto-compact, retry, TTS cache, sticker auto-optimize, jobs panel.
-9. **搜索与资讯** (Search & news) — Bing toggle and market `mkt`, hot-list toggle.
-10. **视频与音乐** (Video & music) — Bilibili, QQ Music, code-animation video.
-11. **论文检索** (Paper search) — open-access paper search and PDF extraction.
-12. **表情包与自定义表情** (Stickers) — library switch, auto GIF, tag folders, auto-label, dedicated sticker labeling model, upload/grid/search/bulk delete/bulk relabel/review unlabeled/export-import/test labeling.
-13. **语音合成** (Voice synthesis) — engine/keys/models/URLs, default voice, voice query & audition, speed/pitch, tone, output format (mp3/silk), fallback, auto voice reply (master switch + character cap + also in groups).
-14. **记忆管理** (Memory) — browse/search/edit/delete long-term memories; per-group/per-user isolation.
-15. **运行诊断** (Runtime diagnostics) — checks Python+Pillow, ffmpeg, sticker library/model, TTS, memory, reminders, permissions, reply mode.
-16. **诊断与修复** (Diagnostics & repair, v0.17.0) — 5 groups / 33 checks with selection, progress bar/count/percentage and ordered ①②③ status, diagnose-then-auto-fix, optional repair model, detailed report export.
+8. **群聊与增强** (Groups & enhancements) — group policy, group summary, subscriptions, anti-spam/security, persona, auto-compact, retry, TTS cache, sticker auto-optimize, jobs panel (reminders / subscriptions / AI jobs / briefings).
+9. **知识库与网页阅读** (Knowledge & web reading, v0.18.0) — knowledge base toggle, chunk size (200–2000), top-K (1–10), max document chars; web read toggle/max chars/timeout/default-save.
+10. **待办、简报与定时 AI 任务** (Todos, briefings & scheduled AI jobs, v0.18.0) — todo board switch; briefing time/city/news keywords/aggregates/LLM polish/tick; AI job tick/default provider & model/history size; group minutes default period and daily message cap.
+11. **表情包工坊与音视频办公** (Sticker workshop & media/office, v0.18.0) — workshop defaults (GIF/save/send); media max MB and max transcript chars; office Python path, batch image limit, default image quality.
+12. **语音对话、翻译与用量预算** (Voice dialog, translation & usage budget, v0.18.0) — voice dialog enable/auto transcribe/auto voice reply/max chars/language/reply timeout; translation default mode/target language/auto inbound/glossary/dedicated provider & model; usage prices (input/output/cache read/cache write), daily/monthly budgets, alert target, currency and usage chart.
+13. **搜索与资讯** (Search & news) — Bing toggle and market `mkt`, hot-list toggle.
+14. **视频与音乐** (Video & music) — Bilibili, QQ Music, code-animation video.
+15. **论文检索** (Paper search) — open-access paper search and PDF extraction.
+16. **表情包与自定义表情** (Stickers) — library switch, auto GIF, tag folders, auto-label, dedicated sticker labeling model, upload/grid/search/bulk delete/bulk relabel/review unlabeled/export-import/test labeling.
+17. **语音合成** (Voice synthesis) — engine/keys/models/URLs, default voice, voice query & audition, speed/pitch, tone, output format (mp3/silk), fallback, auto voice reply (master switch + character cap + also in groups).
+18. **记忆管理** (Memory) — browse/search/edit/delete long-term memories; per-group/per-user isolation.
+19. **运行诊断** (Runtime diagnostics) — checks Python+Pillow, ffmpeg, sticker library/model, TTS, memory, reminders, permissions, reply mode.
+20. **诊断与修复** (Diagnostics & repair, v0.17.0) — 5 groups / 33 checks with selection, progress bar/count/percentage and ordered ①②③ status, diagnose-then-auto-fix, optional repair model, detailed report export.
 
 > Numeric fields use inline validation (v0.17.1/0.17.2): red border + red hint text, no native browser bubble; reverting clears leftover red states.
 
@@ -291,13 +300,28 @@ Private chat, group chat and slash commands each support **Open / Allowlist / Cl
 - **Questions/approvals**: inline single/multi-select or reply with option number/text; first answer wins; stale buttons ignored; default timeout 5 minutes. Approval buttons are allow/deny, whitelist-only when configured; forwarded private cards cannot be clicked by others.
 - **Diagnostics & Repair (v0.17.0)**: 5 groups / 33 selectable checks; progress bar, counts, percentages and ①②③ ordered status; "Start repair" runs diagnosis first then automatically fixes config normalization, missing dirs, corrupt JSON backup/reset, sticker index cleanup/backfill/dedupe, zombie retry cleanup, subscription re-scheduling, invalid reminders, temp files, optional Pillow/edge-tts installation; optional independent `extras.repair` model restricted to allowlisted actions; exports Markdown + JSON reports to `<PLUGIN_HOME>/exports/`; logs per appId to `bots/<appId>/repair/journal.jsonl`.
 
+### v0.18.0 additions (12 features)
+
+- **Knowledge-base RAG**: `knowledge_add` accepts text, local files (txt/md/csv/json/html/docx/pptx/xlsx/pdf) or a web URL; `knowledge_search` returns relevant chunks with source titles; `knowledge_list` / `knowledge_remove` / `knowledge_stats` manage documents; stored per bot at `bots/<appId>/knowledge/knowledge.json`.
+- **Web reading & read-later**: `web_read` extracts title/text/summary/points (optionally `save:true` into the knowledge base or `later:true` into read-later); `read_later_add/list/read/remove` manage the list.
+- **Scheduled AI jobs**: `ai_job_add` accepts a 5-field Cron or daily/weekly/hourly/interval schedule, calls the model when due and sends the result back to the originating chat; `ai_job_list` / `ai_job_pause` / `ai_job_remove` / `ai_job_run` manage jobs; failures are recorded and briefly notified.
+- **Todo board**: `todo_add` supports due date, assignee, priority (high/medium/low) and note; `todo_list` / `todo_done` / `todo_update` / `todo_remove` / `todo_report` manage per-chat tasks.
+- **Daily briefing**: `briefing_add` configures a per-chat daily time (default 08:00) aggregating wttr.in weather, todos, today's reminders and Google News RSS keyword headlines, with optional LLM polish; `briefing_list` / `briefing_pause` / `briefing_remove` / `briefing_send_now` manage it.
+- **Group minutes & export**: messages are persisted per group to `bots/<appId>/group-report/history/YYYY-MM-DD.jsonl` from this version onward (no backfill); `group_minutes` generates structured Markdown (topics/decisions/action items/@people/one-line summary) exported to the exports dir (optionally `send_file:true`); falls back to extractive minutes if the model is unavailable; `group_minutes_history` shows recorded counts.
+- **Sticker workshop**: `sticker_make` chains image generation / caption / GIF conversion / tagging into the sticker library using the existing image generation and sticker library settings.
+- **Voice dialog mode**: when enabled, incoming QQ voice is auto-transcribed via ASR, the model is asked for a short spoken-style reply, and the reply is optionally synthesized via TTS and sent as a voice message. Requires a TTS engine and `extras.asr.baseUrl/apiKey`; see FAQ.
+- **Audio/video insight**: `media_transcribe` transcribes local audio/video via ffmpeg + ASR; `media_summarize` produces summary, points and approximate chapter timestamps and exports Markdown + transcript txt (`maxMB` default 500, optional `send_file:true`).
+- **Office toolbox**: `office_create` generates Word/Excel/PPT/Markdown/CSV/HTML/TXT; `pdf_tool` supports merge/split/extract/compress/ocr (PDF via `pypdf`; OCR also needs `fitz` + `pytesseract` + `tesseract`); `image_convert` batch-compresses/resizes/converts images (Pillow).
+- **Translation & bilingual groups**: `translate_text` translates text; `translate_mode` toggles per-chat auto-translation/bilingual replies; `translate_status` shows settings. Foreign-language inbound messages get a target-language translation appended; bilingual mode asks the model to reply in both languages.
+- **Usage & cost panel**: records token usage from session events per day/model in `bots/<appId>/usage/usage.json`; the settings theme shows today/week/month/all stats, a daily bar chart and estimated cost; `usage_summary` / `usage_reset_today` tools; alerts `usage.alertTarget` (`c2c:OpenID` or `group:OpenID`) when daily/monthly budgets are exceeded. Prices are estimates, not provider bills.
+
 ---
 
 ## All Tools
 
 > Extra bots append `_<appId>` to every tool name.
 
-Search/news: `bing_search`, `rebang_hot`. Bilibili: `bili_read`, `bili_frames`, `bili_search`, `bili_hot`. Music: `qqmusic_read`. Video: `video_styles`, `bgm_list`, `video_plan`, `video_preview`, `make_video`, `video_agent`. Papers: `paper_search`, `paper_read`. Usage: `token_usage`. Vision: `qqbot_describe_image`. Images: `image_gen`, `image_edit`, `image_add_text`, `image_to_gif`. Voice: `tts_speak`, `tts_voices`, `tts_tone`, `tts_profile`, `voice_transcribe`. Stickers: `sticker_tree`, `sticker_search`, `sticker_pick`, `sticker_suggest`, `sticker_list`, `sticker_add`, `sticker_save_image`, `sticker_update`, `sticker_remove`. QQ emoji: `qqface_list`, `qqface_send`. Memory: `memory_save`, `memory_search`, `memory_profile`, `memory_list`, `memory_forget`. Reminders: `reminder_add`, `reminder_list`, `reminder_remove`. Subscriptions: `subscribe_add`, `subscribe_list`, `subscribe_remove`. Interaction: `qqbot_poll`, `qqbot_menu`, `qqbot_persona`. Reply: `qqbot_reply`. File: `qqbot_send_file`.
+Search/news: `bing_search`, `rebang_hot`. Bilibili: `bili_read`, `bili_frames`, `bili_search`, `bili_hot`. Music: `qqmusic_read`. Video: `video_styles`, `bgm_list`, `video_plan`, `video_preview`, `make_video`, `video_agent`. Papers: `paper_search`, `paper_read`. Usage: `token_usage`. Vision: `qqbot_describe_image`. Images: `image_gen`, `image_edit`, `image_add_text`, `image_to_gif`. Voice: `tts_speak`, `tts_voices`, `tts_tone`, `tts_profile`, `voice_transcribe`. Stickers: `sticker_tree`, `sticker_search`, `sticker_pick`, `sticker_suggest`, `sticker_list`, `sticker_add`, `sticker_save_image`, `sticker_update`, `sticker_remove`. QQ emoji: `qqface_list`, `qqface_send`. Memory: `memory_save`, `memory_search`, `memory_profile`, `memory_list`, `memory_forget`. Reminders: `reminder_add`, `reminder_list`, `reminder_remove`. Subscriptions: `subscribe_add`, `subscribe_list`, `subscribe_remove`. Interaction: `qqbot_poll`, `qqbot_menu`, `qqbot_persona`. Reply: `qqbot_reply`. File: `qqbot_send_file`. Knowledge: `knowledge_add`, `knowledge_search`, `knowledge_list`, `knowledge_remove`, `knowledge_stats`. Web: `web_read`, `read_later_add`, `read_later_list`, `read_later_read`, `read_later_remove`. AI jobs: `ai_job_add`, `ai_job_list`, `ai_job_remove`, `ai_job_pause`, `ai_job_run`. Todos: `todo_add`, `todo_list`, `todo_done`, `todo_update`, `todo_remove`, `todo_report`. Briefings: `briefing_add`, `briefing_list`, `briefing_remove`, `briefing_pause`, `briefing_send_now`. Group minutes: `group_minutes`, `group_minutes_history`. Sticker workshop: `sticker_make`. Voice dialog: `voice_dialog_status`. Media: `media_transcribe`, `media_summarize`. Office: `office_create`, `pdf_tool`, `image_convert`. Translation: `translate_text`, `translate_mode`, `translate_status`. Usage: `usage_summary`, `usage_reset_today`.
 
 ---
 
@@ -305,7 +329,7 @@ Search/news: `bing_search`, `rebang_hot`. Bilibili: `bili_read`, `bili_frames`, 
 
 - Main config: `<DSH profile>/cordis.patch.yml` (contains plaintext credentials; never share).
 - Extra bots: `<DSH profile>/qqbot-bots.json` (mode `0600`).
-- Per-bot data: `~/.dsh-qqbot/bots/<appId>/` with `stickers/`, `memory/`, `reminders/`, `subscriptions/`, `tts/` (+`cache/`), `heartbeat/`, `persona/`, `retry/`, `audit/`, `repair/`.
+- Per-bot data: `~/.dsh-qqbot/bots/<appId>/` with `stickers/`, `memory/`, `reminders/`, `subscriptions/`, `tts/` (+`cache/`), `heartbeat/`, `persona/`, `retry/`, `audit/`, `repair/`, plus v0.18.0 dirs: `knowledge/` (`knowledge.json`), `webread/` (`readlater.json`), `ai-jobs/` (`ai-jobs.json`), `todo/` (`todos.json`), `briefing/` (`briefings.json`), `group-report/` (`history/YYYY-MM-DD.jsonl`), `translate/` (`translate-settings.json`), `usage/` (`usage.json`), `exports/` (minutes, media summaries, office toolbox output).
 - Shared media cache: `~/.dsh-qqbot/media/`.
 - Legacy single-bot data under `~/.dsh-qqbot/` is migrated to the primary bot directory; diagnostics repair can re-run index/directory repairs if needed.
 - Advanced settings can be edited under the plugin's `extras` section in `cordis.patch.yml`; each bot's settings are independent. Save and fully restart DSH.
@@ -326,6 +350,9 @@ Set other bots to mention-only or primary-priority in Group & Enhancements, adju
 **A user cannot use a tool/command.**  
 Check the user's tier, the permission matrix, blacklist/rate limits/blocked words, and remember extra-bot tools carry the `_<appId>` suffix (permission matching is prefix-based).
 
+**What is voice dialog mode?**
+When enabled, an incoming QQ voice message is automatically transcribed by ASR, passed to the model with a request for a short spoken-style answer, and the reply is synthesized by TTS and sent back as a voice message. Configure a TTS engine under Voice synthesis and set `extras.asr.baseUrl/apiKey`; the mode is off by default, with a reply length cap (default 120 chars; overly long replies or code/links fall back to text). This differs from the existing TTS auto-voice switch, which only applies to text messages.
+
 **How do I get someone's OpenID?**  
 Have them send `/bot-me` in the group or private chat.
 
@@ -345,21 +372,21 @@ Yes. Primary bot keeps migrated data; extra bot directories are separate and nev
 
 ## Testing, Development & Version
 
-- Current version: `0.17.3` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
+- Current version: `0.18.0` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
 - This repository is a compiled runtime distribution (`lib/` contains plain JavaScript, declarations, client UI, assets and locales); it does not include the upstream TypeScript `src/` or build pipeline. Install from npm/GitHub; no local build needed.
 - Regression tests (run in the repository root):
 
 ```bash
+node test-v0180.mjs
 node test-v0171.mjs
 node test-v0170.mjs
 node test-v0160.mjs
-node test-extras-v080.mjs
 node test-multibot-v0152.mjs
 ```
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md).
 - Issues: <https://github.com/xbydx/dsh-qqbot-ultra/issues>.
-- Documentation updated 2026-12-28 for code version v0.17.3.
+- Documentation updated 2026-12-28 for code version v0.18.0.
 
 ---
 

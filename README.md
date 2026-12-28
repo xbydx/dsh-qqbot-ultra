@@ -6,7 +6,7 @@
 
 **DeepSeek Harness（DSH）的多机器人 QQ 插件，基于 [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6 深度增强。**
 
-**当前版本：v0.17.3** · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复
+**当前版本：v0.18.0** · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复 · 知识库 RAG / 每日简报 / 定时 AI 任务 / 语音对话模式 / 办公文件工具箱
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,7 @@
 - [安装与首次使用](#安装与首次使用)
 - [多机器人管理](#多机器人管理)
 - [在 QQ 里怎么用](#在-qq-里怎么用)
-- [设置页 16 个主题](#设置页-16-个主题)
+- [设置页 20 个主题](#设置页-20-个主题)
 - [权限体系](#权限体系)
 - [功能详解与用法](#功能详解与用法)
 - [全部工具速查表](#全部工具速查表)
@@ -69,6 +69,11 @@
 | 互动 | `qqbot_poll` 按钮投票（实时票数、可改票）、`qqbot_menu` 按钮菜单、`qqbot_persona` 群/用户称呼覆盖、冷场主动冒泡 |
 | 论文 | `paper_search` 检索开放获取论文、`paper_read` 读取摘要并抽取 PDF 正文 |
 | 运维 | 运行诊断；诊断与修复（5 大项 33 小项勾选、进度与序号、先诊断后自动修复、修复模型、导出详细报告）；诊断包导出；审计日志；Token 用量 `token_usage` |
+| 知识库与网页 | 本地 RAG 知识库（按机器人隔离，txt/md/csv/json/html/docx/pptx/xlsx/pdf/网页 URL 入库、分段检索附来源）；网页正文阅读与摘要；稍后读列表 |
+| 效率与自动化 | 待办任务板（截止时间/负责人/优先级/报告）；每日简报（天气 + 待办 + 今日提醒 + 关键词新闻，可模型润色）；自定义 Cron 定时 AI 任务；群聊智能纪要与 Markdown 导出 |
+| 创作与办公 | 表情包生成工坊（生图/加字/转 GIF/入库一键完成）；音视频转写与摘要（章节时间点 + Markdown/txt）；办公文件工具箱（Word/Excel/PPT/Markdown/CSV/HTML/TXT 生成、PDF 合并拆分提取压缩 OCR、图片批量转换压缩） |
+| 语音对话与翻译 | 语音对话模式（QQ 语音自动 ASR 转写 → 模型口语化短答 → TTS 自动语音回复）；翻译工具与每会话自动翻译/双语群聊 |
+| 用量与费用 | 按日/模型统计 Token 与估算费用、设置页用量图表、每日/每月预算超支告警 |
 
 ---
 
@@ -115,7 +120,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 4. 配置完任意设置后点击底部 **保存**。首次部署或升级后，请**彻底退出 DeepSeek Harness（托盘右键退出）再重开**，确保宿主加载的是新版插件代码。
 5. 如果设置页顶部出现黄色提示「设置页与宿主插件版本不一致」，说明宿主仍在跑旧代码，同样需要彻底重启 DSH。
 
-> 当前已发布的 npm 版本与 GitHub `main` 版本一致：**v0.17.3**。
+> 当前已发布的 npm 版本与 GitHub `main` 版本一致：**v0.18.0**。
 
 ---
 
@@ -202,9 +207,9 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 
 ---
 
-## 设置页 16 个主题
+## 设置页 20 个主题
 
-每个机器人保存各自的设置，共 16 个主题（从上到下）：
+每个机器人保存各自的设置，共 20 个主题（从上到下）：
 
 | # | 主题 | 主要内容 |
 |---|------|----------|
@@ -215,15 +220,19 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 | 5 | 提问与审批 | 提问/审批交互说明（高级项可在 `cordis.patch.yml` 调整，如 `askTimeoutMs`） |
 | 6 | 斜杠指令 | 查看当前可用指令与说明 |
 | 7 | 安全与权限 | 机器人权限四档胶囊、启停权限隔离、三级权限矩阵、信任/管理员名单、恢复默认预设、私聊/群聊/斜杠命令准入、配对码白名单 |
-| 8 | 群聊与增强 | 群内发言策略、群聊摘要、定时订阅、限流防刷与内容安全、群/用户级人设、自动压缩、失败重试、TTS 缓存、表情包自动整理、任务面板 |
-| 9 | 搜索与资讯 | 必应搜索开关与市场 `mkt`、全网热榜开关 |
-| 10 | 视频与音乐 | B 站视频、QQ 音乐卡片、代码动画视频制作 |
-| 11 | 论文检索 | 开放获取论文检索与 PDF 摘录 |
-| 12 | 表情包与自定义表情 | 表情包库开关、自动转 GIF、按标签整理文件夹、首次上传自动命名打标签、独立的「表情包管理模型」、上传/网格/搜索/批量删除/批量重识别/补审未识别/导出导入/测试识别 |
-| 13 | 语音合成 | 多引擎 TTS 引擎、密钥/模型/地址、默认音色、查询音色与试听、语速/音高、默认语气、输出格式（mp3/silk）、主引擎失败回退、自动语音回复（总开关 + 字数上限 + 群聊是否也发语音） |
-| 14 | 记忆管理 | 长期记忆查看 / 搜索 / 编辑 / 删除；按群/按用户隔离 |
-| 15 | 运行诊断 | 检查 Python + Pillow、ffmpeg、表情包库与模型、语音合成、记忆、提醒、权限与回复方式等环境状态 |
-| 16 | 诊断与修复（v0.17.0） | 5 大项 33 小项勾选诊断；进度条 / 完成数 / 百分比 / ①②③ 序号状态；先诊断再自动修复；可选独立修复模型；导出详细诊断报告 |
+| 8 | 群聊与增强 | 群内发言策略、群聊摘要、定时订阅、限流防刷与内容安全、群/用户级人设、自动压缩、失败重试、TTS 缓存、表情包自动整理、任务面板（提醒 / 订阅 / AI 任务 / 简报） |
+| 9 | 知识库与网页阅读（v0.18.0） | 知识库开关、分段长度（200~2000）、检索片段数（1~10）、单文档字数上限；网页阅读开关/最多字数/抓取超时/默认存入知识库 |
+| 10 | 待办、简报与定时 AI 任务（v0.18.0） | 待办任务板开关；每日简报时间/城市/新闻关键词/聚合项/模型润色/检查间隔；定时 AI 任务调度间隔/默认 provider 与 model/执行记录数；群聊纪要默认周期与每群每天消息上限 |
+| 11 | 表情包工坊与音视频办公（v0.18.0） | 表情包工坊默认转 GIF/入库/发送偏好；音视频文件大小上限与送入模型的最大字数；办公工具箱 Python 路径/批量图片上限/默认图片质量 |
+| 12 | 语音对话、翻译与用量预算（v0.18.0） | 语音对话模式启用/入站自动转写/自动语音回复/最大字数/识别语言/回复有效期；翻译与双语默认模式/目标语言/自动翻译入站/术语表/专用 provider 与 model；用量单价（输入/输出/缓存读/缓存写）、日/月预算、告警目标、货币单位及用量费用面板 |
+| 13 | 搜索与资讯 | 必应搜索开关与市场 `mkt`、全网热榜开关 |
+| 14 | 视频与音乐 | B 站视频、QQ 音乐卡片、代码动画视频制作 |
+| 15 | 论文检索 | 开放获取论文检索与 PDF 摘录 |
+| 16 | 表情包与自定义表情 | 表情包库开关、自动转 GIF、按标签整理文件夹、首次上传自动命名打标签、独立的「表情包管理模型」、上传/网格/搜索/批量删除/批量重识别/补审未识别/导出导入/测试识别 |
+| 17 | 语音合成 | 多引擎 TTS 引擎、密钥/模型/地址、默认音色、查询音色与试听、语速/音高、默认语气、输出格式（mp3/silk）、主引擎失败回退、自动语音回复（总开关 + 字数上限 + 群聊是否也发语音） |
+| 18 | 记忆管理 | 长期记忆查看 / 搜索 / 编辑 / 删除；按群/按用户隔离 |
+| 19 | 运行诊断 | 检查 Python + Pillow、ffmpeg、表情包库与模型、语音合成、记忆、提醒、权限与回复方式等环境状态 |
+| 20 | 诊断与修复（v0.17.0） | 5 大项 33 小项勾选诊断；进度条 / 完成数 / 百分比 / ①②③ 序号状态；先诊断再自动修复；可选独立修复模型；导出详细诊断报告 |
 
 > 所有数字字段都带**行内校验**（v0.17.1 / v0.17.2）：非法输入只显示红框和注释下方红字，不弹浏览器原生气泡；撤销修改后会清掉残留红框与红字。
 
@@ -440,8 +449,8 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 
 ### 12. 运行诊断与诊断修复（v0.17.0）
 
-- **运行诊断**（设置页第 15 个主题）：一键检查 Python + Pillow、ffmpeg、表情包库与识别模型、语音合成、记忆、提醒、权限与回复方式等，给出问题列表。
-- **诊断与修复**（设置页最下方第 16 个主题）：
+- **运行诊断**（设置页第 19 个主题）：一键检查 Python + Pillow、ffmpeg、表情包库与识别模型、语音合成、记忆、提醒、权限与回复方式等，给出问题列表。
+- **诊断与修复**（设置页第 20 个主题，位于运行诊断下方）：
   - **5 大项 33 小项**可整项勾选或展开逐项勾选；
   - 点「开始诊断」显示进度条、完成数、百分比，以及 ①②③ 序号的项目状态；
   - 点「开始修复」会**先诊断再自动修复**；修复动作包含配置归一化、缺失目录创建、损坏 JSON 备份重置、表情包索引清理 / 补登记 / 去重、僵尸重试任务清理、订阅错误重排、提醒非法条目清理、残留临时文件清理、按需安装 Pillow / edge-tts 等；
@@ -449,6 +458,21 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
   - 可导出详细诊断报告（Markdown + JSON）到 `<PLUGIN_HOME>/exports/`；
   - 修复日志按 appId 隔离写到 `bots/<appId>/repair/journal.jsonl`。
 - **顶部版本不一致提示**：设置页版本与宿主运行版本不一致时显示黄色警告条。
+
+### 13. v0.18.0 新增 12 项功能
+
+- **知识库 RAG（问答）**：`knowledge_add` 支持直接文本、本地文件（txt/md/csv/json/html/docx/pptx/xlsx/pdf）与网页 URL；`knowledge_search` 按关键词检索相关片段并附来源标题，`knowledge_list` / `knowledge_remove` / `knowledge_stats` 管理文档；知识按机器人独立存储在 `bots/<appId>/knowledge/knowledge.json`。
+- **网页阅读与稍后读**：`web_read` 抓取网页正文、标题、摘要与要点（可 `save:true` 存入知识库、`later:true` 加入稍后读）；`read_later_add/list/read/remove` 管理稍后读列表。
+- **定时 AI 任务**：`ai_job_add` 用 5 字段 Cron 或每天/每周/每小时/间隔分钟创建任务，到点调用模型并把结果发回创建任务的会话；`ai_job_list` / `ai_job_pause` / `ai_job_remove` / `ai_job_run` 管理；失败会记录并向目标发送提醒。
+- **待办与任务板**：`todo_add` 支持截止时间、负责人、优先级（high/medium/low）、备注；`todo_list` / `todo_done` / `todo_update` / `todo_remove` / `todo_report` 管理；任务按会话隔离。
+- **每日简报（晨报/晚报）**：`briefing_add` 为当前会话设置每天固定时间（默认 08:00），自动聚合 wttr.in 天气、待办、今日提醒、Google News RSS 关键词新闻，可选模型润色；`briefing_list` / `briefing_pause` / `briefing_remove` / `briefing_send_now` 管理。
+- **群聊智能纪要与导出**：本版本启动后按群将消息持久化到 `bots/<appId>/group-report/history/YYYY-MM-DD.jsonl`；`group_minutes` 生成结构化 Markdown 纪要（议题/结论/待办/@相关人/一句话总结）并导出到 exports 目录（可 `send_file:true` 发回群里）；模型不可用时自动回退抽取式纪要；`group_minutes_history` 查看记录量。之前的历史不会补录。
+- **表情包生成工坊**：`sticker_make` 把文生图/图片加字/转 GIF/打标签入库串成一键工作流，复用「图片与文件」的图片生成配置与「表情包」的库目录/管理模型；支持 `prompt` 或 `source_image`、`text`、`to_gif`、`save`、`name`/`emotion`/`scene`/`tags`/`send`。
+- **语音对话模式**：开启后收到 QQ 语音 → 自动用「语音识别（ASR）」转写成文字交给模型 → 提示模型用口语化短句回答 → 按配置自动用「语音合成（TTS）」合成语音条发回；需要先在语音合成配好引擎、在 `extras.asr` 配好 ASR 的 `baseUrl` 与 `apiKey`，否则会提示手动 `voice_transcribe`。详见 FAQ。
+- **音视频转写与摘要**：`media_transcribe` 转写本地音频/视频（依赖 ffmpeg 与 ASR），`media_summarize` 生成摘要、要点、近似章节时间点并导出 Markdown + 转写 txt；`maxMB` 默认 500，`send_file:true` 可发回。
+- **办公文件工具箱**：`office_create` 生成 Word/Excel/PPT/Markdown/CSV/HTML/TXT；`pdf_tool` 支持 merge/split/extract/compress/ocr（PDF 依赖 `pypdf`，OCR 另需 `fitz` + `pytesseract` + `tesseract`）；`image_convert` 批量压缩/缩放/转格式（依赖 Pillow）。
+- **翻译与双语群聊**：`translate_text` 单条翻译；`translate_mode` 为当前会话开启/关闭自动翻译或双语回复；`translate_status` 查看设置。开启自动翻译后，入站外语消息会附上目标语言译文交给模型；双语模式会要求模型用两种语言各回复一遍。
+- **用量费用面板与预算告警**：监听会话事件里的 Token 用量（按日期、模型聚合，按机器人存储 `bots/<appId>/usage/usage.json`），设置页「语音对话、翻译与用量预算」主题内显示今日/本周/本月/全部统计、按日柱状图和估算费用；`usage_summary` / `usage_reset_today` 工具查询与重置；超过日/月预算时向 `usage.alertTarget`（`c2c:OpenID` 或 `group:群OpenID`）发送告警。单价为估算，不代表供应商账单。
 
 ---
 
@@ -511,6 +535,18 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 | 互动 | `qqbot_persona` | 设置当前群/用户称呼与人设覆盖 |
 | 回复 | `qqbot_reply` | 逐条回复指定消息（引用 + @） |
 | 文件 | `qqbot_send_file` | 发送本地文件到 QQ（路径白名单） |
+| 知识库 | `knowledge_add` / `knowledge_search` / `knowledge_list` / `knowledge_remove` / `knowledge_stats` | 上传资料入库、检索并附来源、查看与删除文档、统计 |
+| 网页阅读 | `web_read` / `read_later_add` / `read_later_list` / `read_later_read` / `read_later_remove` | 抓取网页正文与要点、管理稍后读 |
+| 定时 AI 任务 | `ai_job_add` / `ai_job_list` / `ai_job_remove` / `ai_job_pause` / `ai_job_run` | 创建/管理 Cron 定时 AI 任务 |
+| 待办 | `todo_add` / `todo_list` / `todo_done` / `todo_update` / `todo_remove` / `todo_report` | 任务板增删改查与报告 |
+| 每日简报 | `briefing_add` / `briefing_list` / `briefing_remove` / `briefing_pause` / `briefing_send_now` | 管理每会话每日简报与立即预览 |
+| 群聊纪要 | `group_minutes` / `group_minutes_history` | 生成结构化群聊纪要并导出 Markdown / 查看记录量 |
+| 表情包工坊 | `sticker_make` | 一键文生图/加字/转 GIF/打标签入库 |
+| 语音对话 | `voice_dialog_status` | 查看语音对话模式配置 |
+| 音视频 | `media_transcribe` / `media_summarize` | 音视频转写、摘要/要点/近似章节 |
+| 办公工具 | `office_create` / `pdf_tool` / `image_convert` | 生成办公文档、PDF 处理、图片批量转换压缩 |
+| 翻译 | `translate_text` / `translate_mode` / `translate_status` | 文本翻译、会话级翻译/双语开关与状态 |
+| 用量费用 | `usage_summary` / `usage_reset_today` | 查询用量费用统计、重置今日统计 |
 
 ---
 
@@ -529,6 +565,15 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
   - `retry/`：发送失败重试队列 `queue.json`
   - `audit/`：操作审计 `audit.jsonl`
   - `repair/`：修复日志 `journal.jsonl`
+  - `knowledge/`：知识库 `knowledge.json`（按机器人隔离）
+  - `webread/`：稍后读 `readlater.json`
+  - `ai-jobs/`：定时 AI 任务 `ai-jobs.json`
+  - `todo/`：待办任务板 `todos.json`
+  - `briefing/`：每日简报配置 `briefings.json`
+  - `group-report/`：群聊历史 `history/YYYY-MM-DD.jsonl`
+  - `translate/`：每会话翻译/双语设置 `translate-settings.json`
+  - `usage/`：Token 用量与估算费用 `usage.json`
+  - `exports/`：群聊纪要、音视频摘要、办公文件工具箱输出目录
 - **共享媒体目录**：`~/.dsh-qqbot/media/`（QQ 图片/语音下载缓存）；旧版单机器人目录升级时会自动迁移给主机器人。
 - **旧版兼容**：旧版共享目录 `~/.dsh-qqbot/{stickers,memory,reminders,...}` 会迁移到主机器人目录；如未自动生效，可在诊断修复里执行索引/目录修复。
 
@@ -567,23 +612,26 @@ A：主机器人自动使用迁移后的原数据目录；额外机器人各自�
 
 ---
 
+**语音对话模式是什么意思？**  
+语音对话模式 = 收到 QQ 语音消息后，机器人自动用语音识别（ASR）把它转成文字交给模型，模型用适合朗读的口语化短句回答，再把回复用语音合成（TTS）生成语音条发回。它需要先在设置页「语音合成」配好 TTS 引擎，并在配置 `extras.asr.baseUrl/apiKey` 填好语音识别接口；默认关闭，开启后可在「语音对话、翻译与用量预算」主题里限制语音回复字数（默认 120 字，超长或含代码/链接会自动改发文字）。它不同于现有仅对文字消息生效的 TTS「自动语音回复」开关。
+
 ## 测试、开发与版本
 
-- 当前版本：`0.17.3`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
+- 当前版本：`0.18.0`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
 - 本仓库 `lib/` 为已编译的纯 JavaScript 运行时文件；仓库不含 TypeScript `src/`，日常安装请直接从 npm 或 GitHub 获取，无需本地 `npm run build`。
 - 回归测试（在仓库目录直接运行）：
 
 ```bash
+node test-v0180.mjs
 node test-v0171.mjs
 node test-v0170.mjs
 node test-v0160.mjs
-node test-extras-v080.mjs
 node test-multibot-v0152.mjs
 ```
 
 - 完整变更记录：[CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md)。
 - 反馈问题：<https://github.com/xbydx/dsh-qqbot-ultra/issues>。
-- 文档更新日期：2026-12-28，对应代码版本 v0.17.3。
+- 文档更新日期：2026-12-28，对应代码版本 v0.18.0。
 
 ---
 

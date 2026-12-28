@@ -6,6 +6,25 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.18.0] - 2026-12-28
+
+### Added: 12 features, 4 settings themes and a usage/cost panel (per-bot config and data)
+
+1. **Knowledge-base RAG**: `knowledge_add/search/list/remove/stats`; ingest text, local files (txt/md/csv/json/html/docx/pptx/xlsx/pdf) or web URLs, chunked (default 600 chars, 200–2000) retrieval with source titles; docx/pptx/xlsx parsed with Python stdlib, PDF tries fitz/pypdf/PyPDF2; stored at `bots/<appId>/knowledge/knowledge.json`.
+2. **Web reading & read-later**: `web_read` extracts readable text, title, summary and points (optionally save to knowledge base / read-later); `read_later_add/list/read/remove` manage the list.
+3. **Scheduled AI jobs**: `ai_job_add/list/remove/pause/run`; 5-field Cron or daily/weekly/hourly/interval schedules, calls the model when due and sends the result to the originating chat; failures recorded and briefly notified.
+4. **Todo board**: `todo_add/list/done/update/remove/report`; due date, assignee, priority, notes, per-chat isolation and overdue/today/other report grouping.
+5. **Daily briefing**: `briefing_add/list/remove/pause/send_now`; per-chat daily time (default 08:00), aggregates wttr.in weather, todos, today's reminders and Google News RSS keyword headlines, optional LLM polish with fallback.
+6. **Group minutes & export**: persists messages per group to `history/YYYY-MM-DD.jsonl`; `group_minutes` generates structured Markdown minutes (topics/decisions/action items/@people/one-line summary) exported to exports and optionally sent to the group; extractive fallback when the model is unavailable; `group_minutes_history` shows counts (recorded from this version onward only).
+7. **Sticker workshop**: `sticker_make` chains image generation / caption / GIF conversion / library tagging into one workflow using existing image generation and sticker settings.
+8. **Voice dialog mode**: incoming QQ voice is auto-transcribed via ASR and the model is prompted for short spoken-style replies; voice-triggered replies attempt TTS even when the global TTS auto-voice switch is off (falls back to text when too long, containing code/links, or synthesis fails). Adds `voice_dialog_status`.
+9. **Audio/video insight**: `media_transcribe` validates duration with ffprobe and calls ASR; `media_summarize` produces summary, points and approximate chapter timestamps and exports Markdown + transcript txt; optionally sends files back to QQ.
+10. **Office toolbox**: `office_create` generates Word/Excel/PPT/Markdown/CSV/HTML/TXT; `pdf_tool` merge/split/extract/compress/OCR; `image_convert` batch compress/resize/convert; outputs to `bots/<appId>/exports/`, optional `send:true`.
+11. **Translation & bilingual groups**: `translate_text`, `translate_mode`, `translate_status`; per-chat switch, auto-translates foreign inbound messages into the model context or asks for bilingual replies; supports glossary and dedicated translation model.
+12. **Usage/cost panel & budget alerts**: listens to `session/event` `assistant/message.usage` with dedupe, aggregates per day/model in `bots/<appId>/usage/usage.json`; adds `usage_summary` / `usage_reset_today` tools and `dsh-qqbot/usage` RPC; new settings panel (today/week/month/all, stat cards, daily bar chart, estimated cost); notifies `usage.alertTarget` when daily/monthly budgets are exceeded.
+13. **Four new settings themes (20 total)**: Knowledge & web reading, Todos/briefings/scheduled AI jobs, Sticker workshop & media/office, Voice dialog/translation/usage budget; jobs panel lists AI jobs and briefings with pause/delete; config whitelist, numeric ranges and client draft validation cover all 12 new groups.
+14. **Version & tests**: version bumped to `0.18.0`; new `test-v0180.mjs` (18 cases); current five active regression suites total 75 passing cases (`test-extras.mjs` and `test-extras-v080.mjs` carry legacy assertions that no longer apply since v0.12).
+
 ## [0.17.3] - 2026-12-28
 
 ### Docs: complete rewrite of Chinese and English READMEs (docs and version bump only)

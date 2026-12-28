@@ -6,6 +6,25 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [0.18.0] - 2026-12-28
+
+### 新增：12 项功能、4 个设置主题与用量费用面板（每台机器人独立配置与数据）
+
+1. **知识库 RAG**：`knowledge_add/search/list/remove/stats`；支持文本、txt/md/csv/json/html/docx/pptx/xlsx/pdf 本地文件与网页 URL 入库，按 600 字分段（可调 200~2000）检索并附来源；docx/pptx/xlsx 用 Python 标准库解析，PDF 依次尝试 fitz/pypdf/PyPDF2；数据存于 `bots/<appId>/knowledge/knowledge.json`。
+2. **网页阅读与稍后读**：`web_read` 抓取正文、标题、摘要与要点（可存知识库/稍后读）；`read_later_add/list/read/remove` 管理稍后读列表。
+3. **定时 AI 任务**：`ai_job_add/list/remove/pause/run`；支持 5 字段 Cron 与每天/每周/每小时/间隔分钟调度，到点调用模型并把结果发回创建任务的会话，失败记录并向目标发送简短通知。
+4. **待办与任务板**：`todo_add/list/done/update/remove/report`；支持截止时间、负责人、优先级、备注、按会话隔离与逾期/今日/其他分组报告。
+5. **每日简报（晨报/晚报）**：`briefing_add/list/remove/pause/send_now`；按会话设置每天固定时间（默认 08:00），聚合 wttr.in 天气、待办、今日提醒与 Google News RSS 关键词新闻，可选模型润色，失败回退原始排版。
+6. **群聊智能纪要与导出**：按群持久化消息到 `history/YYYY-MM-DD.jsonl`；`group_minutes` 用模型生成结构化 Markdown 纪要（议题/结论/待办/@相关人/一句话总结）并导出到 exports 目录，可同时发回群聊；模型不可用时回退抽取式兜底；`group_minutes_history` 查看记录量（仅从本版本启动后累计）。
+7. **表情包生成工坊**：`sticker_make` 把文生图/图片加字/转 GIF/打标签入库串成一键工作流，复用现有图片生成与表情包库配置。
+8. **语音对话模式**：开启后入站 QQ 语音自动用 ASR 转写并提示模型口语化短答；语音触发的回复即使 TTS 自动语音总开关关闭也会尝试合成语音条发回（超过字数、含代码/链接或失败回退文字）。新增 `voice_dialog_status` 查看配置。
+9. **音视频转写与摘要**：`media_transcribe` 先用 ffprobe 校验时长并调用 ASR；`media_summarize` 生成摘要、要点与近似章节时间点并导出 Markdown + 转写 txt；可发回 QQ。
+10. **办公文件工具箱**：`office_create` 生成 Word/Excel/PPT/Markdown/CSV/HTML/TXT；`pdf_tool` 合并/拆分/提取/压缩/OCR；`image_convert` 批量压缩/缩放/转格式；输出到 `bots/<appId>/exports/`，可选 `send:true` 发回。
+11. **翻译与双语群聊**：`translate_text`、`translate_mode`、`translate_status`；每会话独立开关，自动检测外语入站消息翻译后附给模型，或要求模型用两种语言各回复一遍；支持术语表与专用翻译模型。
+12. **用量费用面板与预算告警**：监听 `session/event` 的 `assistant/message.usage` 并去重，按日/模型统计到 `bots/<appId>/usage/usage.json`；新增 `usage_summary` / `usage_reset_today` 工具与 `dsh-qqbot/usage` RPC；设置页新增用量面板（今日/本周/本月/全部、统计卡片、按日柱状图、估算费用），超过日/月预算时向配置的告警目标发送通知。
+13. **设置页新增 4 个主题（共 20 个）**：知识库与网页阅读、待办/简报与定时 AI 任务、表情包工坊与音视频办公、语音对话/翻译与用量预算；任务面板显示 AI 任务与每日简报并支持暂停/删除；配置白名单、数字范围与客户端草稿校验同步补充 12 组字段。
+14. **版本与测试**：版本统一为 `0.18.0`；新增 `test-v0180.mjs`（18 项：cron、知识库、docx/xlsx 解析、网页摘要、稍后读、定时任务、待办、简报、群聊纪要、办公文件/PDF/图片、用量预算、翻译、语音对话、媒体章节、表情包工坊、core 注册 40 个新工具、RPC/设置页/文档接线）；当前有效的五套回归测试共 75 项全部通过（`test-extras.mjs` 与 `test-extras-v080.mjs` 为历史遗留陈旧断言，自 v0.12 起即不再适用）。
+
 ## [0.17.3] - 2026-12-28
 
 ### 文档：全面重写中英文 README（仅文档与版本号更新）
