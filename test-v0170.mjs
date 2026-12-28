@@ -412,9 +412,9 @@ await test('15. 批量修复 repair.fix：先诊断再自动修复，返回 afte
 await test('16. 版本三处一致为 0.18.0', () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-    assert.equal(pkg.version, '0.19.0');
-    assert.equal(PLUGIN_VERSION, '0.19.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.19.0"'));
+    assert.equal(pkg.version, '0.19.1');
+    assert.equal(PLUGIN_VERSION, '0.19.1');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.19.1"'));
     assert.ok(client.includes('const REPAIR_RPC_ENDPOINT = "dsh-qqbot/repair"'));
     assert.ok(client.includes('repairTheme'));
     assert.ok(client.includes('QQ_THEME_IDS = ["access", "chat", "model", "media", "interact", "commands", "security", "enhance", "search", "video", "paper", "sticker", "voice", "memory", "diagnostics", "repair"]'));

@@ -6,6 +6,14 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.1] - 2026-12-28
+
+### Improved: dim subordinate options when "Enable permission isolation" is off
+
+- In the Security & Permissions theme, turning off "Enable permission isolation" fades everything below the switch to gray-white: the permission matrix checkboxes, item descriptions, "Restore default preset" button and "Tier lists (QQ OpenID)" section (`opacity: 0.42` + `grayscale(1)` with a 0.18s transition).
+- Interaction below is disabled while isolation is off (matrix checkboxes, reset button and OpenID fields are disabled with `not-allowed` cursor) and restores when switched back on.
+- Version bumped to `0.19.1`; new `test-v0191.mjs` (3 cases); seven active regression suites now total 90 passing cases.
+
 ## [0.19.0] - 2026-12-28
 
 ### Added: AI knowledge-base file manager panel and cloud-drive import (per-bot folders)
