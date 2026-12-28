@@ -4,7 +4,9 @@
 
 # QQBot Ultra
 
-**A multi-bot enhanced QQ plugin for DeepSeek Harness (DSH), based on [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6. Run several QQ bots online at once and chat with DeepSeek Harness from QQ private and group chats.**
+**A multi-bot QQ plugin for DeepSeek Harness (DSH), deeply enhanced from [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6.**
+
+**Current version: v0.17.2** · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -18,207 +20,349 @@
 
 ## What is QQBot Ultra?
 
-QQBot Ultra is a community-enhanced distribution of Tencent's official `@tencent-connect/dsh-qqbot` 0.5.6. It connects DeepSeek Harness to QQ and adds a **multi-bot manager**: several independent QQ bots can stay online at the same time, each with its own AppID and AppSecret.
+QQBot Ultra connects **DeepSeek Harness (DSH)** to QQ private chats and group chats. It is a community-enhanced fork of Tencent's official `@tencent-connect/dsh-qqbot` 0.5.6, not an official Tencent release; upstream copyright and MIT license remain with the original project and contributors.
 
-Highlights:
+Beyond chatting, QQBot Ultra provides:
 
-- **Multiple bots online simultaneously** — connect several QQ bots; they all keep sending and receiving messages.
-- **One panel to manage them** — add, rename, select, and delete bots and see their online status.
-- **Per-bot settings** — selecting a bot switches which bot the settings panel below edits (service access, model, prompts, message handling, and more).
-- **One-click backup and restore** — export every bot's settings and credentials to a backup file and restore the whole setup on another machine or after reinstalling.
-- **All upstream chat features** — private and group chats, streaming, per-conversation sessions, vision, file replies, approval/question buttons, proactive delivery, and access control.
+- **Multiple QQ bots online at once**, each isolated in connection, configuration, permissions, credentials, data and memory.
+- **A complete permission model**: 22 permission points × Normal / Trusted / Admin tiers × Chat / Work / Developer / Custom presets.
+- **Rich extension tools**: web search, hot lists, Bilibili, QQ Music, open-access papers, image generation/editing, code-animation videos, multi-engine TTS with 18 tones, ASR transcription, QQ system emoji, semantic custom sticker library, long-term memory, reminders, scheduled subscriptions, interactive polls/menus and idle heartbeat.
+- **Natural group behavior**: per-message quote + mention, long-reply pagination, split sending with human-like delays, multi-bot floor control, group summaries, per-group/user persona, rate limits, blocked words, high-risk confirmations, audit log and persistent retry queue.
+- **Operations tooling**: runtime diagnostics, a diagnostics-and-repair panel with automatic fixes, detailed report export, full backup/restore and per-purpose model routing.
 
-> QQBot Ultra is a community fork, not an official Tencent release. The upstream project and its contributors retain copyright under the MIT license.
+---
 
-## Highlights
+## Feature Overview
 
-### Multi-bot management
+| Area | Capabilities |
+|------|--------------|
+| Multi-bot | Concurrent bots; top-bar switcher; independent settings, permissions, credentials and data directories; extra-bot tools get an `_<appId>` suffix; full backup/import |
+| Chat & replies | Private/group chat, streaming, queue/interrupt handling, quoting, group @mention, per-message `qqbot_reply`, long-reply pagination, split sending + human-like pacing, `/stop` |
+| Models & prompts | Main LLM and Agent preset selection, working directory, group/direct extra prompts; per-bot independent |
+| Group enhancements | Group speaking policy (normal / mention-only / chance / primary / muted groups), group summary, persona, auto-compact, retry queue |
+| Security & permissions | Four robot-permission capsule presets, 22-point permission matrix, three tiers, private/group/command access control (open / allowlist / closed), pairing codes, blacklist, rate limits, blocked words, high-risk confirmation, audit log |
+| Search & news | `bing_search`, `rebang_hot` |
+| Bilibili & music | `bili_read`, `bili_frames`, `bili_search`, `bili_hot`; `qqmusic_read` |
+| Video | `video_styles`, `bgm_list`, `video_plan`, `video_preview`, `make_video`, `video_agent` |
+| Images & vision | Vision model, `qqbot_describe_image`, `image_gen`, `image_edit`, `image_add_text`, `image_to_gif`, `qqbot_send_file` with path allowlist, automatic attachment delivery |
+| Stickers | Custom sticker library (semantic search, tag-folder file tree, similarity dedupe, static-to-GIF, auto crop/resize, dedicated sticker labeling model); 546 built-in QQ QFace system emoji (image mode) |
+| Voice | 6 TTS engines (Edge / Doubao / MiMo / Bailian / GPT-SoVITS / OpenAI-compatible), 18 tones, speed 0.5–2, voice listing/audition, automatic fallback, result cache, long-text splitting, per-chat voice profile, auto voice replies; `voice_transcribe` ASR |
+| Memory | Save / search / profile / list / forget; per-group/per-user isolation by default; visual editor on settings page |
+| Reminders & subscriptions | `reminder_add/list/remove` (repeatable); `subscribe_add/list/remove` for weather / RSS / GitHub Release / news; task panel to pause, resume, delete |
+| Interaction | `qqbot_poll` button polls, `qqbot_menu` button menus, `qqbot_persona`, idle heartbeat |
+| Papers | `paper_search`, `paper_read` |
+| Operations | Runtime diagnostics; Diagnostics & Repair (5 groups / 33 checks, progress & ordered status, diagnose-then-fix, repair model, detailed report export); diagnostic bundle; audit log; `token_usage` |
 
-Open **QQBot Ultra** in the DSH sidebar. The top bar shows the selected bot's logo and name together with a **Switch bot / 切换机器人** button.
+---
 
-The **Manage QQ Bots** dialog provides:
+## Installation & First Use
 
-| Action | Description |
-|--------|-------------|
-| Add a bot | Enter a name, AppID, and AppSecret, then click **Add and connect / 添加并连接**. The bot connects and appears in the list. |
-| Online status | Each row shows the bot name, AppID, and online state. |
-| Select a bot | Click **Select / 选择**; the settings below now apply to that bot. Other bots stay online. |
-| Rename | Change the display name of the primary or any additional bot. |
-| Delete | Stop and remove an additional bot. The primary bot cannot be deleted; use Change credentials or Unbind instead. |
+### Requirements
 
-Each additional bot must first be created as a separate application on the QQ Open Platform so that it has its own AppID and AppSecret. The same AppID cannot be added twice.
+- DeepSeek Harness **0.2.0-rc.2+** (verified on DSH Desktop 0.3.0-rc.4).
+- Node.js ≥ 20.3.0 (DSH's bundled runtime works).
+- Optional local dependencies, only when using related features: Python 3 + Pillow (sticker dedupe/GIF/optimization), ffmpeg (video/TTS conversion), PyMuPDF (paper PDFs), Chrome/Edge (video preview/render), `silk-wasm` (QQ silk voice output).
 
-### Backup and import
+### Install
 
-At the bottom of the manager dialog you'll find **Export backup** and **Import backup**:
-
-| Action | Description |
-|--------|-------------|
-| Export backup | Downloads `qqbot-ultra-backup-*.json` with the name, AppID, AppSecret, complete settings, and active selection of the primary and every additional bot. |
-| Import backup | Pick a previously exported `.json` file and confirm. It **overwrites** all current bots, credentials and settings; additional bots reconnect immediately and the primary bot reconnects after the plugin reloads. |
-
-> **The backup contains plaintext AppSecrets. Keep it only on a trusted local device; never upload or share it.** Imports are rebuilt through an allowlisted schema. A file that is not a QQBot Ultra backup, has an unsupported version, or contains invalid fields is rejected without changing the running configuration.
-
-### Upstream capabilities
-
-- Private chats and group chats; each peer or group keeps its own agent session.
-- Group mention gate (**only reply when mentioned**) can be toggled in settings.
-- Streaming replies, queued vs. interrupting message handling.
-- Slash commands: `/new`, `/compact`, `/unarchive`, `/model`, `/preset`, `/stop`, `/bot-ping`, `/bot-version`, `/bot-status`, `/bot-help`.
-- Vision analysis for images sent in QQ, file sending with a path allowlist, inline questions and approval buttons.
-- Access control for private chats, groups, and commands (open / allowlist / disabled).
-- Proactive delivery for turns started outside QQ, such as scheduled tasks.
-- QR-code / credential binding; credentials are stored in the DSH profile.
-
-### Changes compared with upstream 0.5.6
-
-- New multi-bot manager and top-bar bot switcher; several bots run at the same time.
-- Additional bots and their per-bot config overrides are persisted in `<profileDir>/qqbot-bots.json` (file mode 0600).
-- Each bot has its own connection status and session routing.
-- Fixed the "invalid request envelope" error when renaming a bot.
-- Fixed additional bots checking the primary bot's AppID, which could send an `AccessConfigConflict` internal error into a QQ group.
-- Improved add-bot feedback: immediate notice and list refresh; the new bot connects and comes online.
-- Fixed alignment and width of the add-bot form inputs.
-- Added full **backup and import** for multi-bot settings, with validation before an import can touch the running configuration.
-- Fixed `install.sh` to install `dsh-qqbot-ultra` by default instead of the upstream `@tencent-connect/dsh-qqbot`.
-- Package and UI title renamed to **QQBot Ultra** (npm package `dsh-qqbot-ultra`).
-
-## Installation
-
-### DSH Desktop (recommended)
-
-1. Open DSH and go to **Plugins** in the sidebar.
-2. Add a plugin by package name:
-
-   ```text
-   dsh-qqbot-ultra
-   ```
-
-3. **QQBot Ultra** will appear in the sidebar.
-4. If an older QQ bot plugin is installed (`@tencent-connect/dsh-qqbot` or the earlier `qqbot-ultra` name), disable it first so both do not claim the `im-qqbot` row.
-
-### Command line
+1. **DSH Desktop (recommended):** open **Plugins** in the DSH sidebar, add from npm by package name `dsh-qqbot-ultra`. A **QQBot Ultra** entry appears in the sidebar. Disable any older `@tencent-connect/dsh-qqbot` or `qqbot-ultra` plugin first so both do not claim the same `im-qqbot` identifier.
+2. **CLI:**
 
 ```bash
 npx @deepseek-ai/dsh plugin --profile <profile> add dsh-qqbot-ultra
 npx @deepseek-ai/dsh --profile <profile>
 ```
 
-### From GitHub
+3. **From GitHub:** install from `https://github.com/xbydx/dsh-qqbot-ultra.git` in DSH plugin management.
 
-Install from the Git repository / GitHub URL:
-
-```text
-https://github.com/xbydx/dsh-qqbot-ultra.git
-```
-
-Requirements: DeepSeek Harness 0.2.0-rc.2 or newer. This release was verified on DSH Desktop 0.3.0-rc.4.
-
-## Quick start
+### First bind
 
 1. Open **QQBot Ultra** in the DSH sidebar.
-2. Bind the primary bot: scan the QR code shown on first use, or click **Change credentials / 更换凭据** and enter its AppID and AppSecret. You can also provide `QQBOT_APPID` and `QQBOT_SECRET` through the environment.
-3. To add another bot, click **Switch bot / 切换机器人**, fill in **Name**, **AppID**, and **AppSecret**, then click **添加并连接** (Add and connect).
-4. Click **Select / 选择** next to a bot and close the dialog with **完成**. The top bar changes to that bot, and settings saved below apply to the selected bot only. All bots remain online.
-5. Use **Rename / 重命名** to change names; additional bots can be deleted. The primary bot cannot be deleted.
+2. Bind the primary bot by scanning the QR code, or click **Change credentials / 更换凭据** and fill AppID/AppSecret; environment variables `QQBOT_APPID` and `QQBOT_SECRET` are also supported.
+3. After changing any setting, click **Save**. After first install or upgrade, **fully quit DSH (tray icon → Quit) and reopen** so the host loads the new plugin code. If a yellow banner says the settings page and host plugin versions differ, fully restart DSH.
 
-### Backup and migration
+---
 
-- Open **Switch bot / 切换机器人** and click **Export backup** at the bottom of the dialog to save a `qqbot-ultra-backup-*.json` file.
-- After reinstalling or moving to another DSH installation, click **Import backup** in the same place and choose that file. Confirm to restore all bots and settings.
-- The exported file contains credentials. Treat it like a password: do not commit it to git or share it in chat.
+## Multi-bot Management
 
-### Replying to group messages without @mention
+Click **Switch bot / 切换机器人** at the top of the page:
 
-Two conditions are required:
+| Action | Description |
+|--------|-------------|
+| Add bot | Enter name, AppID and AppSecret, click Add and connect. Each additional bot needs its own application on the QQ Open Platform; the same AppID cannot be added twice. |
+| Select | Switches the 16 settings themes below to that bot. Other bots stay online. |
+| Rename | Rename primary or additional bots. |
+| Delete | Additional bots can be removed and disconnected. The primary bot cannot be deleted (change credentials or unbind instead). |
+| Export backup | Downloads `qqbot-ultra-backup-*.json` containing all bot credentials, active selection, and full settings. |
+| Import backup | Validates and overwrites all bots, credentials and settings; invalid files are rejected. |
 
-1. In DSH, turn off **群聊仅回复 @机器人的消息** (`requireMention`).
-2. In the QQ group, allow the bot to receive all group messages: group → bot → settings → "group message scope the bot can obtain" → **all messages in the group**. The exact menu wording varies by QQ version; some capabilities require making the bot a group administrator.
+**Isolation rules**
 
-The plugin's switch alone is not enough: by default QQ only pushes group messages that mention the bot, so other messages never reach the plugin.
+- Every bot keeps independent settings; a new additional bot copies the primary bot's current settings as its initial template, then diverges independently.
+- Runtime data lives under `~/.dsh-qqbot/bots/<appId>/` (`stickers/`, `memory/`, `reminders/`, `subscriptions/`, `tts/`, `heartbeat/`, `retry/`, `audit/`, `repair/`, `persona/`, ...).
+- Extra-bot tools are registered with an `_<appId>` suffix (e.g. `sticker_pick_1024abcd`), and runtime guards reject cross-bot tool calls.
+- Extra-bot credentials live in `<profileDir>/qqbot-bots.json` (mode `0600`).
+- Preview, voice listing, sticker test-labeling, diagnostics and repair RPCs are routed by the selected `appId`.
 
-## Common settings
+> **Backup files contain plaintext AppSecrets. Keep them on a trusted local device only; never commit, upload, or share them.**
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| Mention required in groups (`requireMention`) | on | When off, answer every group message pushed by QQ (also change the QQ group permission above). |
-| Streaming (`streaming`) | on | Stream replies in private chats. |
-| Show tool results (`showToolResults`) | off | Send tool results (success or failure) to QQ; when off, none are sent. |
-| Message handling (`messageHandlingMode`) | `queue` | Queue after the current task, or `interrupt` to add the message to the current task immediately. |
-| Access (`access`) | everyone | Private, group, and slash-command access can each be open, allowlist, or disabled. |
-| Permission isolation (`permissions`) | on (users not listed fall back to Normal) | Three tiers (Normal / Trusted / Admin) decide which tools and slash commands each QQ sender may use, resolved by OpenID; edit presets and lists in the "安全与权限" (Security & Permissions) tab. |
-| Working directory (`cwd`) | `~/.dsh-qqbot/workspace` | Agent working directory for this bot; absolute paths or `~` are supported. |
-| Provider / model / preset | from profile | LLM and agent preset used by the selected bot. |
-| Group / direct prompt | empty | Extra role or instruction prompt for this bot. |
-| Vision (`vision`) | off | Enable a vision model to analyze images in QQ messages. |
-| File sending (`sendFile`) | path allowlist | Add extra directories from which files may be sent. |
+---
 
-See `lib/config.js` and the settings page for all options (history buffer, timeouts, proactive delivery, media limits, and more).
+## Using the Bot in QQ
 
-**Permission isolation (v0.12.0):** the former "访问控制与安全" (Access Control & Security) tab is now **「安全与权限」** and also contains the slash-command access mode/whitelist moved from the "斜杠指令" tab. It adds three editable tiers — Normal (default fallback), Trusted (adds image generation, video, paper search, session commands), Admin (all 20 permission points, including sticker management, `/model`, `/preset`) — a 3×20 permission matrix, trusted/admin OpenID lists, and a restore-defaults button. Paired owners are automatically Admin. Denied tool/command calls fail with a readable "⛔ 权限不足…" message; non-QQ turns and `permissions.enabled: false` bypass the checks. Since v0.12.1 the first row of this tab is a rounded **robot-permission capsule**: Chat (green) / Work (blue, default) / Developer (orange) / Custom (gray-white); clicking one replaces all three tiers at once, any manual matrix toggle switches to Custom (`permissions.mode`). See `CHANGELOG_EN.md` for the full list.
-﻿
-## Optional extension features (new in v0.7.0)
+### Private & group chats
 
-Optional features, **always auto-loaded by default** (there is no master switch / "enable optional tools" toggle on the settings page); each module is isolated so a failure never affects the gateway or other tools. Since v0.7.8 the bot settings page no longer has a separate "Extensions" section: every feature sits under a feature-theme card (see the "Settings page location" column below), and each theme header can be collapsed / expanded, all expanded by default. You can still set `extras.<module>.enabled: false` by hand in `cordis.patch.yml` to disable one module.
+- Private chats reply directly in Markdown.
+- Groups require @mention by default. Turning off **群聊仅回复 @机器人的消息** is not enough alone: on QQ, a group owner must also set the bot's allowed group-message scope to all messages in the group robot settings (menu wording varies by QQ version).
+- Each private user/group has its own session.
+- Replies quote the triggering message and @mention the sender in groups by default. For multiple people/messages, the model calls `qqbot_reply` to answer each person separately with their own quote and mention.
 
-| Tool | Purpose | Settings page location | Requirement |
-| --- | --- | --- | --- |
-| `bing_search` | Bing web search (RSS first, HTML fallback, query cleanup + relevance fallback) | 搜索与资讯 (Search & news) | none |
-| `bili_read` / `bili_frames` / `bili_search` / `bili_hot` | Bilibili video info/subtitles/danmaku/hot comments, frame collage (needs vision), search, hot list | 视频与音乐 (Video & music) | none (`bili_frames` needs `vision`) |
-| `video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent` | Render a script + style pack into an MP4 with optional TTS/BGM | 视频与音乐 (Video & music) | optional: `puppeteer-core`, Chrome/Edge, `ffmpeg`, `edge-tts`, `styleRoot`/`bgmRoot` |
-| `tts_speak` / `tts_voices` / `tts_tone` | Multi-engine TTS (v0.11.0): `edge` (free, default) / `doubao` / `mimo` / `bailian` / `gptsovits` / `openai`-compatible, with unified `speed` multiplier, 18 speaking tones/emotions via `tts_tone({ tone, speed })` (persists for later `tts_speak`; `reset:true` restores; `tts_speak` accepts per-call `tone`/`speed`), and voice listing (`tts_voices`: live Microsoft query for edge, Volcengine OpenAPI for Doubao when AK/SK are set, official tables or settings presets otherwise); send with `qqbot_send_file` | `edge-tts` (edge only); API keys / local servers for other engines; `ffmpeg` for Bailian speed-up & silk (`silk-wasm` for silk) |
-| `paper_search` / `paper_read` | Search open-access papers and extract PDF text | 论文检索 (Paper search) | Python 3 + PyMuPDF (`QQBOT_PYTHON` or `extras.pythonBin`) |
-| `qqmusic_read` | QQ Music song info / lyrics / hot comments | 视频与音乐 (Video & music) | none |
-| `rebang_hot` | Today's hot list / Bilibili hot list | 搜索与资讯 (Search & news) | none |
-| `token_usage` | Token usage counters for the current session | 聊天与会话 (Chat & sessions) | none |
+### Slash commands
 
-**Heartbeat** is off by default: set `extras.heartbeat.enabled: true` and `groupId` (the group's OpenID). When the group has been quiet for a while, the plugin wakes that group's session; 1–2 sentences of plain output are delivered to the group, and `SILENT` means "say nothing". The message buffer is in-process (cleared on restart); state lives in `~/.dsh-qqbot/heartbeat.json`.
+| Command | Aliases | Purpose |
+|---------|---------|---------|
+| `/new` | `/reset`, `/clear` | Start a new session |
+| `/compact` | — | Compact current session history in place |
+| `/unarchive` | `/restore` | Unarchive current session |
+| `/find <keyword>` | `/search` | Search current session history |
+| `/model [name]` | — | Show or switch the current session model |
+| `/preset [id]` | — | Show or switch Agent preset (`/preset reset` restores default) |
+| `/stop` | — | Stop the current generation |
+| `/bot-ping` | — | Measure DSH–QQ latency |
+| `/bot-version` | — | Show plugin/runtime versions |
+| `/bot-status` | — | Show current session status (model, preset, etc.) |
+| `/bot-me` | — | Show your QQ OpenID (for permission lists) |
+| `/bot-help` | — | Grouped command help |
 
-Common parameters and per-module switches (`tts` engine/voice/speed/format and per-engine credentials, `bing` market, all `heartbeat` parameters, per-module switches) can be edited and saved directly on the settings page, under the matching feature theme: `bing` / `rebang` under 搜索与资讯 (search & news), `bilibili` / `qqmusic` / `video` under 视频与音乐 (video & music), `paper` under 论文检索 (paper search), `tts` under 语音合成 (voice synthesis), and `token` / `heartbeat` under 聊天与会话 (chat & sessions). The settings page has 11 collapsible themes (接入与绑定, 聊天与会话, 模型与提示词, 图片与文件, 提问与审批, 斜杠指令, 访问控制与安全, 搜索与资讯, 视频与音乐, 论文检索, 语音合成), all expanded by default. Other hand-written keys (`outDir`, `pythonBin`, `cacheDir`, …) still live under `im-qqbot.config.extras` in `cordis.patch.yml` and are preserved when saving settings:
+Commands are subject to access control and permission tiers.
 
-```yaml
-- id: im-qqbot
-  config:
-    extras:
-      heartbeat:
-        enabled: false
-        groupId: ''
-        chance: 0.35
+### Natural-language triggers
+
+| Say something like | Capability used |
+|--------------------|-----------------|
+| "Search today's news" | `bing_search` |
+| "Show today's hot list" | `rebang_hot` |
+| "Summarize this Bilibili video" + link | `bili_read` / `bili_frames` |
+| "Find this paper" | `paper_search` / `paper_read` |
+| "Draw a cat / add text to this image / make a GIF" | `image_gen` / `image_edit` / `image_add_text` / `image_to_gif` |
+| "Save this as a sticker" + image | `sticker_save_image` / `sticker_add` |
+| "Send a suitable sticker" | `sticker_suggest` / `sticker_pick` |
+| "Read this in a gentle tone" | `tts_speak` / `tts_tone` |
+| "Use this voice in this group from now on" | `tts_profile` |
+| "Remember I don't eat cilantro" | `memory_save` |
+| "Remind me in 10 minutes" / "Every morning at 8" | `reminder_add` (`delay_seconds` / `at`; `repeat`: `none`/`daily`/`weekly`) |
+| "Send Lianyungang weather every morning at 8" | `subscribe_add` (`weather`) |
+| "Notify me when this RSS updates" | `subscribe_add` (`rss`) |
+| "Watch new releases of owner/repo" | `subscribe_add` (`github`) |
+| "Send tech news every morning" | `subscribe_add` (`news`) |
+| "Start a poll: weekend plans, A / B / C" | `qqbot_poll` |
+| "Send a menu for me to choose" | `qqbot_menu` |
+| "Call me boss and be lively in this group" | `qqbot_persona` |
+| "Send me this file" | `qqbot_send_file` |
+| "What is in this image?" | `qqbot_describe_image` |
+
+---
+
+## Settings Page: 16 Themes
+
+Each bot stores its own settings:
+
+1. **接入与绑定** (Access & binding) — credentials, binding status, QR bind / change credentials / unbind.
+2. **聊天与会话** (Chat & sessions) — mention requirement, streaming, show tool results, quote/mention toggles, pagination, split sending + pacing, queue/interrupt, Token usage, idle heartbeat.
+3. **模型与提示词** (Models & prompts) — LLM, Agent preset, working directory, group/direct extra prompts.
+4. **图片与文件** (Images & files) — vision enable/model, extra allowed send directories, media cleanup.
+5. **提问与审批** (Questions & approvals) — inline question/approval behavior (advanced keys such as `askTimeoutMs` in `cordis.patch.yml`).
+6. **斜杠指令** (Slash commands) — available command list.
+7. **安全与权限** (Security & permissions) — robot-permission capsule, permission switch, 3-tier matrix, trusted/admin OpenIDs, restore defaults, private/group/command access, pairing-code allowlists.
+8. **群聊与增强** (Groups & enhancements) — group policy, group summary, subscriptions, anti-spam/security, persona, auto-compact, retry, TTS cache, sticker auto-optimize, jobs panel.
+9. **搜索与资讯** (Search & news) — Bing toggle and market `mkt`, hot-list toggle.
+10. **视频与音乐** (Video & music) — Bilibili, QQ Music, code-animation video.
+11. **论文检索** (Paper search) — open-access paper search and PDF extraction.
+12. **表情包与自定义表情** (Stickers) — library switch, auto GIF, tag folders, auto-label, dedicated sticker labeling model, upload/grid/search/bulk delete/bulk relabel/review unlabeled/export-import/test labeling.
+13. **语音合成** (Voice synthesis) — engine/keys/models/URLs, default voice, voice query & audition, speed/pitch, tone, output format (mp3/silk), fallback, auto voice reply (master switch + character cap + also in groups).
+14. **记忆管理** (Memory) — browse/search/edit/delete long-term memories; per-group/per-user isolation.
+15. **运行诊断** (Runtime diagnostics) — checks Python+Pillow, ffmpeg, sticker library/model, TTS, memory, reminders, permissions, reply mode.
+16. **诊断与修复** (Diagnostics & repair, v0.17.0) — 5 groups / 33 checks with selection, progress bar/count/percentage and ordered ①②③ status, diagnose-then-auto-fix, optional repair model, detailed report export.
+
+> Numeric fields use inline validation (v0.17.1/0.17.2): red border + red hint text, no native browser bubble; reverting clears leftover red states.
+
+---
+
+## Permission System
+
+### Four robot-permission capsule presets
+
+The first row in Security & Permissions switches the whole 3-tier matrix; editing any matrix cell automatically changes the mode to Custom.
+
+| Capsule | Color | Normal | Trusted | Admin |
+|---------|-------|--------|---------|-------|
+| Chat | Green | 15 chat basics | 15 chat basics | 15 basics + sticker management + session commands (17) |
+| Work (default) | Blue | 15 chat basics | basics + image gen/edit, video, papers, session commands (19) | all 22 |
+| Developer | Orange | all 22 | all 22 | all 22 |
+| Custom | Gray-white | matrix checkboxes | matrix checkboxes | matrix checkboxes |
+
+### Tiers & resolution
+
+- Lists use QQ **OpenID**; send `/bot-me` to see yours.
+- `adminUsers` → Admin; `trustedUsers` → Trusted; everyone else → Normal.
+- Paired command whitelist owners automatically count as Admin.
+- `permissions.enabled` defaults on; when off, all tiers allow everything.
+- Denied calls reply "权限不足" and never execute.
+- Non-QQ turns (desktop continuation, proactive delivery, heartbeat) bypass checks. DSH host built-in tools are outside these 22 points.
+- Legacy `permissions.defaultTier` has been removed.
+
+### The 22 permission points
+
+Search (`bing_search`), hot lists (`rebang_hot`), Bilibili (`bili_*`), QQ Music (`qqmusic_read`), papers (`paper_*`), Token usage (`token_usage`), TTS & tone (`tts_speak`/`tts_voices`/`tts_tone`), ASR (`voice_transcribe`), vision (`qqbot_describe_image`), image generation/editing (`image_*`), video (`video_*`/`make_video`), QQ system emoji (`qqface_*`), use stickers (`sticker_tree`/`search`/`pick`/`list`), manage stickers (`sticker_add`/`update`/`remove`), long-term memory (`memory_*`), send files (`qqbot_send_file`), reply with quote/mention (`qqbot_reply`), reminders (`reminder_*`), `/stop`, session commands (`/new`, `/compact`, `/unarchive`), `/model`, `/preset`.
+
+### Access control (separate from tiers)
+
+Private chat, group chat and slash commands each support **Open / Allowlist / Closed**. A 10-minute pairing code joins the sender/group to the corresponding allowlist; the command whitelist (owner) also grants Admin. Empty allowlist denies access.
+
+---
+
+## Feature Details & How to Use
+
+### Chat, replies and sessions
+
+- Streaming applies to private chats; groups do not stream.
+- Incoming messages during a running task can be **queued** (default) or **interrupt** (inject immediately); changing requires save + reload and interrupts the active task.
+- Quote/mention toggles apply to normal group replies; `qqbot_reply` accepts `{ to, text }` (nickname/OpenID) or `{ message_id, text }`; per-turn ledger prevents duplicates.
+- Long replies paginate with headers like `(1/3)`; split sending breaks long text (>60 chars) into 1–5 messages (default max 3) with ~600 ms ±30% randomized delay; code blocks, short messages, approval/question button flows and single `qqbot_reply` messages are not split.
+- `showToolResults` is off by default.
+- `extras.autoCompact.enabled` is off by default; threshold `messageCount` default 80 (20–2000), sharing `/compact` logic.
+
+### Group enhancements (v0.16.0)
+
+- **Group policy `extras.groupPolicy`**: off by default. Modes: `normal`, `mention-only`, `random` (chance 0–1; requires mention-only disabled), `primary` (primary bot normal, extra bots only when mentioned). Muted groups (`mutedGroups` OpenIDs) are completely silent; mentioned messages always reply except in muted groups; `cooldownSeconds` throttles unmentioned replies.
+- **Group summary `extras.groupSummary`**: off by default; `maxMessages` 20–500 default 120; extractive, cleared on restart.
+- **Persona `extras.persona`**: off by default; `groups` format `groupOpenID=name|tone; ...`, `users` format `userOpenID=name|tone; ...`; user overrides group; `qqbot_persona` stores overrides for the current chat.
+- **Idle heartbeat `extras.heartbeat`**: off by default; wakes a quiet group with probability, sends 1–2 sentences, `SILENT` means skip; configurable `groupId` (empty = most recent active group), quiet min/max, cooldown, silent cooldown, daily cap, active hours, chance, require-human-reply.
+- **Security `extras.security`**: `maxPerMinute`, `strangerCooldownSec` (effective up to 30s), `blacklist`, `blockedWords`, `blockedReply`, `highRiskConfirm` + `confirmTools` (defaults include send file, remove sticker, one-click save sticker; admins exempt), `auditLog` writing `audit/audit.jsonl` and included in diagnostic bundles.
+- **Retry `extras.retry`**: failed plain text enters a disk-backed queue retried at 2s, 4s, 8s… max 5 attempts across restarts; interactive button messages are not retried.
+- **Poll/menu**: `qqbot_poll` 2–10 options, live counts/percentages, one vote per person but clicking again changes it; `qqbot_menu` 1–10 items, clicking sends the preset text.
+- **Jobs panel**: manage current bot's reminders, subscriptions and pending retries.
+
+### Search, Bilibili, music, video, papers
+
+- `bing_search` (RSS first, HTML fallback), `rebang_hot`.
+- `bili_read` (info/subtitles/danmaku/hot comments), `bili_frames` (frame collage for vision), `bili_search`, `bili_hot`.
+- `qqmusic_read` parses QQ Music links/cards, song/artist/album/lyrics.
+- `video_styles`, `bgm_list`, `video_plan`, `video_preview`, `make_video`, `video_agent`; needs local Chrome/Edge + ffmpeg.
+- `paper_search` (OpenAlex + arXiv), `paper_read` (abstract + open-access PDF extraction); needs Python 3 + PyMuPDF; does not bypass paywalls; cached locally.
+
+### Images, files, vision
+
+- Vision enable + model in Images & Files; `qqbot_describe_image` for local or http(s) images.
+- `image_gen`, `image_edit`, `image_add_text`, `image_to_gif`.
+- `qqbot_send_file` sends images/videos/audio/documents to current or specified QQ chat; default allowed roots are the media directory and Agent working directory, extendable with extra directories; symlink real paths are validated.
+- `present` artifacts auto-deliver after the turn (on by default, max 4 per turn). Media TTL cleanup defaults to 24h, 200 MB per file.
+
+### Custom stickers & QQ system emoji
+
+- Upload via settings page (button or drag-drop, multiple files) or tell the bot in QQ to save an image as a sticker.
+- Settings grid supports tag-folder filtering, search, bulk delete, bulk relabel, label unlabeled items, zip export/import, test labeling.
+- **Dedicated sticker labeling model** (`extras.sticker.labelProvider/labelModel`) is independent of vision; supports image input; save then "Test labeling"; empty disables auto-labeling.
+- Auto naming/labeling generates description + emotion + scene + keywords and writes the semantic name into the index/filename.
+- **Tag folders** (default on): organizes into `library/<tag>/<image>` (emotion → scene → keyword → uncategorized); AI starts with `sticker_tree` then uses `folder` in search/pick.
+- **Similarity dedupe**: exact match 100%, otherwise dHash + aHash; >80% asks whether to keep, requiring `force: true`; needs Python + Pillow (without it, exact hash dedupe only).
+- `convertToGif` optional (default off), `autoOptimize` default on (crop solid borders, resize >512px, compress; GIF untouched).
+- Tools: `sticker_tree`, `sticker_search`, `sticker_pick`, `sticker_suggest`, `sticker_list`, `sticker_add`, `sticker_save_image`, `sticker_update`, `sticker_remove`.
+- **QFace**: 546 entries, 404 with PNG, all emotion/scene/tag annotated; `qqface_list`, `qqface_send`; image mode by default (`allowNative=false`, native `<emoji:id>` is disabled because QQ private/group chats do not render it).
+
+### TTS & ASR
+
+- Six engines: `edge`, `doubao`, `mimo`, `bailian`, `gptsovits`, `openai`-compatible.
+- Voices: default voice, "Query voices" from engine, "Audition" preview.
+- 18 tones (neutral, happy, excited, gentle, sweet, angry, sad, serious, calm, whisper, shy, surprised, playful, comforting, cold, tired, crying, bored); speed 0.5–2; pitch adjustable.
+- Tools: `tts_speak`, `tts_voices`, `tts_tone` (temporary tone/speed), `tts_profile` (per-chat preference).
+- Output mp3/wav or `format=silk` (needs ffmpeg + `silk-wasm`; failures fall back to original format with a note); send via `qqbot_send_file`.
+- `split: true` splits long text into short voice segments returning `paths`.
+- Automatic fallback order Edge → Doubao → MiMo → Bailian → GPT-SoVITS → OpenAI (max 3 others), declarable engine in result.
+- Cache keyed by text + provider + voice + speed + tone + pitch + format under the TTS output `cache/`.
+- Auto voice replies: separate master switch, character cap 10–300 (default 60), group-chat toggle (off = private only).
+- `voice_transcribe` transcribes QQ voice messages or a local audio path.
+
+### Memory, reminders, subscriptions, interactions, diagnostics
+
+- **Memory**: `memory_save`, `memory_search`, `memory_profile`, `memory_list`, `memory_forget`; isolated per bot, per group/user by default; visual manager in settings.
+- **Reminders**: `reminder_add({ text, delay_seconds? | at?, repeat?: "none"|"daily"|"weekly" })`, `reminder_list`, `reminder_remove({ id })`; delivered to the creating chat; persisted per bot; retried; manageable in Jobs panel.
+- **Subscriptions**: `subscribe_add({ kind: "weather"|"rss"|"github"|"news", query, schedule?: "daily"|"weekly"|"hourly", time?: "HH:MM", weekday?: 0-6, minute?: 0-59 })`, `subscribe_list`, `subscribe_remove({ id })`; pushed to the creating chat; failure retried after 10 minutes; tick default 60000ms.
+- **Questions/approvals**: inline single/multi-select or reply with option number/text; first answer wins; stale buttons ignored; default timeout 5 minutes. Approval buttons are allow/deny, whitelist-only when configured; forwarded private cards cannot be clicked by others.
+- **Diagnostics & Repair (v0.17.0)**: 5 groups / 33 selectable checks; progress bar, counts, percentages and ①②③ ordered status; "Start repair" runs diagnosis first then automatically fixes config normalization, missing dirs, corrupt JSON backup/reset, sticker index cleanup/backfill/dedupe, zombie retry cleanup, subscription re-scheduling, invalid reminders, temp files, optional Pillow/edge-tts installation; optional independent `extras.repair` model restricted to allowlisted actions; exports Markdown + JSON reports to `<PLUGIN_HOME>/exports/`; logs per appId to `bots/<appId>/repair/journal.jsonl`.
+
+---
+
+## All Tools
+
+> Extra bots append `_<appId>` to every tool name.
+
+Search/news: `bing_search`, `rebang_hot`. Bilibili: `bili_read`, `bili_frames`, `bili_search`, `bili_hot`. Music: `qqmusic_read`. Video: `video_styles`, `bgm_list`, `video_plan`, `video_preview`, `make_video`, `video_agent`. Papers: `paper_search`, `paper_read`. Usage: `token_usage`. Vision: `qqbot_describe_image`. Images: `image_gen`, `image_edit`, `image_add_text`, `image_to_gif`. Voice: `tts_speak`, `tts_voices`, `tts_tone`, `tts_profile`, `voice_transcribe`. Stickers: `sticker_tree`, `sticker_search`, `sticker_pick`, `sticker_suggest`, `sticker_list`, `sticker_add`, `sticker_save_image`, `sticker_update`, `sticker_remove`. QQ emoji: `qqface_list`, `qqface_send`. Memory: `memory_save`, `memory_search`, `memory_profile`, `memory_list`, `memory_forget`. Reminders: `reminder_add`, `reminder_list`, `reminder_remove`. Subscriptions: `subscribe_add`, `subscribe_list`, `subscribe_remove`. Interaction: `qqbot_poll`, `qqbot_menu`, `qqbot_persona`. Reply: `qqbot_reply`. File: `qqbot_send_file`.
+
+---
+
+## Configuration & Data
+
+- Main config: `<DSH profile>/cordis.patch.yml` (contains plaintext credentials; never share).
+- Extra bots: `<DSH profile>/qqbot-bots.json` (mode `0600`).
+- Per-bot data: `~/.dsh-qqbot/bots/<appId>/` with `stickers/`, `memory/`, `reminders/`, `subscriptions/`, `tts/` (+`cache/`), `heartbeat/`, `persona/`, `retry/`, `audit/`, `repair/`.
+- Shared media cache: `~/.dsh-qqbot/media/`.
+- Legacy single-bot data under `~/.dsh-qqbot/` is migrated to the primary bot directory; diagnostics repair can re-run index/directory repairs if needed.
+- Advanced settings can be edited under the plugin's `extras` section in `cordis.patch.yml`; each bot's settings are independent. Save and fully restart DSH.
+
+---
+
+## FAQ
+
+**Settings page looks old / new features don't work after upgrade.**  
+Check for the yellow version-mismatch banner, fully quit DSH from the tray, and reopen.
+
+**Group messages without @mention still get no reply after disabling the mention gate.**  
+QQ only pushes @mention messages by default. A group admin must set the bot's allowed group message scope to all messages.
+
+**Multiple bots fight over replies in one group.**  
+Set other bots to mention-only or primary-priority in Group & Enhancements, adjust random chance/cooldown, or add the group to muted groups.
+
+**A user cannot use a tool/command.**  
+Check the user's tier, the permission matrix, blacklist/rate limits/blocked words, and remember extra-bot tools carry the `_<appId>` suffix (permission matching is prefix-based).
+
+**How do I get someone's OpenID?**  
+Have them send `/bot-me` in the group or private chat.
+
+**Voice synthesis voice query fails or no sound.**  
+Verify the engine is enabled and credentials are correct; save and fully restart DSH; `silk` requires ffmpeg + `silk-wasm` and falls back to mp3 otherwise; clearing the TTS cache can rule out stale cache.
+
+**Sticker auto-labeling or GIF conversion doesn't work.**  
+Enable the sticker library, select a vision-capable sticker labeling model, save and click Test labeling. Without Python + Pillow, dedupe is exact-hash only, GIF conversion falls back to the original, and auto-optimize is skipped.
+
+**How do I fully remove a bot and its data?**  
+Delete the extra bot in the manager dialog, then manually remove `~/.dsh-qqbot/bots/<appId>/`. Export a backup first if needed.
+
+**Do existing data, stickers and memories survive an upgrade?**  
+Yes. Primary bot keeps migrated data; extra bot directories are separate and never overwritten.
+
+---
+
+## Testing, Development & Version
+
+- Current version: `0.17.2` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
+- This repository is a compiled runtime distribution (`lib/` contains plain JavaScript, declarations, client UI, assets and locales); it does not include the upstream TypeScript `src/` or build pipeline. Install from npm/GitHub; no local build needed.
+- Regression tests (run in the repository root):
+
+```bash
+node test-v0171.mjs
+node test-v0170.mjs
+node test-v0160.mjs
+node test-extras-v080.mjs
+node test-multibot-v0152.mjs
 ```
 
-Notes:
+- Changelog: [CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md).
+- Issues: <https://github.com/xbydx/dsh-qqbot-ultra/issues>.
+- Documentation updated 2026-12-28 for code version v0.17.2.
 
-- The third-party binaries/packages (`edge-tts`, `ffmpeg`, `puppeteer-core`, PyMuPDF) are **not bundled**. Missing ones produce a readable error for that tool only; `CHROME_PATH`, `FFMPEG_BIN`, `QQBOT_PYTHON` and `EDGE_TTS_BIN` env vars are honored.
-
-## Security and data
-
-- Additional bot credentials are stored in `qqbot-bots.json` inside the active DSH profile, with mode `0600`. **It contains plaintext AppSecrets; never share or commit it.**
-- Primary bot credentials live in the DSH profile configuration.
-- This GitHub repository is a distribution and contains **no real AppID/AppSecret, `qqbot-bots.json`, or chat records**.
-- The repository's `cordis.patch.yml` is only a bundle template with environment placeholders.
-- For backup or migration, use **Export backup / Import backup** in the manager dialog. The exported file contains the primary and additional bots' AppSecrets, so store it privately and never upload or share it.
-- `install.sh` now installs `dsh-qqbot-ultra` by default. You can also install it from the DSH plugin list or with `dsh plugin add dsh-qqbot-ultra`.
-
-## Repository notes
-
-- This is a compiled distribution: `lib/` contains the runtime JavaScript, type declarations, client UI code, assets, and locale files. The upstream TypeScript `src/` project and build scripts are not included.
-- Current release: `0.7.8` (based on upstream `0.5.6`). `CHANGELOG.md` records this distribution's changes and retains the upstream history.
-- DSH 0.4 note: at `apply` time the `tools` / `llm` / `attachments` services are not active yet; extras must register inside `ctx.inject([...], scopedCtx => …)`. Fixed in v0.7.1 — if `qqbot_send_file`, `qqbot_describe_image` or any extras tool is missing from the tool list, make sure you are on 0.7.1 or newer.
-- Upstream project: <https://github.com/tencent-connect/dsh-qqbot>
-
-### FAQ
-
-**The page still shows the old bot after I added a new one.**  
-After adding, click **完成**, then click **选择** next to the new bot. Selecting changes the settings target; it does not disconnect other bots.
-
-**I turned off the mention requirement, but ordinary group messages still get no reply.**  
-Ask a group admin to set the bot's allowed group-message scope to all messages. QQ only pushes @mention messages by default.
-
-**Do previous chats and sessions survive?**  
-Sessions are keyed by `qqbot:<AppID>:<scope>:<peerId>` and saved separately. Upgrading with the same AppID keeps existing sessions; each additional bot has its own sessions.
+---
 
 ## License
 
-[MIT](./LICENSE)
-
-Based on [tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot). Copyright and license of the original project and its contributors are retained.
+MIT. Community-enhanced fork; copyright and license of the original `@tencent-connect/dsh-qqbot` project and contributors are retained.

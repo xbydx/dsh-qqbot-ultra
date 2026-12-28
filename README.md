@@ -4,7 +4,9 @@
 
 # QQBot Ultra
 
-**基于 [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6 的多机器人增强版 DSH 插件。让多个 QQ 机器人同时在线，把 DeepSeek Harness 接入 QQ 私聊和群聊。**
+**DeepSeek Harness（DSH）的多机器人 QQ 插件，基于 [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6 深度增强。**
+
+**当前版本：v0.17.2** · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -16,420 +18,575 @@
 
 ---
 
-## 这是什么？
+## 目录
 
-**QQBot Ultra** 是 DeepSeek Harness（DSH）的 QQ 机器人插件，基于腾讯官方 `@tencent-connect/dsh-qqbot` 0.5.6 修改而来。
-
-它在原版能力之上加入了**多机器人管理**：你可以在 DSH 侧边栏里同时连接多个 QQ 机器人，每个机器人使用自己的 AppID / AppSecret 接入 QQ；它们会同时在线，可以分别用于不同的群、频道或私聊场景。
-
-- **多机器人同时在线**：同时连接多个 QQ 机器人，不是切换登录，而是全部保持在线、各自收发消息。
-- **一个面板统一管理**：列表里可以添加、重命名、选择、删除机器人，并查看在线状态。
-- **按机器人独立配置**：选中哪个机器人，下方设置面板就配置哪个；服务范围、模型、提示词、消息处理方式等都可以分别设置。
-- **一键备份与恢复**：导出包含全部机器人配置和凭据的备份文件，换机或重装后一键导入完整恢复。
-- **保留原版全部聊天能力**：私聊/群聊、流式回复、上下文会话、视觉理解、文件发送、审批与提问按钮、主动推送、访问控制等。
-
-> QQBot Ultra 是社区增强版，不是腾讯官方发布的版本。上游版权与 MIT 许可归原项目所有。
-
----
-
-## 功能亮点
-
-### 多机器人管理
-
-进入侧边栏 **QQBot Ultra**，页面顶部会显示当前选中机器人的 **Logo、名称和「切换机器人」按钮**。
-
-点击「切换机器人」打开 **管理 QQ 机器人** 面板：
-
-| 操作 | 说明 |
-|------|------|
-| 添加机器人 | 填写名称、AppID、AppSecret，点击「添加并连接」；保存后机器人立即上线并出现在列表。 |
-| 查看状态 | 列表每项显示名称、AppID 和在线状态。 |
-| 选择机器人 | 点击「选择」后，下方设置面板会切换到该机器人；其它机器人仍保持在线。 |
-| 重命名 | 可修改主机器人和额外机器人的显示名称。 |
-| 删除机器人 | 可删除额外机器人并断开连接；主机器人不能删除（可更换凭据或解绑）。 |
-
-> 每个额外机器人都需要先在 QQ 开放平台创建一个独立的机器人应用，并拿到属于它自己的 **AppID** 和 **AppSecret**。同一个 AppID 不能重复添加。
-
-### 备份与导入
-
-管理弹窗底部有「导出备份」和「导入备份」：
-
-| 操作 | 说明 |
-|------|------|
-| 导出备份 | 生成 `qqbot-ultra-backup-*.json` 并下载到本机，包含主机器人和全部额外机器人的名称、AppID、AppSecret、每台机器人的完整设置以及当前选中项。 |
-| 导入备份 | 选择之前导出的 `.json` 文件，确认后用备份**覆盖**当前全部机器人、凭据和设置；额外的机器人会立即重建连接，主机器人会在插件重载后重连。 |
-
-> **备份文件含明文 AppSecret，只应保存在可信的本机，不要上传到网盘、公开仓库或发给他人。** 导入采用白名单校验，不是 QQBot Ultra 的备份文件、版本不支持或字段非法时会被拒绝，不会修改运行中的配置。
-
-### 继承原版能力
-
-- **私聊与群聊**：QQ 群、私聊均可对话；每个私聊用户或群聊各自使用独立会话上下文。
-- **群聊 @ 开关**：「群聊仅回复 @机器人的消息」可开启或关闭。
-- **流式输出**：私聊可按设置流式发送回复。
-- **消息处理方式**：支持「排队」（当前任务结束后处理新消息）与「插话」（立即补充到当前任务）。
-- **斜杠命令**：会话管理、模型切换、状态查询等。
-- **视觉理解**：配合视觉模型分析 QQ 消息中的图片。
-- **文件发送**：通过 `qqbot_send_file` 将本地文件发送给 QQ 用户，默认启用路径白名单。
-- **提问与审批**：支持内联按钮和审批请求，可在 QQ 里完成选择或确认。
-- **访问控制**：私聊、群聊、命令分别支持「所有人 / 白名单 / 关闭」。
-- **主动推送**：定时任务等非 QQ 入站回合可以主动把结果推送到 QQ。
-- **二维码/凭据绑定**：首次使用可扫码绑定，凭据保存到 DSH profile。
-
-### 相比上游 0.5.6 的改动
-
-- 新增完整的**多机器人管理器**与顶部机器人切换栏，可同时运行多个机器人。
-- 新增 `<profileDir>/qqbot-bots.json` 持久化额外机器人配置（文件权限 0600）。
-- 每个机器人拥有独立的会话路由、连接状态与配置覆盖。
-- 修复重命名机器人时的「无效的请求信封」错误。
-- 修复额外机器人读取主机器人配置做 AppID 校验，导致 QQ 群收到 `AccessConfigConflict` 内部错误的问题。
-- 优化添加机器人后的反馈：立即提示并刷新列表，同时让新机器人连接上线。
-- 修正添加机器人表单的输入框对齐与宽度。
-- 新增多机器人配置**备份与导入**，导入前可校验、导入后自动恢复主/额外机器人及设置。
-- 修正 `install.sh`：默认安装 `dsh-qqbot-ultra`，不再误装上游 `@tencent-connect/dsh-qqbot`。
-- 包名、插件标识与界面标题改为 **QQBot Ultra**（npm 包名 `dsh-qqbot-ultra`）。
+- [这是什么](#这是什么)
+- [功能总览](#功能总览)
+- [安装与首次使用](#安装与首次使用)
+- [多机器人管理](#多机器人管理)
+- [在 QQ 里怎么用](#在-qq-里怎么用)
+- [设置页 16 个主题](#设置页-16-个主题)
+- [权限体系](#权限体系)
+- [功能详解与用法](#功能详解与用法)
+- [全部工具速查表](#全部工具速查表)
+- [配置与数据目录](#配置与数据目录)
+- [常见问题 FAQ](#常见问题-faq)
+- [测试、开发与版本](#测试开发与版本)
 
 ---
 
-## 安装
+## 这是什么
 
-### 方式一：DSH 桌面端（推荐）
+**QQBot Ultra** 把 DeepSeek Harness 接入 QQ 私聊与群聊。它基于腾讯官方 `@tencent-connect/dsh-qqbot` 0.5.6 扩展而来，不是腾讯官方发布版本；上游版权与 MIT 许可归原项目所有。
 
-1. 打开 DSH，进入左侧栏 **插件**（或插件市场）。
-2. 选择从 npm / 插件市场添加，输入包名并安装：
+与上游相比，QQBot Ultra 除了「能聊天」，还重点补齐了这些能力：
 
-   ```text
-   dsh-qqbot-ultra
-   ```
+- **多个 QQ 机器人同时在线**，每台机器人有独立的连接、配置、权限、数据与记忆，严格隔离、互不串用。
+- **完整的权限体系**：22 个权限点 × 普通/信任/管理员三级 × 聊天/工作/开发者/自定义四档快捷预设。
+- **丰富的扩展能力**：联网搜索、热榜、B 站、QQ 音乐、论文、图片生成/编辑、代码动画视频、多引擎 TTS 语音、ASR 转写、QQ 系统表情、自定义表情包语义库、长期记忆、定时提醒、定时订阅、投票/菜单互动、冷场主动冒泡。
+- **更自然的群聊体验**：逐条引用 + @、长回复分页、分条发送拟人节奏、多机器人同群防抢话、群聊摘要、群/用户级人设、限流防刷、敏感词、高危操作确认、审计日志、失败重试队列。
+- **可运维**：运行诊断、诊断与自动修复、详细诊断报告导出、完整备份与一键恢复、独立模型路由。
 
-3. 安装完成后，侧边栏会出现 **QQBot Ultra** 入口。
-4. 如果之前装过旧版 QQ 机器人插件（`@tencent-connect/dsh-qqbot` 或旧名称 `qqbot-ultra`），**请先停用旧插件**，避免两个插件同时占用 `im-qqbot`。
+---
 
-### 方式二：命令行安装到 profile
+## 功能总览
+
+| 模块 | 能力 |
+|------|------|
+| 多机器人 | 多台机器人同时在线；顶部切换；每台独立配置、权限、凭据、数据目录；额外机器人工具名自动加 `_<appId>` 后缀防冲突；完整备份导出/导入 |
+| 聊天与回复 | 私聊 / 群聊、流式输出、排队 / 插话、引用原消息、群聊 @、逐条回复 `qqbot_reply`、长回复分页、分条发送 + 拟人停顿、`/stop` 中止 |
+| 模型与提示词 | 主模型与 Agent 预设选择、工作目录、群聊 / 私聊补充提示词；每机器人独立 |
+| 群聊与增强 | 群内发言策略（常规/仅 @/概率抢答/主机器人优先/禁言群）、群聊摘要、人设与称呼、自动压缩、失败重试队列 |
+| 安全与权限 | 四档权限胶囊、22 项权限矩阵、三级名单、私聊/群聊/命令三套准入（所有人/白名单/关闭）、配对码、黑名单、限流、敏感词、高危确认、审计日志 |
+| 搜索与资讯 | `bing_search` 联网搜索、`rebang_hot` 全网 / B 站热榜 |
+| B 站与音乐 | `bili_read` 读简介/字幕/弹幕/热评、`bili_frames` 抽帧、`bili_search`、`bili_hot`；`qqmusic_read` 解析 QQ 音乐卡片与歌词 |
+| 视频制作 | `video_styles`、`bgm_list`、`video_plan`、`video_preview`、`make_video`、`video_agent` 代码动画视频全流程 |
+| 图片与视觉 | 视觉理解（可配独立视觉模型）、`qqbot_describe_image`、`image_gen` / `image_edit` / `image_add_text` / `image_to_gif`、`qqbot_send_file` 文件发送与路径白名单、附件自动投递 |
+| 表情 | 自定义表情包库（语义检索、标签文件夹文件树、相似去重、静态图转 GIF、自动裁边压缩、独立表情包管理模型）；QQ 原生系统表情库 546 条（图片模式） |
+| 语音 | 6 引擎 TTS（Edge / 豆包 / MiMo / 百炼 / GPT-SoVITS / OpenAI 兼容）、18 种语气、语速 0.5–2、查询音色/试听、自动回退、结果缓存、长文分段、按会话音色偏好、自动语音回复；`voice_transcribe` 语音转写 |
+| 记忆 | 长期记忆保存 / 搜索 / 画像 / 列表 / 遗忘；默认按群/按用户隔离；设置页可视化编辑 |
+| 提醒与订阅 | `reminder_add/list/remove` 定时提醒（可重复）；`subscribe_add/list/remove` 天气 / RSS / GitHub Release / 新闻订阅；设置页任务面板可暂停、恢复、删除 |
+| 互动 | `qqbot_poll` 按钮投票（实时票数、可改票）、`qqbot_menu` 按钮菜单、`qqbot_persona` 群/用户称呼覆盖、冷场主动冒泡 |
+| 论文 | `paper_search` 检索开放获取论文、`paper_read` 读取摘要并抽取 PDF 正文 |
+| 运维 | 运行诊断；诊断与修复（5 大项 33 小项勾选、进度与序号、先诊断后自动修复、修复模型、导出详细报告）；诊断包导出；审计日志；Token 用量 `token_usage` |
+
+---
+
+## 安装与首次使用
+
+### 环境要求
+
+- DeepSeek Harness **0.2.0-rc.2 或更高版本**（当前版本在 DSH Desktop 0.3.0-rc.4 上验证）。
+- Node.js ≥ 20.3.0（DSH 自带运行时即可）。
+- 可选本机依赖（用到对应功能再装）：Python 3 + Pillow（表情包去重/转 GIF/自动整理）、ffmpeg（视频制作、TTS 转码）、PyMuPDF（论文 PDF 解析）、Chrome / Edge（视频预览与渲染）、`silk-wasm`（TTS 输出 QQ 语音条）。
+
+### 安装方式
+
+**方式一：DSH 桌面端（推荐）**
+
+打开 DSH 左侧栏 **插件** / 插件市场，从 npm 添加并安装：
+
+```text
+dsh-qqbot-ultra
+```
+
+安装完成后侧边栏会出现 **QQBot Ultra** 入口。若此前装过 `@tencent-connect/dsh-qqbot` 或旧名 `qqbot-ultra`，请先停用旧插件，避免占用同一个 `im-qqbot` 标识。
+
+**方式二：命令行安装到 profile**
 
 ```bash
 npx @deepseek-ai/dsh plugin --profile <你的profile名> add dsh-qqbot-ultra
 npx @deepseek-ai/dsh --profile <你的profile名>
 ```
 
-### 方式三：从 GitHub 仓库安装
+**方式三：从 GitHub 安装**
 
-在 DSH 插件管理中选择从 GitHub / Git 地址安装：
+在 DSH 插件管理中选择从 Git / GitHub 地址安装：
 
 ```text
 https://github.com/xbydx/dsh-qqbot-ultra.git
 ```
 
-或在命令行指定仓库地址（具体参数以你使用的 DSH 版本为准）。
+### 首次绑定
 
-> 环境要求：DeepSeek Harness 0.2.0-rc.2 或更高版本；当前版本在 DSH Desktop 0.3.0-rc.4 上验证通过。
+1. 点击左侧栏 **QQBot Ultra**，进入机器人面板。
+2. 首次没有凭据时，按页面提示用手机 QQ 扫码绑定；或点击「更换凭据」填主机器人的 **AppID / AppSecret**；也支持环境变量 `QQBOT_APPID`、`QQBOT_SECRET`。
+3. 绑定成功显示「已绑定 · 在线」。
+4. 配置完任意设置后点击底部 **保存**。首次部署或升级后，请**彻底退出 DeepSeek Harness（托盘右键退出）再重开**，确保宿主加载的是新版插件代码。
+5. 如果设置页顶部出现黄色提示「设置页与宿主插件版本不一致」，说明宿主仍在跑旧代码，同样需要彻底重启 DSH。
+
+> 当前已发布的 npm 版本与 GitHub `main` 版本一致：**v0.17.2**。
 
 ---
 
-## 快速上手
+## 多机器人管理
 
-### 1. 打开插件页面
+点击页面顶部机器人名称旁的 **切换机器人** 打开管理弹窗：
 
-安装完成后，点击左侧栏 **QQBot Ultra**，会看到顶部机器人栏和下方设置面板。
+| 操作 | 说明 |
+|------|------|
+| 添加机器人 | 填写名称、AppID、AppSecret，点「添加并连接」；新机器人立即上线并出现在列表。每个额外机器人都需要 QQ 开放平台里独立创建的机器人应用。同一 AppID 不能重复添加。 |
+| 切换 / 选择 | 点某台机器人旁的「选择」，下方 16 个设置主题立即切换为该机器人的配置；其他机器人保持在线，不会掉线。 |
+| 重命名 | 主机器人与额外机器人都可改显示名称。 |
+| 删除 | 额外机器人可删除并断开；主机器人不可删除，只能更换凭据或解绑。 |
+| 导出备份 | 生成 `qqbot-ultra-backup-*.json`，包含全部机器人凭据、当前选中项与每台机器人的完整设置。 |
+| 导入备份 | 选择备份文件并确认后覆盖恢复全部机器人与设置；白名单校验非法文件会被拒绝。 |
 
-### 2. 绑定第一个机器人（主机器人）
+### 隔离规则
 
-- 首次没有凭据时，按页面提示用手机 QQ 扫码绑定；或者
-- 在面板中点击「更换凭据」，填入主机器人的 **AppID / AppSecret**。
-- 也可以通过环境变量 `QQBOT_APPID`、`QQBOT_SECRET` 提供凭据。
+- **配置隔离**：每台机器人的服务范围、模型、提示词、权限、扩展功能、语音、表情包、记忆、提醒、订阅等完整配置独立保存。新添加的额外机器人会复制主机器人当前设置作为初始模板，之后彻底独立修改。
+- **数据隔离**：每台机器人的运行数据存放在独立目录 `~/.dsh-qqbot/bots/<appId>/` 下（`stickers/`、`memory/`、`reminders/`、`subscriptions/`、`tts/`、`heartbeat/`、`retry/`、`audit/`、`repair/`、`persona/` 等）。
+- **工具隔离**：主机器人的工具保持原工具名（如 `sticker_pick`）；额外机器人的工具自动加 `_<appId>` 后缀（如 `sticker_pick_1024abcd`），并在运行时校验「哪台机器人的回合只能调用哪台机器人的工具」，防止串用。
+- **凭据隔离**：额外机器人凭据保存在 profile 目录的 `qqbot-bots.json`（权限 0600）；主机器人凭据保存在 profile 配置中。
+- **设置页路由隔离**：预览、查询音色、测试识别、诊断修复等 RPC 都按当前 `appId` 路由，不落到其他机器人。
 
-绑定成功后，页面会显示「已绑定 · 在线」，顶部显示该机器人的名称。
-
-### 3. 添加更多机器人
-
-1. 点击顶部 **切换机器人**。
-2. 在弹窗中的「添加机器人」区域依次填写：
-   - **名称**：给这个机器人起个好认的名字，例如「工作号」
-   - **AppID**：QQ 开放平台里该机器人的 AppID
-   - **AppSecret**：对应的 AppSecret
-3. 点击 **添加并连接**。
-4. 新机器人连接成功后，会出现在机器人列表里并显示在线状态。
-5. 点击 **完成** 关闭弹窗。
-
-重复以上步骤即可继续添加更多机器人，没有数量上限（受你的 QQ 开放平台应用数量和本机资源限制）。
-
-### 4. 切换并配置某个机器人
-
-- 点击 **切换机器人** → 在某个机器人旁边点 **选择** → 点 **完成**。
-- 顶部机器人栏会变成所选机器人的 Logo 和名称。
-- 下方的「服务范围」「基础设置」「模型」「提示词」等保存后，只作用于**当前选中的机器人**。
-- 切换选择**不会让其它机器人掉线**，它们依然在后台同时在线。
-
-### 5. 重命名或删除
-
-- 在管理弹窗中点击对应机器人的 **重命名**，输入新名称。
-- 额外机器人可以点击 **删除**，删除后会停止该机器人的连接并从列表中移除。
-- 主机器人不可删除；如需换号，请使用「更换凭据」或「解绑」。
-
-### 6. 备份与迁移
-
-- 打开 **切换机器人** → 在管理弹窗底部点击 **导出备份**，保存生成的 `qqbot-ultra-backup-*.json`。
-- 重装或换一台 DSH 后，在同样的位置点击 **导入备份** 并选择该文件，确认后即可恢复全部机器人和设置。
-- 导出文件包含凭据，请像保管密码一样保管；不要把它提交到 git 或发到群聊里。
+> **备份文件包含明文 AppSecret，只保存在可信本机，不要提交到 git、上传网盘或发到群聊。**
 
 ---
 
 ## 在 QQ 里怎么用
 
-### 私聊
+### 私聊与群聊
 
-把机器人加为好友或通过 QQ 开放平台的测试入口进入私聊，直接发送消息即可。回复会以 Markdown 形式发送，长回复会按配置自动分段。
+- 私聊直接发消息即可，回复按 Markdown 发送。
+- 群聊默认需要 @ 机器人；可在「聊天与会话」关闭「群聊仅回复 @」，但 QQ 平台默认只推送 @ 机器人的群消息。要让机器人收到群里全部消息，还需要群主在手机 QQ 的群机器人设置里把「机器人可获取的群聊消息范围」设为获取全部消息。
+- 每个私聊用户 / 群聊有独立会话上下文。
+- 图片、语音消息会按配置进入视觉理解或语音转写流程。
+- 回复时默认**引用原消息**并在群聊开头 **@ 触发者**；当群里有多人、多条消息时，模型可用 `qqbot_reply` 逐条回复不同的人（每条单独引用 + @）。
 
-### 群聊
+### 斜杠指令
 
-把机器人拉进 QQ 群后，**默认需要 @机器人** 才会触发回复。触发后它会读取当前消息，必要时结合群历史记录回答。
+直接在对话中发送：
 
-想让机器人回复群里**所有消息（不 @ 也回复）**时，需要同时满足两件事：
+| 指令 | 别名 | 作用 |
+|------|------|------|
+| `/new` | `/reset`、`/clear` | 开启新会话 |
+| `/compact` | — | 原地压缩当前会话历史 |
+| `/unarchive` | `/restore` | 取消当前会话的归档 |
+| `/find 关键词` | `/search 关键词` | 搜索当前会话历史 |
+| `/model [名称]` | — | 查看或切换当前会话模型 |
+| `/preset [id]` | — | 查看或切换 Agent 预设（`/preset reset` 恢复默认） |
+| `/stop` | — | 中止当前正在生成的回复 |
+| `/bot-ping` | — | 测试 DSH 与 QQ 连接延迟 |
+| `/bot-version` | — | 查看插件与运行环境版本 |
+| `/bot-status` | — | 查看当前会话状态（模型、Preset 等） |
+| `/bot-me` | — | 查看自己的 QQ OpenID（填权限名单用） |
+| `/bot-help` | — | 分组查看全部指令 |
 
-1. **在 DSH 设置里关闭**「群聊仅回复 @机器人的消息」（即 `requireMention` 关闭）。
-2. **在 QQ 群权限里允许机器人获取全部群消息**。手机 QQ 的入口大致为：打开群 → 群机器人 → 选择该机器人 → 设置 → 找到「机器人可获取的群聊消息范围」→ 选择「获取群内全部消息」（不同 QQ 版本文字可能略有差异；部分能力需要把机器人设为群管理员）。
+指令同样受准入控制和权限等级约束，详见 [权限体系](#权限体系)。
 
-> 只关闭插件里的 @ 开关还不够：QQ 平台默认只向机器人推送 @ 它的群消息。平台不推送的消息，插件收不到。
+### 在 QQ 里直接说人话就能触发
 
-### 内置指令
+| 你说的话 | 机器人会用的能力 |
+|----------|------------------|
+| 「帮我搜一下今天的新闻」 | `bing_search` 联网搜索 |
+| 「看看今天热榜」 | `rebang_hot` |
+| 「总结这个 B 站视频」+ 链接 | `bili_read` / `bili_frames` |
+| 「帮我查这篇论文」 | `paper_search` / `paper_read` |
+| 「画一张猫猫图 / 给这张图加字 / 把这张图转成 GIF」 | `image_gen` / `image_edit` / `image_add_text` / `image_to_gif` |
+| 「把这个存成表情包」+ 图片 | `sticker_save_image` / `sticker_add` |
+| 「配个表情包」 | `sticker_suggest` / `sticker_pick` |
+| 「用温柔的语气读一下这段话」 | `tts_speak` / `tts_tone` |
+| 「以后在这个群就用这个音色」 | `tts_profile` |
+| 「记住我不吃香菜」 | `memory_save` |
+| 「十分钟后提醒我关火」「每天早上 8 点提醒我吃药」 | `reminder_add`（`delay_seconds` / `at`，`repeat` 可设 `daily` / `weekly`） |
+| 「每天早上 8 点给我播报连云港天气」 | `subscribe_add`（`weather`） |
+| 「这个 RSS 更新了通知我」 | `subscribe_add`（`rss`） |
+| 「盯一下 owner/repo 的新版本」 | `subscribe_add`（`github`） |
+| 「每天早上给我推科技新闻」 | `subscribe_add`（`news`） |
+| 「发起投票：周末去哪玩，A / B / C」 | `qqbot_poll` |
+| 「发个菜单让我选」 | `qqbot_menu` |
+| 「在群里叫我老板，说话活泼点」 | `qqbot_persona` |
+| 「把这份文件发给我」 | `qqbot_send_file` |
+| 「帮我看看这张图里是什么」 | `qqbot_describe_image` |
 
-| 指令 | 作用 |
+---
+
+## 设置页 16 个主题
+
+每个机器人保存各自的设置，共 16 个主题（从上到下）：
+
+| # | 主题 | 主要内容 |
+|---|------|----------|
+| 1 | 接入与绑定 | 机器人凭据、绑定状态、扫码绑定 / 更换凭据 / 解绑 |
+| 2 | 聊天与会话 | 群聊仅回复 @、流式输出、显示工具结果、引用原消息、群聊 @ 触发者、长回复分页、分条发送 + 拟人节奏、消息处理方式（排队/插话）、Token 用量、冷场主动冒泡 |
+| 3 | 模型与提示词 | 大语言模型、Agent 预设、Agent 工作目录、群聊补充提示词、私聊补充提示词 |
+| 4 | 图片与文件 | 启用视觉理解、视觉模型、额外允许发送的目录、媒体清理说明 |
+| 5 | 提问与审批 | 提问/审批交互说明（高级项可在 `cordis.patch.yml` 调整，如 `askTimeoutMs`） |
+| 6 | 斜杠指令 | 查看当前可用指令与说明 |
+| 7 | 安全与权限 | 机器人权限四档胶囊、启停权限隔离、三级权限矩阵、信任/管理员名单、恢复默认预设、私聊/群聊/斜杠命令准入、配对码白名单 |
+| 8 | 群聊与增强 | 群内发言策略、群聊摘要、定时订阅、限流防刷与内容安全、群/用户级人设、自动压缩、失败重试、TTS 缓存、表情包自动整理、任务面板 |
+| 9 | 搜索与资讯 | 必应搜索开关与市场 `mkt`、全网热榜开关 |
+| 10 | 视频与音乐 | B 站视频、QQ 音乐卡片、代码动画视频制作 |
+| 11 | 论文检索 | 开放获取论文检索与 PDF 摘录 |
+| 12 | 表情包与自定义表情 | 表情包库开关、自动转 GIF、按标签整理文件夹、首次上传自动命名打标签、独立的「表情包管理模型」、上传/网格/搜索/批量删除/批量重识别/补审未识别/导出导入/测试识别 |
+| 13 | 语音合成 | 多引擎 TTS 引擎、密钥/模型/地址、默认音色、查询音色与试听、语速/音高、默认语气、输出格式（mp3/silk）、主引擎失败回退、自动语音回复（总开关 + 字数上限 + 群聊是否也发语音） |
+| 14 | 记忆管理 | 长期记忆查看 / 搜索 / 编辑 / 删除；按群/按用户隔离 |
+| 15 | 运行诊断 | 检查 Python + Pillow、ffmpeg、表情包库与模型、语音合成、记忆、提醒、权限与回复方式等环境状态 |
+| 16 | 诊断与修复（v0.17.0） | 5 大项 33 小项勾选诊断；进度条 / 完成数 / 百分比 / ①②③ 序号状态；先诊断再自动修复；可选独立修复模型；导出详细诊断报告 |
+
+> 所有数字字段都带**行内校验**（v0.17.1 / v0.17.2）：非法输入只显示红框和注释下方红字，不弹浏览器原生气泡；撤销修改后会清掉残留红框与红字。
+
+---
+
+## 权限体系
+
+### 四档机器人权限胶囊（设置页第一行）
+
+第一行「机器人权限」是圆角胶囊选项，点击整套切换三档等级（普通 / 信任 / 管理员）的权限矩阵；手动修改矩阵任意一项会自动变为「自定义」。
+
+| 胶囊 | 颜色 | 普通 | 信任 | 管理员 |
+|------|------|------|------|--------|
+| 聊天 | 绿色 | 聊天基础 15 项 | 聊天基础 15 项 | 基础 15 项 + 表情包管理 + 会话管理命令（17 项） |
+| 工作（默认） | 蓝色 | 聊天基础 15 项 | 基础 + 图片生成/编辑、视频制作、论文检索、会话管理命令（19 项） | 全部 22 项 |
+| 开发者 | 橙色 | 全部 22 项 | 全部 22 项 | 全部 22 项 |
+| 自定义 | 灰白色 | 下方矩阵逐项勾选 | 同左 | 同左 |
+
+### 三级名单与判定
+
+- 名单均为 QQ **OpenID**；群里发 `/bot-me` 可查看自己的 OpenID。
+- 在「管理员等级用户」名单里的用户为管理员；「信任等级用户」为信任；其他用户固定为普通。
+- 配对认领的斜杠命令白名单（owner）**自动视为管理员**，无需重复填写。
+- 权限开关 `permissions.enabled` 默认开启；关闭后所有等级放行全部权限。
+- 被禁止时机器人直接回复「权限不足」，不会真正执行该工具或指令。
+- 非 QQ 回合（桌面续聊、主动推送、心跳冒泡）不受权限限制；DSH 宿主自带工具不在这 22 项范围内。
+- 旧版 `permissions.defaultTier` 已彻底删除，不再使用。
+
+### 22 个权限点
+
+| 分组 | 权限点 | 说明 | 覆盖工具 / 指令 |
+|------|--------|------|-----------------|
+| 查询 | 联网搜索 | 搜索网页 | `bing_search` |
+| 查询 | 全网热榜 | 今日热榜 / B 站热榜 | `rebang_hot` |
+| 查询 | B 站视频 | 读视频信息、抽帧、搜索、热门 | `bili_read`、`bili_frames`、`bili_search`、`bili_hot` |
+| 查询 | QQ 音乐卡片 | 解析歌曲 / 歌词 | `qqmusic_read` |
+| 查询 | 论文检索 | 检索论文与读取正文 | `paper_search`、`paper_read` |
+| 查询 | Token 用量 | 查询会话与本轮用量 | `token_usage` |
+| 语音 | 语音合成与语气 | 发语音、查音色、改语气语速 | `tts_speak`、`tts_voices`、`tts_tone`（`tts_profile` 随会话偏好使用） |
+| 语音 | 语音转写 | 语音转文字 | `voice_transcribe` |
+| 视觉 | 图片识别 | 看图理解 | `qqbot_describe_image` |
+| 生成 | 图片生成/编辑 | 文生图、改图、加字、转 GIF | `image_gen`、`image_edit`、`image_add_text`、`image_to_gif` |
+| 生成 | 视频制作 | 代码动画视频全流程（耗时） | `video_styles`、`bgm_list`、`video_plan`、`video_preview`、`make_video`、`video_agent` |
+| 表情 | QQ 系统表情 | 浏览与发送 QQ 原生表情图片 | `qqface_list`、`qqface_send` |
+| 表情 | 使用表情包 | 看标签树、搜索、挑选、列表 | `sticker_tree`、`sticker_search`、`sticker_pick`、`sticker_list`（`sticker_suggest` 为按心情推荐） |
+| 表情 | 管理表情包 | 新增、改标签、删除 | `sticker_add`、`sticker_update`、`sticker_remove` |
+| 数据 | 长期记忆 | 保存、搜索、画像、列表、遗忘 | `memory_save`、`memory_search`、`memory_profile`、`memory_list`、`memory_forget` |
+| 输出 | 发送文件到 QQ | 发图片、视频、语音、文档（受路径白名单限制） | `qqbot_send_file` |
+| 输出 | 回复消息（引用/@） | 逐条回复指定消息并 @ / 引用对应的人 | `qqbot_reply` |
+| 输出 | 定时提醒 | 到点主动提醒 | `reminder_add`、`reminder_list`、`reminder_remove` |
+| 命令 | 命令 `/stop` | 中止当前生成 | `/stop` |
+| 命令 | 会话管理命令 | 新会话、压缩、取消归档 | `/new`（`/reset`、`/clear`）、`/compact`、`/unarchive`（`/restore`） |
+| 命令 | 切换模型命令 | 查看或切换当前会话模型 | `/model` |
+| 命令 | 切换 Agent 预设命令 | 切换 Agent 预设 | `/preset` |
+
+### 准入控制（独立于权限等级）
+
+「安全与权限 → 接入控制」分别控制三类入口，每类可选 **所有人 / 白名单 / 关闭**：
+
+- **私聊**：白名单用配对码认领——生成 10 分钟有效的配对码，让对方私聊机器人发送该码即加入。
+- **群聊**：群成员在群里 @ 机器人后发送配对码，把该群加入白名单。
+- **斜杠命令**：先看准入关，再看权限等级；白名单模式下只有命令白名单（owner）可用，owner 同时自动视为管理员。
+
+准入控制决定「谁能和机器人说话 / 谁能用斜杠命令」，权限等级决定「说话的人能用哪些工具与指令」，两者互相独立。空名单表示拒绝。
+
+---
+
+## 功能详解与用法
+
+### 1. 聊天、回复与会话
+
+- **流式输出**：私聊逐段显示，群聊不流式。
+- **消息处理方式**：任务进行中新消息可设为「排队」（当前任务结束后处理）或「插话」（立即补充到当前任务）；切换需保存并重载插件，会中断进行中的任务。
+- **引用与 @**：默认每条群聊回复引用触发它的消息，并在开头 @ 触发者；可在「聊天与会话」关闭。
+- **逐条回复 `qqbot_reply`**：群里多人多条消息时，AI 用 `{ to, text }` 或 `{ message_id, text }` 逐条单独回复，每条各自引用并 @ 对应的人。同一轮已发台账防止重复回复。
+- **长回复分页**：长回复自动分页并在页头显示 `(1/3)` 这类页码（部分配置可关 `pageLabel`）。
+- **分条发送 + 拟人节奏**：开启后超过 60 字的长回复按空行段落或句末标点自动拆成 1–5 条短消息（`splitMax` 控制上限，默认 3），条间随机停顿约 0.6 秒（`splitDelayMs` 默认 600ms，带 ±30% 抖动）；含代码块、很短的消息、按钮问答/审批、`qqbot_reply` 单条回复不拆。
+- **消息格式**：Markdown 发送，支持 QQ 按钮、引用与 @。
+- **工具结果**：`showToolResults` 默认关闭；开启后工具成功/失败结果都会发到 QQ，完整记录仍可在 DSH 查看。
+- **会话自动压缩**：`extras.autoCompact.enabled` 默认关闭；开启后会话消息数达到阈值（默认 80，20–2000）自动总结旧历史，与 `/compact` 同一套压缩。
+- **自动归档**：会话归档后可用 `/unarchive` 恢复；归档中不能 `/compact`。
+- **主动推送**：定时任务等非 QQ 入站回合可主动把结果推送到已绑定的 QQ 会话。
+
+### 2. 群聊与增强（v0.16.0，设置页「群聊与增强」）
+
+- **群内发言策略 `extras.groupPolicy`**：用于多台机器人同群防抢话。总开关默认关闭；开启后：
+  - `normal` 常规：遵守冷却；
+  - `mention-only` 仅 @ 回复：不 @ 不回（适合同群第二台机器人）；
+  - `random` 概率抢答：未 @ 时按概率（0–1）说话，需关闭「群聊仅回复 @」；
+  - `primary` 主机器人优先：主机器人正常回，额外机器人只有被 @ 才回；
+  - 被 @ 始终回复（禁言群除外）；`cooldownSeconds` 控制未 @ 发言冷却；`mutedGroups` 填群 OpenID 列表（逗号或换行分隔），禁言群完全不说话。
+- **群聊摘要 `extras.groupSummary`**：把群里最近聊天浓缩成要点，回复时自动附在上下文；默认关闭，`maxMessages` 20–500 默认 120；当前为抽取式摘要，重启后清空。
+- **人设与称呼 `extras.persona`**：可按群或按用户注入称呼和语气；默认关闭；`groups` 格式 `群OpenID=称呼|语气; ...`，`users` 格式 `用户OpenID=称呼|语气; ...`，用户级优先于群级；AI 可用 `qqbot_persona` 为当前会话记住覆盖值，落盘保存。
+- **冷场主动冒泡 `extras.heartbeat`**：默认关闭；群聊安静一段时间后按概率唤醒会话，模型说 1–2 句发到群里，输出 `SILENT` 则本轮不说。可设心跳群 `groupId`（留空自动选最近活跃群会话）、最短/最长安静时长、两次发言间隔、沉默后冷却、每日最多主动发言次数、活跃时段 `activeStart/activeEnd`、概率 `chance`、是否需真人新消息才冒泡。
+- **限流防刷与内容安全 `extras.security`**：
+  - 每用户每分钟消息上限 `maxPerMinute`（0 = 不限），超限静默忽略；
+  - 新陌生人首条延迟 `strangerCooldownSec`（0–30 秒有效）；
+  - 黑名单 `blacklist`（OpenID 列表，静默忽略）；
+  - 敏感词 `blockedWords`（命中即拦截；`blockedReply` 开启时对同一个人 10 秒内最多提示一次）；
+  - 高危确认 `highRiskConfirm`：普通/信任用户调用高危工具时给管理员发「允许一次 / 拒绝」按钮（管理员本人无需确认）；`confirmTools` 配置工具名（不带额外机器人后缀），默认含发送文件、删除表情包、表情一键入库；
+  - 操作审计 `auditLog`：记录配置变更、被拒绝的工具调用、高危确认、被拦截的入站消息，写到每机器人独立 `audit/audit.jsonl`，并随诊断包导出。
+- **失败重试 `extras.retry`**：文本消息发送失败进入落盘重试队列，间隔 2s、4s、8s… 最多 5 次，重启后继续；带按钮的互动消息不重发。
+- **投票与菜单**：`qqbot_poll` 发 2–10 个选项的按钮投票，点击后实时重发票数和百分比，可改票；`qqbot_menu` 发 1–10 项按钮菜单，点击回复该项预设文本。
+- **任务面板**：设置页「群聊与增强」底部列出当前机器人的提醒、订阅和待重试消息，支持暂停 / 恢复 / 删除。
+- **诊断包导出**：设置页可导出 zip 诊断包（配置、日志、审计、任务等）。
+
+### 3. 搜索与资讯
+
+- **必应搜索 `bing_search`**：按关键词搜索网页；RSS 优先、HTML 回退、查询词清洗与相关性回退；可在设置页配置市场 `mkt`（如 `zh-CN`、`en-US`）。
+- **全网热榜 `rebang_hot`**：今日热榜（微博、知乎、抖音、B 站、百度等平台）与 B 站热榜。
+
+### 4. B 站、QQ 音乐与视频制作
+
+- **B 站视频（`bili_*`）**：`bili_read` 读视频简介、字幕、弹幕、热评；`bili_frames` 抽帧拼图给视觉模型看画面；`bili_search` 搜索；`bili_hot` 热门列表。
+- **QQ 音乐 `qqmusic_read`**：解析 QQ 音乐分享链接或卡片，读取歌曲、歌手、专辑与歌词。
+- **代码动画视频（`video_*`）**：`video_styles` 选风格、`bgm_list` 挑 BGM、`video_plan` 写分镜、`video_preview` 预览、`make_video` 渲染 MP4（可选配音）、`video_agent` 一站式流程。需要本机 Chrome / Edge、ffmpeg 等，缺失时工具返回可读错误。
+
+### 5. 图片、文件与视觉
+
+- **视觉理解**：「图片与文件」中启用并选择视觉模型（如 `pi-ai/qwen-vl-max`）；开启后 QQ 图片消息交给视觉模型分析。
+- **主动看图 `qqbot_describe_image`**：查看本地或 http(s) 图片，可指定提问。
+- **图片生成与编辑**：`image_gen` 文生图、`image_edit` 改图、`image_add_text` 加字、`image_to_gif` 转 GIF。
+- **文件发送 `qqbot_send_file`**：把图片、视频、语音、文档等发送到当前或指定 QQ 会话。默认仅允许发送媒体目录与 Agent 工作目录下的文件；「额外允许发送的目录」可追加路径；目录白名单按真实路径校验符号链接。
+- **附件自动投递**：`present` 声明的交付文件在本轮回复后自动发送，默认开启，单轮最多 4 个。
+- **媒体清理**：使用后的媒体文件按 TTL 自动清理，默认 24 小时，单文件上限 200 MB。
+
+### 6. 自定义表情包与 QQ 系统表情
+
+#### 自定义表情包库
+
+在「表情包与自定义表情」中：
+
+- **上传**：设置页点「上传表情包」或拖图片到虚线框，一次可多张；也可以在 QQ 里把图片发给机器人说「把这个存成表情包」。
+- **管理网格**：按标签文件夹筛选、搜索、多选批量删除、批量重识别、补审未识别、导出 / 导入 zip、测试识别。
+- **独立「表情包管理模型」**：专门用于识别表情包、起名、打标签，独立于「图片与文件」的视觉理解模型。选支持图片输入的模型；改完保存后点「测试识别」验证。留空时首次上传不自动命名，由对话模型自己看图补标签。
+- **自动命名打标签**：首次上传默认开启；生成「画面内容（适用场合 / 表达心情）」+ 情绪 + 场合 + 关键词，名称写进索引和入库文件名（如 `s1a2b3c4_猫猫无语-被怼到没话说.gif`）。
+- **标签文件夹文件树**：默认开启；按主标签（优先情绪，其次场合/关键词）整理到 `库目录/<标签>/<图片>`，设置页显示标签文件夹树；AI 先 `sticker_tree` 找标签文件夹，再用 `sticker_search` / `sticker_pick` 传 `folder` 进文件夹挑图。
+- **相似去重**：入库前与库内图片比对，完全相同 = 100%，其余用 dHash + aHash；相似度 > 80% 先问「库里已有很像的表情，还要保留这张吗？」，确认保留需 `force: true`；需要 Python + Pillow，没装时只做完全相同的精确去重（重复返回已有 ID 与相似项）。
+- **静态图转 GIF**：开关 `convertToGif` 默认关；开启后新上传的 PNG / JPG / WEBP / BMP 用 Pillow 转 GIF 入库，发送按动图发出；失败回退原图并在备注说明。
+- **自动整理 `autoOptimize`**：默认开；裁掉纯色黑边白边、超过 512px 等比缩小并压缩体积，GIF 保持不动；需要 Python + Pillow。
+- **常用工具**：`sticker_tree`（看文件夹树）、`sticker_search`（按关键词/情绪/场合/文件夹搜索）、`sticker_pick`（挑一张返回路径）、`sticker_suggest`（按当前情绪/场景推荐 1–3 张）、`sticker_list`（列出库内表情）、`sticker_add`（新增）、`sticker_save_image`（把用户刚发的好图一键入库，带自动命名/去重/转 GIF/自动整理）、`sticker_update`（改标签）、`sticker_remove`（删除）。
+
+#### QQ 系统表情（QFace）
+
+- 内置 546 条 QFace 数据，404 条有 PNG 图片，带情绪 / 场景 / 标签。
+- `qqface_list` 浏览检索，`qqface_send` 发送表情图片；默认 `allowNative=false`，即以图片形式发送，不直接发 QQ 原生 `<emoji:id>` 代码；`outDir` 可指定输出目录。
+- 权限点：**QQ 系统表情** 独立控制。
+
+### 7. 语音合成（TTS）与语音转写（ASR）
+
+#### 多引擎 TTS
+
+设置页「语音合成」支持 6 个引擎：
+
+| 引擎 | 说明 |
 |------|------|
-| `/new`（别名 `/reset`、`/clear`） | 开始新会话，清空当前上下文 |
-| `/compact` | 压缩会话历史，用摘要替换旧记录 |
-| `/unarchive`（别名 `/restore`） | 取消归档当前会话 |
-| `/model` | 查看或切换模型 |
-| `/preset` | 查看或切换 Agent preset（新会话生效） |
-| `/stop` | 中止当前正在生成的回复 |
-| `/bot-ping` | 检测延迟 |
-| `/bot-version` | 查看版本信息 |
-| `/bot-status` | 查看当前会话状态 |
-| `/bot-help` | 查看全部指令 |
+| `edge` | 微软 Edge 免费在线语音 |
+| `doubao` | 豆包语音（支持 API Key，或 Access Key / Secret Key 用于查询音色；可配模型名、Base URL） |
+| `mimo` | 小米 MiMo |
+| `bailian` | 阿里云百炼 |
+| `gptsovits` | 本地 GPT-SoVITS 服务 |
+| `openai` | OpenAI 兼容语音接口（可自定义 Base URL / 模型 / 音色） |
 
-使用的模型、工具和权限取决于你当前 DSH profile 中的 Agent 与 preset 配置。
+- **音色**：设置页可选默认音色，点「查询音色」从引擎拉取列表，点「试听」生成试听音频。
+- **语气与语速**：18 种语气（中性、开心、激动、温柔、撒娇、生气、悲伤、严肃、平静、耳语、害羞、惊讶、活泼、安慰、冷漠、疲惫、哭腔、无聊）；语速 0.5–2；音高可调。
+- **工具**：`tts_speak` 合成语音（可选 `voice` / `provider` / `speed` / `tone` / `format` / `split`）；`tts_voices` 查询各引擎音色；`tts_tone` 临时切换语气/语速（只影响当次运行）；`tts_profile` 为当前群/用户记住音色、引擎、语速偏好。
+- **输出与发送**：默认返回音频绝对路径（mp3 / wav，或 `format=silk` 输出 silk），由 `qqbot_send_file` 发送到 QQ。`format=silk` 需要 ffmpeg + `silk-wasm`；转码失败会自动回退原格式并在结果 `note` 说明。
+- **长文分段**：`tts_speak` 传 `split: true` 可将长文拆成多段短语音，返回 `paths` 数组（`path` 为第一条），适合逐条发送。
+- **自动回退**：主引擎失败时按 Edge → 豆包 → MiMo → 百炼 → GPT-SoVITS → OpenAI 顺序尝试已配置的其他引擎兜底（最多 3 个），结果注明实际引擎；全部失败才报错。可在设置页关闭。
+- **结果缓存**：相同文本 + 引擎 + 音色 + 语速 + 语气 + 音高 + 格式复用本地缓存，缓存在语音输出目录的 `cache/` 子目录。
+- **自动语音回复**：单独总开关；关闭时只对私聊生效，开启后群聊里的短文字回复也会发成语音条；字数上限可设 10–300（默认 60），超过上限发文字。
+
+#### 语音转写
+
+- `voice_transcribe` 把 QQ 语音消息（下载到 `~/.dsh-qqbot/media` 的 `.silk` / `.amr` / `.mp3` 等）或指定本地音频转成文字；`file_path` 传本地音频绝对路径。
+
+### 8. 长期记忆
+
+- 默认按群 / 按用户隔离（`extras.memory.isolation`），每机器人独立目录 `~/.dsh-qqbot/bots/<appId>/memory/memory.json`。
+- 工具：`memory_save` 保存、`memory_search` 检索、`memory_profile` 读取当前用户/群画像、`memory_list` 列出、`memory_forget` 遗忘删除。
+- 设置页「记忆管理」可视化查看、搜索、编辑、删除。
+- 直接在 QQ 里说「记住……」「你还记得……吗」「忘掉……」即可触发。
+
+### 9. 定时提醒与定时订阅
+
+#### 定时提醒（v0.15.0）
+
+- 工具：`reminder_add`、`reminder_list`、`reminder_remove`。
+- `reminder_add` 支持 `delay_seconds`（从现在起多少秒）或 `at`（ISO 时间如 `2026-12-27T08:00:00+08:00` 或时间戳）；`repeat` 可选 `none`（默认）/ `daily` / `weekly`。
+- 到点由插件主动发消息到**创建提醒的 QQ 会话**；提醒文本原样发送。
+- 每会话隔离，持久化到每机器人 `reminders/`；失败重试；设置页任务面板可管理。
+
+#### 定时订阅播报（v0.16.0）
+
+- 工具：`subscribe_add`、`subscribe_list`、`subscribe_remove`。
+- `kind`：`weather`（`query` 填城市，如「连云港」）、`rss`（`query` 填 http(s) feed 地址）、`github`（`query` 填 `owner/repo`，推最新 Release）、`news`（`query` 填关键词，Google News RSS）。
+- `schedule`：`daily`（默认）、`weekly`、`hourly`；`time` 填本地 24 小时制 `HH:MM`；`weekly` 用 `weekday`（0=周日 … 6=周六）；`hourly` 用 `minute`（0–59，默认 0）。
+- 订阅推送到当前 QQ 会话；失败 10 分钟后重试。
+- 开关与检查间隔（默认 60000ms）在「群聊与增强 → 定时订阅播报」；任务面板可暂停 / 恢复 / 删除。
+
+### 10. 提问、审批与互动按钮
+
+- **提问**：Agent 调用提问时，问题同时出现在 QQ 与桌面，先答先赢；QQ 里可点内联按钮（单选 / 多选），也可直接回复选项编号或文字；多题逐题推进，旧题按钮点击忽略；默认超时 5 分钟（`askTimeoutMs`）。
+- **审批**：敏感操作前在 QQ 发「允许 / 拒绝」按钮；白名单模式只对名单内用户生效；私聊卡片被转发后他人点击无效。
+- **投票 `qqbot_poll`**：`{ question, options }`，2–10 个选项，每人一票，可再次点击改票，票数实时重算重发。
+- **菜单 `qqbot_menu`**：`{ title, items: [{ label, text }] }`，1–10 项，点击回复该项文本。
+- **人设 `qqbot_persona`**：为当前群或当前用户记住称呼 / 语气覆盖值，落盘保存；用户级优先于群级；需先开启 `extras.persona.enabled`。
+
+### 11. 论文检索
+
+- `paper_search` 检索开放获取论文（OpenAlex 元数据 + arXiv）。
+- `paper_read` 读取摘要并下载开放获取 PDF 抽取正文。
+- 需要本机 Python 3 与 PyMuPDF；不绕过付费论文出版商限制；PDF 正文缓存在本地。
+
+### 12. 运行诊断与诊断修复（v0.17.0）
+
+- **运行诊断**（设置页第 15 个主题）：一键检查 Python + Pillow、ffmpeg、表情包库与识别模型、语音合成、记忆、提醒、权限与回复方式等，给出问题列表。
+- **诊断与修复**（设置页最下方第 16 个主题）：
+  - **5 大项 33 小项**可整项勾选或展开逐项勾选；
+  - 点「开始诊断」显示进度条、完成数、百分比，以及 ①②③ 序号的项目状态；
+  - 点「开始修复」会**先诊断再自动修复**；修复动作包含配置归一化、缺失目录创建、损坏 JSON 备份重置、表情包索引清理 / 补登记 / 去重、僵尸重试任务清理、订阅错误重排、提醒非法条目清理、残留临时文件清理、按需安装 Pillow / edge-tts 等；
+  - 可选择独立的**修复模型**（`extras.repair`）参与修复决策，只接受白名单动作；
+  - 可导出详细诊断报告（Markdown + JSON）到 `<PLUGIN_HOME>/exports/`；
+  - 修复日志按 appId 隔离写到 `bots/<appId>/repair/journal.jsonl`。
+- **顶部版本不一致提示**：设置页版本与宿主运行版本不一致时显示黄色警告条。
 
 ---
 
-## 常用设置
+## 全部工具速查表
 
-在 **QQBot Ultra** 页面下方可以直接修改（保存后生效；部分设置会重载插件并中断进行中的任务）：
+> 额外机器人的工具自动追加 `_<appId>` 后缀，下表为主机器人工具名。
 
-| 设置 | 默认值 | 说明 |
+| 分类 | 工具名 | 用途 |
 |------|--------|------|
-| 群聊仅回复 @机器人的消息（`requireMention`） | 开 | 关闭后，平台推送的群消息都会交给机器人处理；另需 QQ 群权限允许获取全部消息 |
-| 流式输出（`streaming`） | 开 | 私聊时逐段显示回复 |
-| 显示工具调用结果（`showToolResults`） | 关 | 是否把工具执行结果（成功或失败）发到 QQ；关闭时都不发送 |
-| 消息处理方式（`messageHandlingMode`） | 排队 `queue` | 「排队」等当前任务结束；「插话」立即补充到当前任务 |
-| 服务范围（`access`） | 所有人 | 私聊、群聊、斜杠命令都可设为所有人 / 白名单 / 关闭 |
-| 权限隔离（`permissions`） | 启用（名单外用户固定为「普通」） | 按发送者 OpenID 分普通 / 信任 / 管理员三级，按等级允许使用哪些工具与斜杠指令；三级预设与名单可在「安全与权限」主题修改 |
-| Agent 工作目录（`cwd`） | `~/.dsh-qqbot/workspace` | 机器人的默认工作目录，支持绝对路径或 `~` 开头 |
-| 提供方 / 模型 / Preset | 随 profile | 为当前机器人指定回答使用的 LLM 和 Agent preset |
-| 群聊 / 私聊提示词 | 空 | 为当前机器人追加角色设定或额外指令 |
-| 视觉理解（`vision`） | 关 | 开启后可选择视觉模型分析 QQ 图片消息 |
-| 附件发送（`sendFile`） | 受路径白名单限制 | 可额外添加允许发送文件的目录 |
-
-更多配置项（历史缓冲条数、超时、主动推送、媒体大小等）可参考 `lib/config.js` 与设置页说明。
-
----
-
-## 权限隔离（v0.12.0）
-
-设置页「安全与权限」主题（原「访问控制与安全」改名并扩展；斜杠命令准入也迁到这里）可以给机器人做**权限隔离**：决定每个发言的人能用哪些工具 / 斜杠指令。
-
-- **三级权限等级（预设可自由修改）**：
-
-| 等级 | 默认能用什么 |
-|---|---|
-| **普通**（未在名单中的用户） | 联网搜索、全网热榜、B站视频、QQ 音乐卡片、语音合成与语气（`tts_*`）、语音转写、图片识别、QQ 系统表情、使用表情包、长期记忆、Token 用量、发送文件到 QQ、回复消息（引用/@ `qqbot_reply`）、`/stop` |
-| **信任** | 普通 + 图片生成/编辑（`image_*`）、视频制作（`video_*`/`make_video`）、论文检索、会话管理命令（`/new` `/compact` `/unarchive`） |
-| **管理员** | 全部 21 项（再加表情库管理 `sticker_add/update/remove`、切换模型 `/model`、切换 Agent 预设 `/preset`） |
-
-- **谁能用哪个等级**：`permissions.adminUsers` 里的 OpenID → 管理员；**配对认领的命令白名单（owner）自动视为管理员**；`permissions.trustedUsers` → 信任；其余人固定为普通（原「默认等级」选项自 v0.12.5 起已彻底删除）。群里发 `/bot-me` 可以看自己的 OpenID。
-- **被禁止时**：工具/命令不会执行，机器人收到/回复 `⛔ 权限不足：当前等级「普通」不能使用「图片生成/编辑」（需要等级：信任 / 管理员）…`。
-- **不受限的情况**：桌面续聊、主动推送、心跳冒泡等非 QQ 回合；`permissions.enabled: false` 时全部放行。DSH 宿主自带工具（文件读写、shell 等）不归本插件管，仍由 DSH preset 决定。
-- 设置页还提供「恢复默认预设」按钮；`permissions` 已纳入配置保存校验与多机器人备份。
-
-```yaml
-permissions:
-  enabled: true
-  tiers:                         # 留空则用默认预设；列出后按列出项为准
-    normal: [search, rebang, bilibili, music, tts, asr, vision, qqface, sticker_use, memory, token, send_file, cmd_stop]
-    trusted: [search, rebang, bilibili, music, tts, asr, vision, qqface, sticker_use, memory, token, send_file, cmd_stop, imagegen, video, paper, cmd_session]
-    admin: [search, rebang, bilibili, music, tts, asr, vision, imagegen, video, qqface, sticker_use, sticker_manage, memory, paper, token, send_file, cmd_stop, cmd_session, cmd_model, cmd_preset]
-  trustedUsers: []               # 信任等级 QQ OpenID
-  adminUsers: []                 # 管理员等级 QQ OpenID
-```
-﻿
-## 可选扩展功能（v0.7.0 新增）
-
-一批可选功能，**默认全部自动加载**（没有总开关，设置页也没有「启用可选工具」这一项），与原有工具并行注册；单个模块失败不影响网关与其它工具。从 v0.7.8 起，设置页不再有单独的「扩展功能 / 扩展模块」分区：所有功能按主题分组（见下表「设置页位置」），每个主题标题都可以折叠 / 展开且默认全部展开。也可以在 `cordis.patch.yml` 里手写 `extras.<模块>.enabled: false` 单独关闭某个模块。
-
-| 工具 | 作用 | 依赖 |
-| --- | --- | --- |
-| `bing_search` | Bing 搜索：RSS 优先，HTML 回退，带查询词清洗与相关性回退 | 无 |
-| `bili_read` / `bili_frames` / `bili_search` / `bili_hot` | 读 B 站视频简介/字幕/弹幕/热评、发送视频画面拼图、搜索与热榜（`bili_frames` 需视觉模型） | 无（画面理解需 `vision`） |
-| `video_styles` / `bgm_list` / `video_plan` / `video_preview` / `make_video` / `video_agent` | 把脚本+风格渲染成 MP4，可选配音与 BGM | 可选：`puppeteer-core`、Chrome/Edge、`ffmpeg`、`edge-tts`、`styleRoot`/`bgmRoot` |
-| `tts_speak` / `tts_voices` / `tts_tone` | 多引擎语音合成：`edge`（免费）/ `doubao` / `mimo` / `bailian` / `gptsovits` / `openai`，可切引擎/音色/语速/语气，输出 mp3 或 silk，再由 `qqbot_send_file` 发出；`tts_voices` 查音色（edge 实时向微软查询、豆包填 AK/SK 走 OpenAPI、其余官方音色表/本地预设）；`tts_tone` 让智能体随时改语气（18 种情绪）和语速 | `edge-tts`（仅 edge 引擎）；其余引擎按需配 API Key / 本地服务；（silk 时）`ffmpeg` + `silk-wasm` |
-| `paper_search` / `paper_read` | 检索开放获取论文并抽取 PDF 正文 | Python 3 + PyMuPDF（`QQBOT_PYTHON` 或 `extras.pythonBin`） |
-| `qqmusic_read` | 读 QQ 音乐歌曲信息/歌词/热评 | 无 |
-| `rebang_hot` | 今日热榜 / B 站热榜 | 无 |
-| `token_usage` | 统计当前会话的 Token 用量 | 无 |
-
-**冷场主动冒泡（heartbeat）** 默认关闭：在 `extras.heartbeat` 写 `enabled: true` 和要冒泡的群 `groupId`（群 OpenID）；插件会按 `quietMinutes` / `cooldownMinutes` / `chance` 等参数在群里安静时唤醒该群会话，模型直接输出 1~2 句就发到群里；输出 `SILENT` 则本轮不说话。群聊记录来自进程内收到的群消息（重启清空），状态文件在 `~/.dsh-qqbot/heartbeat.json`。
-
-常见参数与单个模块开关（各模块开关、`tts` 音色/语速/最大字数、`bing` 搜索市场、`heartbeat` 全部参数）可在设置页按功能主题直接修改并保存：`bing` / `rebang` 在「搜索与资讯」，`bilibili` / `qqmusic` / `video` 在「视频与音乐」，`paper` 在「论文检索」，`tts` 在「语音合成」，`token` 与 `heartbeat` 在「聊天与会话」。设置页主题（可折叠，默认全部展开）：聊天与会话、模型与提示词、图片与文件、提问与审批、斜杠指令、安全与权限、搜索与资讯、视频与音乐、论文检索、表情包与自定义表情、语音合成。v0.12.0 起「访问控制与安全」改名「安全与权限」，并迁入原「斜杠指令」的准入模式与命令白名单，新增三级等级预设矩阵与等级名单。v0.12.1 起「安全与权限」第一行是「机器人权限」圆角胶囊：聊天（绿）/ 工作（蓝，默认）/ 开发者（橙）/ 自定义（灰白），点一下整套切换三档矩阵，手动改矩阵自动切到自定义（对应配置 `permissions.mode`）。v0.12.2 起每台机器人（主机器人 + 额外机器人）的整套设置与权限各自独立保存：新增机器人时复制主机器人当前设置作为初始值，之后互不影响。其余手写项（`outDir`、`pythonBin`、`cacheDir` 等）仍写在 `cordis.patch.yml` 的 `im-qqbot.config.extras`，保存设置时会被保留：
-
-```yaml
-- id: im-qqbot
-  config:
-    extras:
-      tts:
-        provider: edge                  # edge | doubao | mimo | bailian | gptsovits | openai（v0.10.0 多引擎）
-        voice: zh-CN-XiaoyiNeural       # 默认音色（各引擎默认值见设置页「语音合成」）
-        speed: 1                        # 语速倍率 0.5–2.0（1 正常）；edge 映射 --rate，百炼用 ffmpeg atempo
-        tone: neutral                   # 默认语气（v0.11.0）：neutral/happy/excited/gentle/sweet/angry/sad/serious/calm/whisper/shy/surprised/playful/comforting/cold/tired/crying/bored；智能体可用 tts_tone 临时改
-        pitch: '+12Hz'                  # 仅 edge 引擎使用
-        format: mp3                     # silk=尝试产出 QQ 语音条格式（需 ffmpeg + silk-wasm，失败自动回退 mp3）
-        # 豆包语音（火山引擎）：API Key 必填；AccessKey/SecretKey 可选（仅用于向服务器查询音色列表）
-        doubaoKey: ''                   # 也可用 yaml 手写；设置页里为密码框
-        doubaoModel: doubao-seed-tts-3.0
-        doubaoAccessKey: ''
-        doubaoSecretKey: ''
-        # 小米 MiMo（OpenAI 兼容 /v1/chat/completions）
-        mimoKey: ''
-        mimoModel: mimo-v2.5-tts
-        # 阿里云百炼（DashScope）：默认 qwen3-tts-flash；用 cosyvoice-*/qwen-audio-* 时把 bailianBaseUrl 填成工作空间地址
-        bailianKey: ''
-        bailianModel: qwen3-tts-flash
-        bailianBaseUrl: ''
-        # 本地 GPT-SoVITS（api_v2，POST {gptUrl}/tts）
-        gptUrl: 'http://127.0.0.1:9880'
-        gptRefAudio: ''                 # 参考音频路径（默认音色）
-        gptPromptText: ''               # 参考音频对应的文字
-        gptPromptLang: zh
-        gptTextLang: zh
-        gptVoices: ''                   # 多音色预设：每行 音色名|参考音频路径|参考文本|语言
-        # OpenAI 兼容 /v1/audio/speech（本地或自建）
-        openaiUrl: 'http://127.0.0.1:8000/v1'
-        openaiKey: ''
-        openaiModel: tts-1
-        openaiVoices: ''
-      paper:
-        pythonBin: python
-      video:
-        chromePath: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
-      heartbeat:
-        enabled: false
-        groupId: ''
-        chance: 0.35
-```
-
-说明：
-
-- 第三方脚本（`edge-tts`、`ffmpeg`、`puppeteer-core`、PyMuPDF）**未随包安装**；缺失时对应工具会返回可读错误，其它工具不受影响。`CHROME_PATH`、`FFMPEG_BIN`、`QQBOT_PYTHON`、`EDGE_TTS_BIN` 环境变量也可用。
+| 搜索资讯 | `bing_search` | 网页搜索（必应） |
+| 搜索资讯 | `rebang_hot` | 今日热榜 / B 站热榜 |
+| B 站 | `bili_read` | 读视频简介 / 字幕 / 弹幕 / 热评 |
+| B 站 | `bili_frames` | 抽帧拼图 |
+| B 站 | `bili_search` | 搜索 B 站视频 |
+| B 站 | `bili_hot` | B 站热门 |
+| 音乐 | `qqmusic_read` | 解析 QQ 音乐链接/卡片与歌词 |
+| 视频 | `video_styles` | 列出视频风格 |
+| 视频 | `bgm_list` | 列出可选 BGM |
+| 视频 | `video_plan` | 生成分镜方案 |
+| 视频 | `video_preview` | 预览画面 |
+| 视频 | `make_video` | 渲染 MP4 |
+| 视频 | `video_agent` | 一站式视频制作 |
+| 论文 | `paper_search` | 检索开放获取论文 |
+| 论文 | `paper_read` | 读取摘要 / PDF 正文 |
+| 用量 | `token_usage` | 查询会话与本轮 Token 用量 |
+| 视觉 | `qqbot_describe_image` | 查看并理解图片（`vision` 视觉模型） |
+| 图片生成 | `image_gen` | 文生图 |
+| 图片生成 | `image_edit` | 图片编辑 / 改图 |
+| 图片生成 | `image_add_text` | 图片加字 |
+| 图片生成 | `image_to_gif` | 图片转 GIF |
+| 语音 | `tts_speak` | 合成语音（可指定引擎、音色、语速、语气、格式、分段） |
+| 语音 | `tts_voices` | 查询各引擎音色列表 |
+| 语音 | `tts_tone` | 切换语气与语速 |
+| 语音 | `tts_profile` | 保存当前会话的语音偏好 |
+| 语音 | `voice_transcribe` | 语音转文字 |
+| 表情包 | `sticker_tree` | 查看标签文件夹树 |
+| 表情包 | `sticker_search` | 按关键词 / 情绪 / 场合 / 文件夹搜索 |
+| 表情包 | `sticker_pick` | 挑选一张表情并返回路径 |
+| 表情包 | `sticker_suggest` | 按当前心情推荐 1–3 张表情 |
+| 表情包 | `sticker_list` | 列出表情库（可按文件夹） |
+| 表情包 | `sticker_add` | 新增表情到库 |
+| 表情包 | `sticker_save_image` | 把指定图片一键入库（自动命名 / 去重 / 转 GIF / 整理） |
+| 表情包 | `sticker_update` | 修改表情标签 / 名称 |
+| 表情包 | `sticker_remove` | 删除表情 |
+| QQ 表情 | `qqface_list` | 浏览 / 搜索 QQ 系统表情 |
+| QQ 表情 | `qqface_send` | 发送 QQ 系统表情 |
+| 记忆 | `memory_save` | 保存长期记忆 |
+| 记忆 | `memory_search` | 搜索长期记忆 |
+| 记忆 | `memory_profile` | 读取用户/群画像 |
+| 记忆 | `memory_list` | 列出长期记忆 |
+| 记忆 | `memory_forget` | 遗忘 / 删除记忆 |
+| 提醒 | `reminder_add` | 创建定时提醒 |
+| 提醒 | `reminder_list` | 列出本会话待触发提醒 |
+| 提醒 | `reminder_remove` | 取消提醒 |
+| 订阅 | `subscribe_add` | 创建天气 / RSS / GitHub / 新闻订阅 |
+| 订阅 | `subscribe_list` | 列出本会话订阅 |
+| 订阅 | `subscribe_remove` | 取消订阅 |
+| 互动 | `qqbot_poll` | 发起按钮投票 |
+| 互动 | `qqbot_menu` | 发送按钮菜单 |
+| 互动 | `qqbot_persona` | 设置当前群/用户称呼与人设覆盖 |
+| 回复 | `qqbot_reply` | 逐条回复指定消息（引用 + @） |
+| 文件 | `qqbot_send_file` | 发送本地文件到 QQ（路径白名单） |
 
 ---
 
-## v0.8.0 新增扩展：表情包 / 图片生成 / 语音转写 / 长期记忆 / QQ 表情
+## 配置与数据目录
 
-5 个新模块与旧模块同样的注册方式（`extras.<模块>.enabled: false` 可单独关闭），默认开启。配置全部写在 `cordis.patch.yml` 的 `im-qqbot.config.extras` 下；绝大多数项都能在设置页对应主题里直接调，「表情包与自定义表情」主题里还可以直接上传自定义表情包并查看宫格+标签（v0.9.5）：
+- **主配置**：DSH profile 目录下的 `cordis.patch.yml`（含明文凭据，禁止外传）。
+- **额外机器人配置**：profile 目录下 `qqbot-bots.json`（权限 0600，含 AppSecret）。
+- **每个机器人的数据目录**：`~/.dsh-qqbot/bots/<appId>/`
+  - `stickers/`：自定义表情包索引与图片（按标签文件夹组织）
+  - `memory/`：长期记忆 `memory.json`
+  - `reminders/`：定时提醒
+  - `subscriptions/`：定时订阅 `subscriptions.json`
+  - `tts/`：语音合成输出与 `cache/`
+  - `heartbeat/`：冷场冒泡状态
+  - `persona/`：群/用户称呼覆盖
+  - `retry/`：发送失败重试队列 `queue.json`
+  - `audit/`：操作审计 `audit.jsonl`
+  - `repair/`：修复日志 `journal.jsonl`
+- **共享媒体目录**：`~/.dsh-qqbot/media/`（QQ 图片/语音下载缓存）；旧版单机器人目录升级时会自动迁移给主机器人。
+- **旧版兼容**：旧版共享目录 `~/.dsh-qqbot/{stickers,memory,reminders,...}` 会迁移到主机器人目录；如未自动生效，可在诊断修复里执行索引/目录修复。
 
-```yaml
-- id: im-qqbot
-  config:
-    extras:
-      qqface:
-        enabled: true
-        outDir: '~/.dsh-qqbot/workspace/downloads/qqface'   # 发送时懒拷贝到该目录（必须在 qqbot_send_file 白名单内；缺省 <agent cwd>/downloads/qqface）
-        allowNative: false              # <emoji:id> 原生内嵌格式在群聊/私聊实测不解析（只显示普通文字），默认停用；仅频道调试可设 true
-      sticker:
-        enabled: true
-        dir: '~/.dsh-qqbot/stickers'   # 表情包库目录（index.json + 图片本体，文件名为 s<id>_<语义名>.<ext>）
-        convertToGif: false             # true=入库时静态图自动转 GIF（也可单个传 convert_to_gif:true）
-        autoLabel: true                 # 首次上传缺名称/情绪/场景时自动看图命名打标签
-        labelProvider: 'pi-ai'          # v0.13.0：表情包管理模型（独立于 vision 视觉理解模型）
-        labelModel: 'qwen-vl-max'       # 需支持图片输入；留空则跳过自动命名
-      imagegen:
-        enabled: true
-        provider: auto                  # auto | openai | pollinations（auto：配了 baseUrl+apiKey 用 openai，否则用免 Key 的 pollinations）
-        baseUrl: 'https://api.siliconflow.cn/v1'   # 或火山方舟 https://ark.cn-beijing.volces.com/api/v3
-        apiKey: ''                      # 也可用环境变量 QQ_IMAGE_API_KEY
-        model: 'Kwai-Kolors/Kolors'     # 文生图模型
-        editModel: ''                   # 图生图模型，缺省同 model
-        size: '1024x1024'
-        outDir: '~/.dsh-qqbot/workspace/downloads/images'
-      asr:
-        enabled: true
-        baseUrl: 'https://api.siliconflow.cn/v1'   # OpenAI 兼容 /audio/transcriptions
-        apiKey: ''                      # 也可用环境变量 QQ_ASR_API_KEY
-        model: 'FunAudioLLM/SenseVoiceSmall'
-        ffmpegPath: 'ffmpeg'            # 也可用 FFMPEG_BIN
-      memory:
-        enabled: true
-        dir: '~/.dsh-qqbot/memory'
-        maxItems: 2000
-      tts:
-        format: mp3                     # silk=尝试产出 QQ 语音条格式（需 ffmpeg + npm i silk-wasm，失败自动回退 mp3）
+高级配置可直接编辑 `cordis.patch.yml` 中插件配置的 `extras` 段，每台机器人的设置独立；表单里的字段与 YAML 键一致（如 `extras.groupPolicy`、`extras.security`、`extras.tts`、`extras.sticker`、`extras.repair` 等）。改完保存并彻底重启 DSH。
+
+---
+
+## 常见问题 FAQ
+
+**Q：装完/升级后设置页还是旧界面，或新功能不生效？**  
+A：先看设置页顶部是否有黄色版本不一致提示；彻底退出 DeepSeek Harness（托盘右键退出）后重开。若宿主正在运行旧版插件，只换磁盘文件不会热更新。
+
+**Q：群里关闭了「仅回复 @」，机器人还是不理没 @ 的消息？**  
+A：QQ 平台默认只推送 @ 机器人的群消息。需要群主在手机 QQ 的群机器人设置里把「机器人可获取的群聊消息范围」设为「获取全部消息」。
+
+**Q：多台机器人在同一个群互相抢话怎么办？**  
+A：在每台机器人的「群聊与增强 → 群内发言策略」中：主机器人保持常规，其他机器人设为「仅 @ 回复」或「主机器人优先」；也可用「概率抢答」调整概率与冷却，或把群加入禁言群。
+
+**Q：某个人不能使用某个工具 / 指令？**  
+A：先看「安全与权限」：该用户等级是否为普通/信任/管理员，权限矩阵是否勾选对应权限点；再看是否被黑名单、限流或敏感词拦截；最后确认额外机器人工具名带 `_<appId>` 后缀，权限点按前缀匹配。
+
+**Q：怎么查某人的 OpenID 来加白名单/管理员？**  
+A：让对方在群里或私聊发送 `/bot-me`，机器人会返回其 QQ OpenID；复制到名单中即可。
+
+**Q：语音合成查询音色失败 / 没有声音？**  
+A：确认「语音合成」已启用且引擎密钥正确；改完配置后保存并彻底重启 DSH；`format=silk` 需要 ffmpeg 与 `silk-wasm`，缺失时会自动回退 mp3 并在结果中说明；清空 TTS 缓存目录后重试也能排除旧缓存问题。
+
+**Q：表情包上传后没有自动命名，或 GIF 转换失败？**  
+A：确认已启用表情包库并在「表情包管理模型」选择支持图片输入的模型，保存后点「测试识别」；缺少本机 Python + Pillow 时去重只做精确匹配、自动转 GIF 会回退原图、自动裁边压缩不生效。
+
+**Q：怎样彻底删除某台机器人或某台机器人数据？**  
+A：在管理弹窗删除额外机器人会断开并从配置移除；如需清除数据，再手动删除 `~/.dsh-qqbot/bots/<appId>/`。删除前建议先导出备份。
+
+**Q：升级后原本的数据 / 表情包 / 记忆还在吗？**  
+A：主机器人自动使用迁移后的原数据目录；额外机器人各自数据目录一直独立保留。升级不会覆盖 `~/.dsh-qqbot/` 下的用户数据。
+
+---
+
+## 测试、开发与版本
+
+- 当前版本：`0.17.2`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
+- 本仓库 `lib/` 为已编译的纯 JavaScript 运行时文件；仓库不含 TypeScript `src/`，日常安装请直接从 npm 或 GitHub 获取，无需本地 `npm run build`。
+- 回归测试（在仓库目录直接运行）：
+
+```bash
+node test-v0171.mjs
+node test-v0170.mjs
+node test-v0160.mjs
+node test-extras-v080.mjs
+node test-multibot-v0152.mjs
 ```
 
-| 工具 | 作用 | 依赖 |
-| --- | --- | --- |
-| `reminder_add` / `reminder_list` / `reminder_remove`（v0.15.0） | **定时提醒**：`reminder_add({ text, delay_seconds? | at?, repeat?: "none" | "daily" | "weekly" })` 让机器人在指定时间（或 N 秒后）回到当前会话发一条提醒；`reminder_list` 查看本会话未到期提醒；`reminder_remove({ id })` 取消。失败自动 1 分钟后重试，持久化在 `~/.dsh-qqbot/reminders/`。需权限「定时提醒」`reminder`（普通/信任/管理员默认可用） | 有（`extras.reminder.enabled` 默认开；`dir`、`tickMs` 可调） |
-| `qqbot_reply`（v0.14.0） | **逐条回复 + 引用指定消息 + @ 指定人**：群里多人/多条消息需要分别回复时，对每个人各调用一次 `qqbot_reply({ to: "对方昵称或openid", text: "回复内容" })`——每次单独发一条消息，正文开头自动 `@对方`（`<@!openid>`）并引用对方那条消息（`message_reference`）；也可以 `message_id` 精确引用某条历史消息；`quote/mention` 可单条关闭。普通回复（不调工具）在群聊里也会自动 @ 触发者 + 引用触发消息（`config.reply.quote/mention` 可关）。若同一轮已用工具发过相同文本，assistant 正文不会重复发送 | 无；需权限「回复消息（引用/@）」归在普通/信任/管理员默认 |
-| `sticker_tree` / `sticker_add` / `sticker_search` / `sticker_pick` / `sticker_list` / `sticker_update` / `sticker_remove` | 自定义表情包库：QQ 里把图片/表情包发给机器人说「存成表情包」即可入库；首次上传缺名称/情绪/场景时由独立的「表情包管理模型」（`extras.sticker.labelProvider/labelModel`，不依赖 `vision`）看图自动生成「画面内容（适用场合 / 表达心情）」并写进入库文件名（`s<id>_<语义名>.<ext>`）；GIF/BMP 会先转 PNG 首帧再送模型；勾选或传 `convert_to_gif` 时静态图转 GIF；**相似度去重**：入库前与原图/入库文件哈希（100%）及 dHash+aHash 感知相似度比对，>80% 先不入库、由机器人询问是否保留，确认后带 `force:true` 才存；**v0.13.1 标签文件夹文件树**：`groupFolders` 默认开启，图片按「情绪→场合→首关键词→未分类」归入 `库目录/<标签>/<图片>`，AI 先用 `sticker_tree()` 看标签文件夹、再用 `sticker_tree({ folder })` / `sticker_search({ folder })` / `sticker_pick({ folder })` 进文件夹挑图；设置页顶部显示标签文件夹筛选条，卡片显示 `📁 标签/` 与识别标签 | 无（GIF 转换 / 感知相似度需 Python + Pillow，缺 Pillow 时仍做内容哈希精确去重） |
-| `qqface_list` / `qqface_send` | QQ 系统表情库：随插件打包 QFace QQNT 离线档案 **546 个 QQ 原生表情**（经典小黄脸 293、Lottie 动画 155、Unicode 符号 68、活动限定 21、互动 9），其中 **404 个带静态 PNG 原图**（约 9 MB），并按名称映射官方机器人《Emoji 列表》116 个系统表情 ID。**v0.9.4：546 条全部打完标签**——404 条有图的逐张看图审核、142 条无图的按官方名称/语义审核，每条带 `emotion`（情绪）+ `scene`（适用场合）+ `tags`（平均 7.3 个关键词，含同义/口语说法），`qqface_list` 按名称 / QQ代码 / `/代码` / 情绪 / 场景 / 标签检索（如 无语、被夸、求安慰、上班摸鱼、端午、过年、晚安），返回里直接显示「情绪 / 场景 / 标签」；`qqface_send` 返回懒拷贝到 `downloads/qqface` 的图片绝对路径，再调 `qqbot_send_file` 发出表情图（`<emoji:id>` 原生内嵌在群聊/私聊实测只显示普通文字，原生模式默认停用，仅 `extras.qqface.allowNative=true` 时供频道调试）；资源暂缺的 142 个退回近似 Unicode emoji | 无（数据随包，无需联网） |
-| `image_gen` / `image_edit` / `image_add_text` / `image_to_gif` | 文生图、图生图/改图、给图加字做表情包、静态图转 GIF | `image_gen` 无 Key 走 Pollinations；`image_edit` 需 OpenAI 兼容接口；后两个需 Python + Pillow |
-| `voice_transcribe` | 语音转文字：`.silk` 用 `silk-wasm` 解码，`.amr/.mp3/.wav/...` 用 ffmpeg 转码，再调 `/audio/transcriptions` | `ffmpeg`、可选 `silk-wasm`、ASR `baseUrl/apiKey` |
-| `memory_save` / `memory_search` / `memory_profile` / `memory_list` / `memory_forget` | 长期记忆：用户画像、偏好、事件、群梗，本地 JSON，关键词+重要度+时间衰减检索 | 无 |
-| `tts_speak` / `tts_voices` / `tts_tone` | v0.11.0：多引擎语音合成 + 语气/语速工具。`tts_tone({ tone: "温柔", speed: 0.9 })` 改变语气（18 种：中性/开心/激动/温柔/撒娇/生气/悲伤/严肃/平静/耳语/害羞/惊讶/活泼/安慰/冷漠/疲惫/哭腔/无聊，认中文别名）与语速，对之后的 `tts_speak` 持续生效，`reset:true` 恢复，`tone:"list"` 查看说明；`tts_speak` 可单次传 `tone`/`speed` 覆盖。各引擎落地：Edge 音高+语速+音量近似；豆包 `voice_settings.instructions/pitch/volume`；MiMo 写入自然语言指令；百炼 `input.instruction(s)`（`qwen3-tts-flash` 不支持会如实注明）；GPT-SoVITS 语速近似；OpenAI 兼容 `instructions`（被拒自动去掉重试）。 | 同 v0.10.0 |
-
-使用建议（写进群聊/私聊提示词即可让模型养成习惯）：
-
-- **自定义表情包（v0.9.4）**：用户在聊天里发来图片/表情包 → 直接把路径传给 ``sticker_add({ path })``。名字/情绪/场景可以省略：插件会调「表情包管理模型」（v0.13.0 起在设置页「表情包与自定义表情」里单独设置 `labelProvider/labelModel`，不再借用「图片与文件」的视觉理解模型；旁边有「测试识别」按钮可验证）看图生成「画面内容（适用场合 / 表达心情）」并写进入库文件名（`s1a2b3c4_猫猫无语-被怼到没话说.gif`）。如果库里已有相似度 >80% 的表情，`sticker_add` 会先返回相似候选并让你**询问用户是否保留**：用户说保留 → 再调 ``sticker_add({ ..., force: true })``；说不保留 → 跳过或 ``sticker_update`` 把新标签补给旧表情。设置页「表情包与自定义表情」里有「上传静态图片时自动转成 GIF」勾选框（`extras.sticker.convertToGif`）。
-- **QQ 系统表情**：想用 QQ 原生小黄脸/动画表情时 ``qqface_list({ query: "无语" })`` 挑一个 → ``qqface_send({ name: "白眼" })`` 拿图片路径 → ``qqbot_send_file({ file_path })`` 发出（和表情包同一套发送方式，聊天里显示 QQ 原生表情图）。v0.9.4 起 546 条表情都带情绪/场景/标签，可以直接用「被夸 / 求安慰 / 上班摸鱼 / 端午 / 过年 / 晚安」这类口语说法搜。
-- **QQ 原生表情（v0.9.2 尝试，v0.9.3 实测结论）**：`<emoji:id>` 内嵌格式只在官方频道消息生效，真机群聊/私聊测试时对方只看到普通文字（如 `<emoji:4>`）。因此原生模式已默认停用：即使传 `mode:"native"` 也会自动回退图片模式并提示，不会再把字面 tag 发到聊天里；只有手写 `extras.qqface.allowNative: true`（仅频道场景调试）才会真的发原生文本消息。日常发 QQ 表情请用默认图片模式。
-- **图片生成**：``image_gen({ prompt })`` → 用返回的路径调 ``qqbot_send_file``；做表情包用 ``image_add_text({ image_path, text })``。
-- **语音（v0.11.0 多引擎 + 语气/语速）**：智能体可按聊天气氛先用 ``tts_tone({ tone: "温柔", speed: 0.9 })`` 改语气和语速（对后续 ``tts_speak`` 持续生效，``tts_tone({ reset: true })`` 恢复，``tts_tone({ tone: "list" })`` 看全部语气）；发语音 ``tts_speak({ text, voice, provider, speed, tone })`` → ``qqbot_send_file``（单次传 ``tone``/``speed`` 只影响这一条）。`provider` 可选 `edge`（默认免费）/ `doubao` / `mimo` / `bailian` / `gptsovits` / `openai`，单次调用可临时切引擎；不知道音色就先 ``tts_voices({ provider: "edge", query: "粤语" })``，或 ``tts_voices({ provider: "list" })`` 看哪些引擎已配好。设置页「语音合成」可切引擎、查音色下拉、**试听当前音色**、调语速倍率（0.5–2.0）。听语音 ``voice_transcribe({ file_path })``（入站语音没有平台 ASR 文本时，消息里会带本地 `Voice file:` 路径）。
-- **记忆**：聊到名字、生日、喜好、约定、群梗时 ``memory_save``；回答前 ``memory_search`` / ``memory_profile``。
-
----
-
-## 安全与数据
-
-- 额外机器人的凭据保存在当前 profile 目录的 `qqbot-bots.json` 中，写入权限为 `0600`（仅当前用户可读写）。**该文件包含明文 AppSecret，请勿分享或提交到公开仓库。**
-- 主机器人的凭据保存在你的 DSH profile 配置中。
-- 本 GitHub 仓库是发布产物，**不含任何真实 AppID / AppSecret、`qqbot-bots.json` 或聊天记录**。
-- 公开仓库里的 `cordis.patch.yml` 只是 bundle 模板，凭据字段使用环境变量占位符，真实凭据由你自己的 profile / 环境提供。
-- 需要迁移或备份时，可直接使用管理弹窗的 **导出备份 / 导入备份**。导出的备份文件包含主机器人和额外机器人的 AppSecret，请妥善保管，不要上传或分享。
-- `install.sh` 默认安装 `dsh-qqbot-ultra`；也可以直接通过 DSH 插件列表或 `dsh plugin add dsh-qqbot-ultra` 安装。
-
----
-
-## 仓库说明
-
-- 本仓库是**编译后的可运行发行版**（`lib/` 下的 JavaScript + 类型声明、客户端界面代码、资源和 locale），不包含上游 TypeScript `src/` 源工程与构建脚本。
-- 当前发布版本 `0.7.8`（基于上游 `0.5.6`），`CHANGELOG.md` 记录本发行版的变更并保留上游历史。
-- DSH 0.4 提示：插件在 `apply` 时 `tools` / `llm` / `attachments` 服务尚未激活，扩展功能须通过 `ctx.inject([...], scopedCtx => …)` 注册；v0.7.1 已修复，若工具列表里看不到 `qqbot_send_file`、`qqbot_describe_image` 或 extras 工具，请确认版本不低于 0.7.1。
-- 上游项目：<https://github.com/tencent-connect/dsh-qqbot>
-- 上游 npm 包：`@tencent-connect/dsh-qqbot`
-
-### 常见问题
-
-**Q：为什么添加了新机器人，但页面上还是显示原来的？**
-A：添加成功后点「完成」，在列表里点击新机器人旁边的「选择」即可切换为当前配置对象；所有机器人同时在线，不需要退出原来的机器人。
-
-**Q：为什么我在设置里关掉了「仅回复 @」，群里普通消息还是不理？**
-A：QQ 平台默认只推送 @ 机器人的群消息。还需要群管理员在 QQ 群设置里把该机器人的「可获取的群聊消息范围」设为「获取群内全部消息」。
-
-**Q：之前的聊天记录/会话还在吗？**
-A：会话按 `qqbot:<AppID>:<场景>:<对象>` 隔离保存。同一 AppID 升级后仍可沿用已有会话；不同的新增机器人拥有各自独立的会话。
-
-**Q：可以同时用两个 QQ 号分别登录不同机器人吗？**
-A：可以。每个 AppID 都是完全独立的机器人身份，会各自收到自己所在群和私聊的消息。
+- 完整变更记录：[CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md)。
+- 反馈问题：<https://github.com/xbydx/dsh-qqbot-ultra/issues>。
+- 文档更新日期：2026-12-28，对应代码版本 v0.17.2。
 
 ---
 
 ## License
 
-[MIT](./LICENSE)
-
-本项目基于 [tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 修改，原项目及其贡献者保留相应版权与许可。
+MIT。本项目为社区增强版；原上游项目 `@tencent-connect/dsh-qqbot` 的版权与许可归其作者所有。
