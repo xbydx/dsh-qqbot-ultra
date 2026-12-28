@@ -6,7 +6,7 @@
 
 **A multi-bot QQ plugin for DeepSeek Harness (DSH), deeply enhanced from [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6.**
 
-**Current version: v0.18.0** · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
+**Current version: v0.19.0** · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG & file manager panel / cloud-drive import / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -52,7 +52,7 @@ Beyond chatting, QQBot Ultra provides:
 | Interaction | `qqbot_poll` button polls, `qqbot_menu` button menus, `qqbot_persona`, idle heartbeat |
 | Papers | `paper_search`, `paper_read` |
 | Operations | Runtime diagnostics; Diagnostics & Repair (5 groups / 33 checks, progress & ordered status, diagnose-then-fix, repair model, detailed report export); diagnostic bundle; audit log; `token_usage` |
-| Knowledge & web | Per-bot local RAG knowledge base (txt/md/csv/json/html/docx/pptx/xlsx/pdf/web URL ingestion, chunked retrieval with sources); readable web extraction & summaries; read-later list |
+| Knowledge & web | Per-bot local RAG knowledge base (txt/md/csv/json/html/docx/pptx/xlsx/pdf/web URL ingestion, chunked retrieval with sources); AI knowledge file manager panel (path/file list/upload/delete/auto-parse/AI classification); cloud drives (WebDAV / sync folders / rclone); readable web extraction & summaries; read-later list |
 | Productivity | Todo board (due date / assignee / priority / report); daily briefing (weather + todos + today's reminders + keyword news, optional LLM polish); custom Cron AI jobs; structured group minutes with Markdown export |
 | Creation & office | Sticker workshop (image generation + caption + GIF + library save in one call); audio/video transcription & summaries (chapter timestamps + Markdown/txt); office toolbox (Word/Excel/PPT/Markdown/CSV/HTML/TXT generation, PDF merge/split/extract/compress/OCR, batch image conversion/compression) |
 | Voice dialog & translation | Voice dialog mode (QQ voice → auto ASR → short spoken-style model reply → auto TTS voice message); translation tool and per-chat auto-translate / bilingual group replies |
@@ -180,7 +180,7 @@ Each bot stores its own settings (top to bottom):
 6. **斜杠指令** (Slash commands) — available command list.
 7. **安全与权限** (Security & permissions) — robot-permission capsule, permission switch, 3-tier matrix, trusted/admin OpenIDs, restore defaults, private/group/command access, pairing-code allowlists.
 8. **群聊与增强** (Groups & enhancements) — group policy, group summary, subscriptions, anti-spam/security, persona, auto-compact, retry, TTS cache, sticker auto-optimize, jobs panel (reminders / subscriptions / AI jobs / briefings).
-9. **知识库与网页阅读** (Knowledge & web reading, v0.18.0) — knowledge base toggle, chunk size (200–2000), top-K (1–10), max document chars; web read toggle/max chars/timeout/default-save.
+9. **知识库与网页阅读** (Knowledge & web reading, v0.18.0) — knowledge base toggle, chunk size (200–2000), top-K (1–10), max document chars; web read toggle/max chars/timeout/default-save; v0.19.0 adds the AI knowledge file manager panel (folder path, file list, upload/delete, auto-parse & AI auto-organize checkboxes) and cloud drives (WebDAV / local sync folders / rclone).
 10. **待办、简报与定时 AI 任务** (Todos, briefings & scheduled AI jobs, v0.18.0) — todo board switch; briefing time/city/news keywords/aggregates/LLM polish/tick; AI job tick/default provider & model/history size; group minutes default period and daily message cap.
 11. **表情包工坊与音视频办公** (Sticker workshop & media/office, v0.18.0) — workshop defaults (GIF/save/send); media max MB and max transcript chars; office Python path, batch image limit, default image quality.
 12. **语音对话、翻译与用量预算** (Voice dialog, translation & usage budget, v0.18.0) — voice dialog enable/auto transcribe/auto voice reply/max chars/language/reply timeout; translation default mode/target language/auto inbound/glossary/dedicated provider & model; usage prices (input/output/cache read/cache write), daily/monthly budgets, alert target, currency and usage chart.
@@ -303,6 +303,7 @@ Private chat, group chat and slash commands each support **Open / Allowlist / Cl
 ### v0.18.0 additions (12 features)
 
 - **Knowledge-base RAG**: `knowledge_add` accepts text, local files (txt/md/csv/json/html/docx/pptx/xlsx/pdf) or a web URL; `knowledge_search` returns relevant chunks with source titles; `knowledge_list` / `knowledge_remove` / `knowledge_stats` manage documents; stored per bot at `bots/<appId>/knowledge/knowledge.json`.
+- **v0.19.0 knowledge file manager**: inside the Knowledge & web reading theme, the top shows the current local knowledge folder (breadcrumbs + absolute path) and below is a detailed file/folder list with upload (button/drag-and-drop), new folder, delete, parse and "AI classify". With "Auto-parse files" and "AI auto-organize after parsing" checked, uploaded/imported files are extracted into the index, classified by the model into a category folder under `knowledge/files/` (moving the file and updating source/tags), with an extension-based fallback when the model is unavailable. The panel also connects WebDAV (Jianguoyun / Nextcloud / AList etc.), local/sync folders (Baidu Netdisk sync space / OneDrive sync folders etc.) and rclone remotes (OneDrive / Google Drive / Dropbox etc.), with test, browse and single-file/folder import (max 30 files, 50MB per file, 100MB total). The AI can also manage files with `knowledge_file_list` / `knowledge_mkdir` / `knowledge_file_parse` / `knowledge_organize` / `knowledge_file_delete`.
 - **Web reading & read-later**: `web_read` extracts title/text/summary/points (optionally `save:true` into the knowledge base or `later:true` into read-later); `read_later_add/list/read/remove` manage the list.
 - **Scheduled AI jobs**: `ai_job_add` accepts a 5-field Cron or daily/weekly/hourly/interval schedule, calls the model when due and sends the result back to the originating chat; `ai_job_list` / `ai_job_pause` / `ai_job_remove` / `ai_job_run` manage jobs; failures are recorded and briefly notified.
 - **Todo board**: `todo_add` supports due date, assignee, priority (high/medium/low) and note; `todo_list` / `todo_done` / `todo_update` / `todo_remove` / `todo_report` manage per-chat tasks.
@@ -321,7 +322,7 @@ Private chat, group chat and slash commands each support **Open / Allowlist / Cl
 
 > Extra bots append `_<appId>` to every tool name.
 
-Search/news: `bing_search`, `rebang_hot`. Bilibili: `bili_read`, `bili_frames`, `bili_search`, `bili_hot`. Music: `qqmusic_read`. Video: `video_styles`, `bgm_list`, `video_plan`, `video_preview`, `make_video`, `video_agent`. Papers: `paper_search`, `paper_read`. Usage: `token_usage`. Vision: `qqbot_describe_image`. Images: `image_gen`, `image_edit`, `image_add_text`, `image_to_gif`. Voice: `tts_speak`, `tts_voices`, `tts_tone`, `tts_profile`, `voice_transcribe`. Stickers: `sticker_tree`, `sticker_search`, `sticker_pick`, `sticker_suggest`, `sticker_list`, `sticker_add`, `sticker_save_image`, `sticker_update`, `sticker_remove`. QQ emoji: `qqface_list`, `qqface_send`. Memory: `memory_save`, `memory_search`, `memory_profile`, `memory_list`, `memory_forget`. Reminders: `reminder_add`, `reminder_list`, `reminder_remove`. Subscriptions: `subscribe_add`, `subscribe_list`, `subscribe_remove`. Interaction: `qqbot_poll`, `qqbot_menu`, `qqbot_persona`. Reply: `qqbot_reply`. File: `qqbot_send_file`. Knowledge: `knowledge_add`, `knowledge_search`, `knowledge_list`, `knowledge_remove`, `knowledge_stats`. Web: `web_read`, `read_later_add`, `read_later_list`, `read_later_read`, `read_later_remove`. AI jobs: `ai_job_add`, `ai_job_list`, `ai_job_remove`, `ai_job_pause`, `ai_job_run`. Todos: `todo_add`, `todo_list`, `todo_done`, `todo_update`, `todo_remove`, `todo_report`. Briefings: `briefing_add`, `briefing_list`, `briefing_remove`, `briefing_pause`, `briefing_send_now`. Group minutes: `group_minutes`, `group_minutes_history`. Sticker workshop: `sticker_make`. Voice dialog: `voice_dialog_status`. Media: `media_transcribe`, `media_summarize`. Office: `office_create`, `pdf_tool`, `image_convert`. Translation: `translate_text`, `translate_mode`, `translate_status`. Usage: `usage_summary`, `usage_reset_today`.
+Search/news: `bing_search`, `rebang_hot`. Bilibili: `bili_read`, `bili_frames`, `bili_search`, `bili_hot`. Music: `qqmusic_read`. Video: `video_styles`, `bgm_list`, `video_plan`, `video_preview`, `make_video`, `video_agent`. Papers: `paper_search`, `paper_read`. Usage: `token_usage`. Vision: `qqbot_describe_image`. Images: `image_gen`, `image_edit`, `image_add_text`, `image_to_gif`. Voice: `tts_speak`, `tts_voices`, `tts_tone`, `tts_profile`, `voice_transcribe`. Stickers: `sticker_tree`, `sticker_search`, `sticker_pick`, `sticker_suggest`, `sticker_list`, `sticker_add`, `sticker_save_image`, `sticker_update`, `sticker_remove`. QQ emoji: `qqface_list`, `qqface_send`. Memory: `memory_save`, `memory_search`, `memory_profile`, `memory_list`, `memory_forget`. Reminders: `reminder_add`, `reminder_list`, `reminder_remove`. Subscriptions: `subscribe_add`, `subscribe_list`, `subscribe_remove`. Interaction: `qqbot_poll`, `qqbot_menu`, `qqbot_persona`. Reply: `qqbot_reply`. File: `qqbot_send_file`. Knowledge: `knowledge_add`, `knowledge_search`, `knowledge_list`, `knowledge_remove`, `knowledge_stats`. Knowledge files: `knowledge_file_list`, `knowledge_mkdir`, `knowledge_file_parse`, `knowledge_organize`, `knowledge_file_delete`. Web: `web_read`, `read_later_add`, `read_later_list`, `read_later_read`, `read_later_remove`. AI jobs: `ai_job_add`, `ai_job_list`, `ai_job_remove`, `ai_job_pause`, `ai_job_run`. Todos: `todo_add`, `todo_list`, `todo_done`, `todo_update`, `todo_remove`, `todo_report`. Briefings: `briefing_add`, `briefing_list`, `briefing_remove`, `briefing_pause`, `briefing_send_now`. Group minutes: `group_minutes`, `group_minutes_history`. Sticker workshop: `sticker_make`. Voice dialog: `voice_dialog_status`. Media: `media_transcribe`, `media_summarize`. Office: `office_create`, `pdf_tool`, `image_convert`. Translation: `translate_text`, `translate_mode`, `translate_status`. Usage: `usage_summary`, `usage_reset_today`.
 
 ---
 
@@ -329,7 +330,7 @@ Search/news: `bing_search`, `rebang_hot`. Bilibili: `bili_read`, `bili_frames`, 
 
 - Main config: `<DSH profile>/cordis.patch.yml` (contains plaintext credentials; never share).
 - Extra bots: `<DSH profile>/qqbot-bots.json` (mode `0600`).
-- Per-bot data: `~/.dsh-qqbot/bots/<appId>/` with `stickers/`, `memory/`, `reminders/`, `subscriptions/`, `tts/` (+`cache/`), `heartbeat/`, `persona/`, `retry/`, `audit/`, `repair/`, plus v0.18.0 dirs: `knowledge/` (`knowledge.json`), `webread/` (`readlater.json`), `ai-jobs/` (`ai-jobs.json`), `todo/` (`todos.json`), `briefing/` (`briefings.json`), `group-report/` (`history/YYYY-MM-DD.jsonl`), `translate/` (`translate-settings.json`), `usage/` (`usage.json`), `exports/` (minutes, media summaries, office toolbox output).
+- Per-bot data: `~/.dsh-qqbot/bots/<appId>/` with `stickers/`, `memory/`, `reminders/`, `subscriptions/`, `tts/` (+`cache/`), `heartbeat/`, `persona/`, `retry/`, `audit/`, `repair/`, plus v0.18.0 dirs: `knowledge/` (`knowledge.json`, `manager.json`, `drives.json`, `files/`), `webread/` (`readlater.json`), `ai-jobs/` (`ai-jobs.json`), `todo/` (`todos.json`), `briefing/` (`briefings.json`), `group-report/` (`history/YYYY-MM-DD.jsonl`), `translate/` (`translate-settings.json`), `usage/` (`usage.json`), `exports/` (minutes, media summaries, office toolbox output).
 - Shared media cache: `~/.dsh-qqbot/media/`.
 - Legacy single-bot data under `~/.dsh-qqbot/` is migrated to the primary bot directory; diagnostics repair can re-run index/directory repairs if needed.
 - Advanced settings can be edited under the plugin's `extras` section in `cordis.patch.yml`; each bot's settings are independent. Save and fully restart DSH.
@@ -372,11 +373,12 @@ Yes. Primary bot keeps migrated data; extra bot directories are separate and nev
 
 ## Testing, Development & Version
 
-- Current version: `0.18.0` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
+- Current version: `0.19.0` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
 - This repository is a compiled runtime distribution (`lib/` contains plain JavaScript, declarations, client UI, assets and locales); it does not include the upstream TypeScript `src/` or build pipeline. Install from npm/GitHub; no local build needed.
 - Regression tests (run in the repository root):
 
 ```bash
+node test-v0190.mjs
 node test-v0180.mjs
 node test-v0171.mjs
 node test-v0170.mjs
@@ -386,7 +388,7 @@ node test-multibot-v0152.mjs
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md).
 - Issues: <https://github.com/xbydx/dsh-qqbot-ultra/issues>.
-- Documentation updated 2026-12-28 for code version v0.18.0.
+- Documentation updated 2026-12-28 for code version v0.19.0.
 
 ---
 

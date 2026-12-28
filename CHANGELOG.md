@@ -6,6 +6,18 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [0.19.0] - 2026-12-28
+
+### 新增：AI 知识库文件管理面板与网盘接入（每台机器人独立文件夹）
+
+1. **设置页新面板**：「知识库与网页阅读」主题内新增「AI 知识库文件管理（v0.19.0 · 本地面板 + 网盘接入）」子面板：顶部显示当前文件夹位置（面包屑 + 本地绝对路径），下面是详细文件列表（名称 / 类型与大小 / 解析状态 / 分类与标签 / 操作），支持新建文件夹、上传（按钮或拖放，多文件）、删除、重新解析与「AI 分类」。
+2. **勾选项**：面板内置「文件自动解析」与「解析后由 AI 自动分类管理」两个勾选项，偏好按机器人保存到 `bots/<appId>/knowledge/manager.json`；上传或网盘导入时按勾选项自动执行。
+3. **自动解析与 AI 分类**：解析沿用知识库文本提取（txt/md/csv/json/html/docx/pptx/xlsx/pdf），索引写入 `knowledge.json`；解析后由模型返回 `{folder, tags}`，在本地知识库 `files/` 下新建分类目录（最多 2~3 级）并移动文件，同时更新索引的 `source` 与标签；模型不可用时按扩展名规则兜底分类（文档/表格/演示/PDF/网页/数据/其他）。
+4. **AI 自主管理工具**：新增 `knowledge_file_list`、`knowledge_mkdir`、`knowledge_file_parse`、`knowledge_organize`、`knowledge_file_delete`，AI 可在 QQ 对话中自行查看、建分类目录、解析、归类移动与删除知识库文件。
+5. **网盘接入**：新增 `lib/extras/knowledge/cloud.js`，支持三类网盘——WebDAV（坚果云 / Nextcloud / AList 等，纯 Node fetch 实现 PROPFIND/GET）、本机/同步盘目录（百度网盘同步空间 / OneDrive 同步文件夹等）、rclone 远程（OneDrive / Google Drive / Dropbox 等，以本机 rclone 后端为准）；配置存于 `knowledge/drives.json`，列表接口不回传密码；面板可添加/测试/浏览/导入单文件或整个文件夹（单次最多 30 个文件、单文件 50MB、总量 100MB），导入后按勾选项自动解析与 AI 分类。
+6. **RPC 与协议**：新增 `dsh-qqbot/knowledge` 端点（`knowledge.list/prefs/mkdir/upload/delete/parse/organize` 与 `drives.list/save/remove/test/browse/import`），按 appId 路由；`core.js` 的 `llmModules` 加入 `knowledge`，使 AI 分类在模型服务就绪后可用。
+7. **版本与测试**：版本统一为 `0.19.0`；新增 `test-v0190.mjs`（12 项：文件目录/偏好、上传自动解析与规则分类、关闭自动解析后手动解析、手动分类移动与索引更新、删除同步清索引、5 个新工具、RPC 全流程、本机网盘导入、WebDAV 密码遮罩、rclone 校验、设置页接线）；当前六套有效回归测试共 87 项全部通过。
+
 ## [0.18.0] - 2026-12-28
 
 ### 新增：12 项功能、4 个设置主题与用量费用面板（每台机器人独立配置与数据）

@@ -6,6 +6,18 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.0] - 2026-12-28
+
+### Added: AI knowledge-base file manager panel and cloud-drive import (per-bot folders)
+
+1. **New settings panel**: a new "AI knowledge-base file management (v0.19.0 · local panel + cloud drives)" sub-panel inside the Knowledge & web reading theme. It shows the current folder location (breadcrumbs + local absolute path) at the top and a detailed file list below (name / type & size / parsed status / category & tags / actions), with new folder, upload (button or drag-and-drop, multiple files), delete, re-parse and "AI classify".
+2. **Checkboxes**: "Auto-parse files" and "Let AI auto-organize after parsing" are stored per bot in `bots/<appId>/knowledge/manager.json` and applied to uploads and cloud imports.
+3. **Auto-parse and AI classification**: parsing reuses knowledge-base extraction (txt/md/csv/json/html/docx/pptx/xlsx/pdf) and writes the index to `knowledge.json`; after parsing the model returns `{folder, tags}`, creates a category folder under `knowledge/files/` (up to 2–3 levels) and moves the file there while updating the index `source` and tags. If the model is unavailable, a fallback classifies by extension (文档/表格/演示/PDF/网页/数据/其他).
+4. **AI-managed file tools**: adds `knowledge_file_list`, `knowledge_mkdir`, `knowledge_file_parse`, `knowledge_organize`, `knowledge_file_delete` so the AI can inspect, create folders, parse, organize/move and delete knowledge files from QQ chat.
+5. **Cloud drives**: new `lib/extras/knowledge/cloud.js` supports WebDAV (Jianguoyun / Nextcloud / AList etc., pure Node fetch PROPFIND/GET), local/sync folders (Baidu Netdisk sync space, OneDrive sync folders, etc.) and rclone remotes (OneDrive / Google Drive / Dropbox etc., depending on the local rclone backends). Config is stored in `knowledge/drives.json`; passwords are never returned by the list API. The panel can add/test/browse drives and import a single file or a whole folder (max 30 files, 50MB per file, 100MB total), then auto-parse and AI-organize imported files according to the checkboxes.
+6. **RPC & protocol**: adds the `dsh-qqbot/knowledge` endpoint (`knowledge.list/prefs/mkdir/upload/delete/parse/organize` and `drives.list/save/remove/test/browse/import`) routed by appId; `core.js` adds `knowledge` to `llmModules` so AI classification works once the LLM service is ready.
+7. **Version & tests**: bumped to `0.19.0`; new `test-v0190.mjs` (12 cases); the six active regression suites now total 87 passing cases.
+
 ## [0.18.0] - 2026-12-28
 
 ### Added: 12 features, 4 settings themes and a usage/cost panel (per-bot config and data)
