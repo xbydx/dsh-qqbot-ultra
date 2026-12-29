@@ -1,4 +1,4 @@
-// v0.20.1 测试：「启用权限隔离」移到「安全与权限」最上方，关闭时机器人权限胶囊也灰白淡化并禁用交互
+// v0.31.0 测试：「启用权限隔离」移到「安全与权限」最上方，关闭时机器人权限胶囊也灰白淡化并禁用交互
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -8,16 +8,16 @@ async function test(name, fn) {
     try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
     catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.20.1 启用权限隔离置顶 + 机器人权限胶囊联动测试 ==');
+console.log('\n== v0.31.0 启用权限隔离置顶 + 机器人权限胶囊联动测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.20.1', async () => {
+await test('1. 版本三处一致为 0.31.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.20.1');
-    assert.equal(PLUGIN_VERSION, '0.20.1');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.20.1"'));
+    assert.equal(pkg.version, '0.31.0');
+    assert.equal(PLUGIN_VERSION, '0.31.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
 });
 
 await test('2. 「启用权限隔离」是安全与权限主题的第一个子项，位于机器人权限胶囊之前且在淡化容器之外', async () => {

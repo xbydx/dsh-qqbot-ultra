@@ -41,14 +41,15 @@ try {
         const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
         const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
         const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-        assert.equal(pkg.version, '0.20.1');
-        assert.equal(PLUGIN_VERSION, '0.20.1');
-        assert.ok(client.includes('const PLUGIN_VERSION = "0.20.1"'));
+        assert.equal(pkg.version, '0.31.0');
+        assert.equal(PLUGIN_VERSION, '0.31.0');
+        assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
         assert.ok(existsSync(new URL('./lib/extras/knowledge/cloud.js', import.meta.url)));
         assert.ok(existsSync(new URL('./lib/host/knowledge-rpc.js', import.meta.url)));
         assert.ok(client.includes('function KnowledgePanel'));
         assert.ok(client.includes('KNOWLEDGE_RPC_ENDPOINT') && client.includes('KNOWLEDGE_METHODS'));
-        assert.ok(client.includes('AI 知识库文件管理（v0.19.0 · 本地面板 + 网盘接入）'));
+        assert.ok(client.includes('AI 知识库文件管理（v0.19.0 · 本地面板）'));
+        assert.ok(client.includes('网盘接入（v0.27.0 · 独立功能'));
         assert.ok(client.includes('文件自动解析') && client.includes('解析后由 AI 自动分类管理'));
     });
 
@@ -256,7 +257,7 @@ try {
         const goodRclone = await handler('drives.save', { appId: 't190', name: 'GDrive', provider: 'rclone', target: 'gdrive:' });
         assert.equal(goodRclone.ok, true);
         const providers = (await handler('drives.list', { appId: 't190' })).value.providers.map((p) => p.id);
-        assert.deepEqual(providers, ['webdav', 'local', 'rclone']);
+        assert.deepEqual(providers, ['webdav', 'local', 'rclone', 'cmcloud', 'quark']);
         const found = (await handler('drives.test', { appId: 't190', id: 'missing-id' }));
         assert.equal(found.ok, false);
     });
@@ -292,7 +293,7 @@ try {
         assert.ok(core.includes("'knowledge'"));
         const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
         assert.ok(client.includes('KnowledgePanel, { key: "knowledge-panel", appId: storageAppId }'));
-        assert.ok(client.includes('知识库与网页阅读（v0.18.0）'));
+        assert.ok(client.includes('theme("search", "搜索与阅读"'));
     });
 } finally {
     await tick();

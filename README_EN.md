@@ -6,7 +6,7 @@
 
 **A multi-bot QQ plugin for DeepSeek Harness (DSH), deeply enhanced from [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6.**
 
-**Current version: v0.20.1** · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG & file manager panel / cloud-drive import / top user management with five roles / slash-command drag-and-drop grants / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
+**Current version: v0.31.0** · Unified model registry · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG & file manager panel / cloud-drive import / top user management with five roles / slash-command drag-and-drop grants / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -38,7 +38,8 @@ Beyond chatting, QQBot Ultra provides:
 |------|--------------|
 | Multi-bot | Concurrent bots; top-bar switcher; independent settings, permissions, credentials and data directories; extra-bot tools get an `_<appId>` suffix; full backup/import |
 | Chat & replies | Private/group chat, streaming, queue/interrupt handling, quoting, group @mention, per-message `qqbot_reply`, long-reply pagination, split sending + human-like pacing, `/stop` |
-| Models & prompts | Main LLM and Agent preset selection, working directory, group/direct extra prompts; per-bot independent |
+| Quark Cloud Drive | Standalone module: official Skill authorization (QR / link / code), browse, download and import into the AI knowledge base |
+| Models & prompts | Agent preset & working directory, group/direct extra prompts (main chat model inherits the DSH default); per-bot independent |
 | Group enhancements | Group speaking policy (normal / mention-only / chance / primary / muted groups), group summary, persona, auto-compact, retry queue |
 | Security & permissions | Four robot-permission capsule presets, 22-point permission matrix, three tiers, private/group/command access control (open / allowlist / closed), pairing codes, blacklist, rate limits, blocked words, high-risk confirmation, audit log |
 | Search & news | `bing_search`, `rebang_hot` |
@@ -52,7 +53,7 @@ Beyond chatting, QQBot Ultra provides:
 | Interaction | `qqbot_poll` button polls, `qqbot_menu` button menus, `qqbot_persona`, idle heartbeat |
 | Papers | `paper_search`, `paper_read` |
 | Operations | Runtime diagnostics; Diagnostics & Repair (5 groups / 33 checks, progress & ordered status, diagnose-then-fix, repair model, detailed report export); diagnostic bundle; audit log; `token_usage` |
-| Knowledge & web | Per-bot local RAG knowledge base (txt/md/csv/json/html/docx/pptx/xlsx/pdf/web URL ingestion, chunked retrieval with sources); AI knowledge file manager panel (path/file list/upload/delete/auto-parse/AI classification); cloud drives (WebDAV / sync folders / rclone); readable web extraction & summaries; read-later list |
+| Knowledge & web | Per-bot local RAG knowledge base (txt/md/csv/json/html/docx/pptx/xlsx/pdf/web URL ingestion, chunked retrieval with sources); AI knowledge file manager panel (path/file list/upload/delete/auto-parse/AI classification); standalone Drive Connections feature (WebDAV / sync folders / rclone / China Mobile Cloud Drive / Quark Cloud Drive via official Skill OAuth, import into a chosen knowledge folder); readable web extraction & summaries; read-later list |
 | Productivity | Todo board (due date / assignee / priority / report); daily briefing (weather + todos + today's reminders + keyword news, optional LLM polish); custom Cron AI jobs; structured group minutes with Markdown export |
 | Creation & office | Sticker workshop (image generation + caption + GIF + library save in one call); audio/video transcription & summaries (chapter timestamps + Markdown/txt); office toolbox (Word/Excel/PPT/Markdown/CSV/HTML/TXT generation, PDF merge/split/extract/compress/OCR, batch image conversion/compression) |
 | Voice dialog & translation | Voice dialog mode (QQ voice → auto ASR → short spoken-style model reply → auto TTS voice message); translation tool and per-chat auto-translate / bilingual group replies |
@@ -168,32 +169,24 @@ Commands are subject to access control and permission tiers.
 
 ---
 
-## Settings Page: 20 Themes
+## Settings Page: 14 Themes
 
-Each bot stores its own settings (top to bottom):
+A fixed User Management panel sits at the very top (Super Admin / Admin / Whitelist / Guest / Blacklist). Each bot stores its own settings in 14 themes below (top to bottom, named in the "X & Y" pattern):
 
 1. **接入与绑定** (Access & binding) — credentials, binding status, QR bind / change credentials / unbind.
-2. **聊天与会话** (Chat & sessions) — mention requirement, streaming, show tool results, quote/mention toggles, pagination, split sending + pacing, queue/interrupt, Token usage, idle heartbeat.
-3. **模型与提示词** (Models & prompts) — LLM, Agent preset, working directory, group/direct extra prompts.
-4. **图片与文件** (Images & files) — vision enable/model, extra allowed send directories, media cleanup.
-5. **提问与审批** (Questions & approvals) — inline question/approval behavior (advanced keys such as `askTimeoutMs` in `cordis.patch.yml`).
-6. **斜杠指令** (Slash commands) — available command list.
-7. **安全与权限** (Security & permissions) — robot-permission capsule, permission switch, 3-tier matrix, trusted/admin OpenIDs, restore defaults, private/group/command access, pairing-code allowlists.
-8. **群聊与增强** (Groups & enhancements) — group policy, group summary, subscriptions, anti-spam/security, persona, auto-compact, retry, TTS cache, sticker auto-optimize, jobs panel (reminders / subscriptions / AI jobs / briefings).
-9. **知识库与网页阅读** (Knowledge & web reading, v0.18.0) — knowledge base toggle, chunk size (200–2000), top-K (1–10), max document chars; web read toggle/max chars/timeout/default-save; v0.19.0 adds the AI knowledge file manager panel (folder path, file list, upload/delete, auto-parse & AI auto-organize checkboxes) and cloud drives (WebDAV / local sync folders / rclone).
-10. **待办、简报与定时 AI 任务** (Todos, briefings & scheduled AI jobs, v0.18.0) — todo board switch; briefing time/city/news keywords/aggregates/LLM polish/tick; AI job tick/default provider & model/history size; group minutes default period and daily message cap.
-11. **表情包工坊与音视频办公** (Sticker workshop & media/office, v0.18.0) — workshop defaults (GIF/save/send); media max MB and max transcript chars; office Python path, batch image limit, default image quality.
-12. **语音对话、翻译与用量预算** (Voice dialog, translation & usage budget, v0.18.0) — voice dialog enable/auto transcribe/auto voice reply/max chars/language/reply timeout; translation default mode/target language/auto inbound/glossary/dedicated provider & model; usage prices (input/output/cache read/cache write), daily/monthly budgets, alert target, currency and usage chart.
-13. **搜索与资讯** (Search & news) — Bing toggle and market `mkt`, hot-list toggle.
-14. **视频与音乐** (Video & music) — Bilibili, QQ Music, code-animation video.
-15. **论文检索** (Paper search) — open-access paper search and PDF extraction.
-16. **表情包与自定义表情** (Stickers) — library switch, auto GIF, tag folders, auto-label, dedicated sticker labeling model, upload/grid/search/bulk delete/bulk relabel/review unlabeled/export-import/test labeling.
-17. **语音合成** (Voice synthesis) — engine/keys/models/URLs, default voice, voice query & audition, speed/pitch, tone, output format (mp3/silk), fallback, auto voice reply (master switch + character cap + also in groups).
-18. **记忆管理** (Memory) — browse/search/edit/delete long-term memories; per-group/per-user isolation.
-19. **运行诊断** (Runtime diagnostics) — checks Python+Pillow, ffmpeg, sticker library/model, TTS, memory, reminders, permissions, reply mode.
-20. **诊断与修复** (Diagnostics & repair, v0.17.0) — 5 groups / 33 checks with selection, progress bar/count/percentage and ordered ①②③ status, diagnose-then-auto-fix, optional repair model, detailed report export.
-
-> Numeric fields use inline validation (v0.17.1/0.17.2): red border + red hint text, no native browser bubble; reverting clears leftover red states.
+2. **聊天与回复** (Chat & replies) — mention requirement, streaming, tool results, quote/mention, split sending + pacing, queue/interrupt, idle heartbeat.
+3. **模型与提示词** (Models & prompts) — unified model registry (LLM / video / image / moderation / voice / video generation; category title left, "＋" right, model list below with add/remove), Agent preset, working directory, group/direct extra prompts, and a read-only "Plugin prompts" panel at the bottom (shows embedded prompts, refreshes on every setting change, not editable); vision, sticker management, repair, scheduled AI jobs and translation models all pick from the matching registry category.
+4. **图片与文件** (Images & files) — vision enable/model (from the registry's Image category), extra send directories, media cleanup, office toolbox (Word/Excel/PPT/PDF/image conversion).
+5. **提问与审批** (Q&A & approvals) — standalone theme: answer questions and confirm sensitive actions in QQ.
+6. **语音与对话** (Voice & dialog) — multi-engine TTS (engine/keys/voice/speed/tone/format/fallback/auto reply), voice dialog mode, audio/video transcription & summary, TTS cache.
+7. **表情包与创作** (Stickers & creation) — library switch, auto GIF, tag folders, auto-label, dedicated sticker model, upload/grid/search/bulk tools, sticker workshop, auto-optimize.
+8. **群聊与增强** (Groups & enhancements) — group speaking policy, group context summary, group/user persona, group minutes & export, auto-compact, send retry.
+9. **搜索与阅读** (Search & reading) — Bing search & market `mkt`, hot lists, open-access paper search & PDF extraction, knowledge base Q&A/file manager/cloud drives, web reading & read-later.
+10. **视频与音乐** (Video & music) — Bilibili, QQ Music, code-animation video.
+11. **待办与定时** (Todos & schedules) — todo board, daily briefing, scheduled AI jobs (Cron), subscriptions (weather/RSS/GitHub/news) & jobs panel.
+12. **翻译与用量** (Translation & usage) — translation & bilingual chat, Token usage switch, usage cost panel & budget alerts.
+13. **权限与安全** (Permissions & security) — isolation switch (top), bot permission capsule, 3-tier matrix & restore defaults, slash-command drag-and-drop grants, private/group/command access, pairing-code allowlists, anti-spam & content safety.
+14. **记忆与诊断** (Memory & diagnostics) — long-term memory manager, runtime diagnostics, diagnostics & repair (5 groups / 33 checks, progress order, diagnose-then-fix, repair model, report export).
 
 ---
 
@@ -303,7 +296,7 @@ Private chat, group chat and slash commands each support **Open / Allowlist / Cl
 ### v0.18.0 additions (12 features)
 
 - **Knowledge-base RAG**: `knowledge_add` accepts text, local files (txt/md/csv/json/html/docx/pptx/xlsx/pdf) or a web URL; `knowledge_search` returns relevant chunks with source titles; `knowledge_list` / `knowledge_remove` / `knowledge_stats` manage documents; stored per bot at `bots/<appId>/knowledge/knowledge.json`.
-- **v0.19.0 knowledge file manager**: inside the Knowledge & web reading theme, the top shows the current local knowledge folder (breadcrumbs + absolute path) and below is a detailed file/folder list with upload (button/drag-and-drop), new folder, delete, parse and "AI classify". With "Auto-parse files" and "AI auto-organize after parsing" checked, uploaded/imported files are extracted into the index, classified by the model into a category folder under `knowledge/files/` (moving the file and updating source/tags), with an extension-based fallback when the model is unavailable. The panel also connects WebDAV (Jianguoyun / Nextcloud / AList etc.), local/sync folders (Baidu Netdisk sync space / OneDrive sync folders etc.) and rclone remotes (OneDrive / Google Drive / Dropbox etc.), with test, browse and single-file/folder import (max 30 files, 50MB per file, 100MB total). The AI can also manage files with `knowledge_file_list` / `knowledge_mkdir` / `knowledge_file_parse` / `knowledge_organize` / `knowledge_file_delete`.
+- **v0.19.0 knowledge file manager**: inside the Knowledge & web reading theme, the top shows the current local knowledge folder (breadcrumbs + absolute path) and below is a detailed file/folder list with upload (button/drag-and-drop), new folder, delete, parse and "AI classify". With "Auto-parse files" and "AI auto-organize after parsing" checked, uploaded/imported files are extracted into the index, classified by the model into a category folder under `knowledge/files/` (moving the file and updating source/tags), with an extension-based fallback when the model is unavailable. The panel also connects WebDAV (Jianguoyun / Nextcloud / AList etc.), local/sync folders (Baidu Netdisk sync space / OneDrive sync folders etc.) rclone remotes (OneDrive / Google Drive / Dropbox etc.) China Mobile Cloud Drive (official Skill QR authorization; browse Personal Cloud and import, credentials isolated per bot under `cmcloud-home`) and Quark Cloud Drive (official Skill OAuth; browse, download & import), with test, browse and single-file/folder import (max 30 files, 50MB per file, 100MB total). The AI can also manage files with `knowledge_file_list` / `knowledge_mkdir` / `knowledge_file_parse` / `knowledge_organize` / `knowledge_file_delete`.
 - **v0.20.0 permission isolation visual tweak**: turning off "Enable permission isolation" fades the matrix checkboxes, descriptions, "Restore default preset" button and tier lists below to gray-white (opacity 0.42 + grayscale filter with transition) and disables their interaction until switched back on.
 - **v0.20.1 isolation switch on top**: "Enable permission isolation" now sits at the very top of the Security & permissions theme; the bot permission capsule (Chat / Work / Developer / Custom) follows the toggle — when off, its colored dots and active backgrounds fade to gray-white and cannot be clicked; turning it back on restores colors and interaction.
 - **Web reading & read-later**: `web_read` extracts title/text/summary/points (optionally `save:true` into the knowledge base or `later:true` into read-later); `read_later_add/list/read/remove` manage the list.
@@ -375,7 +368,7 @@ Yes. Primary bot keeps migrated data; extra bot directories are separate and nev
 
 ## Testing, Development & Version
 
-- Current version: `0.20.1` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
+- Current version: `0.29.0` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
 - This repository is a compiled runtime distribution (`lib/` contains plain JavaScript, declarations, client UI, assets and locales); it does not include the upstream TypeScript `src/` or build pipeline. Install from npm/GitHub; no local build needed.
 - Regression tests (run in the repository root):
 
@@ -391,7 +384,7 @@ node test-multibot-v0152.mjs
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md).
 - Issues: <https://github.com/xbydx/dsh-qqbot-ultra/issues>.
-- Documentation updated 2026-12-28 for code version v0.20.1.
+- Documentation updated 2026-12-29 for code version v0.31.0.
 
 ---
 

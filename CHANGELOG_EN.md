@@ -6,13 +6,135 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.31.0] - 2026-12-29
+
+### Fixed & changed: collapsible User Management + standalone Quark Cloud Drive module
+
+- **User Management is now collapsible**: the header has a chevron button to fold/unfold the five role lists; it participates in "Collapse all / Expand all" and can be located from global settings search.
+- **Quark Cloud Drive is now a standalone module**: a dedicated collapsible "夸克网盘" theme card in settings, no longer just a provider option inside cloud-drive import. It provides official authorization link / QR code, authorization-code submit, status check, save, test, browse, download and import into the AI knowledge base (30 files / 50MB per file / 100MB total per import).
+- The generic cloud-drive import module now keeps WebDAV / local sync folder / rclone / China Mobile Cloud Drive only, avoiding duplication with the standalone Quark module; global search adds Quark and User Management entries.
+- New `test-v0310.mjs` (5 checks); all 19 suites / **155 checks** pass; version bumped to `0.31.0`.
+
+## [0.30.0] - 2026-12-29
+
+### Removed: the "Models & prompts → LLM" setting
+
+- Removed the main chat model setting end-to-end (not just hidden in the UI): settings input, form defaults, draft validation, `EDITABLE_KEYS`, model-registry auto-seeding of "current main model", and the global search index entry.
+- Config schema (`lib/config.js` / `lib/config.d.ts`) and the write whitelist no longer accept top-level `provider` / `model`; `config.set` / `bots.configSet` reject them with "unsupported field".
+- Legacy `provider` / `model` left in old configs or backups is stripped from `config.get`, excluded from backup export, ignored on backup import, and filtered out of multi-bot snapshots/registry entries.
+- Runtime no longer reads plugin-level `provider` / `model`: the main chat model follows the DSH default chain (settings.yaml → host agentDefaultModel → built-in fallback); scheduled AI jobs, translation, usage stats and extras only use their own configured model or inherit the DSH default.
+- Independent model settings (vision, sticker management, repair, scheduled AI jobs, translation) are unchanged and still pick from the unified model registry.
+- New `test-v0300.mjs` (5 checks); all 18 suites / **150 checks** pass; version bumped to `0.30.0`.
+
+## [0.29.0] - 2026-12-29
+
+### Reworked: Quark Cloud Drive now uses the official Skill OAuth and official APIs
+
+- Removed the previous cookie-based web API implementation and bundled the official Quark Cloud Drive Skill (`quarkclouddrive` 1.0.20) CLI runtime under `lib/extras/knowledge/quarkcloud/`.
+- The Quark Cloud Drive entry in Settings → Drive Connections no longer asks for a cookie: clicking "Get authorization link / QR code" calls the official CLI to produce the Quark Open Platform OAuth page URL and QR code. After approving in the Quark app or via the link, paste the authorization code shown by the official page and click "Submit authorization code", or click "Check authorization status".
+- Directory browsing and file download both go through the official Skill `browse` / `download` commands; the `drive-pc.quark.cn` web endpoints and plaintext cookie storage are gone.
+- Credentials use the official CLI's local config and are isolated per bot under `<knowledge dir>/quarkcloud-home/`. Removing a drive config never touches files in Quark Drive.
+- Knowledge-base import keeps the existing limits (30 files per run, 50MB per file, 100MB total) and auto-parse / AI classification behavior.
+- Added RPC `drives.quarkAuth` (start / status / token) and rewrote `test-v0260.mjs` for the official Skill flow; all regression tests pass.
+
+## [0.28.0] - 2026-12-29
+
+### Fixed: deleting an auto-seeded "currently in use" model in the model registry did nothing
+
+- Symptom: entries auto-seeded from active config (Current vision model / Current sticker model / Current main model) reappeared right after clicking Delete.
+- Cause: `seedModelRegistry` re-added them from active config on every render, so deleting only changed the list for one frame.
+- Fix: the model registry now supports a per-bot `hidden` list (`category|provider/model`). Deleting an item records it in `hidden` so it is not auto-seeded again; manually re-adding the same model clears the hidden key and restores it.
+- Deleting only hides the model from the library and pickers; it does **not** change active config fields.
+- Frontend/backend registry normalization and validation accept `hidden`; old configs stay compatible. Added `test-v0280.mjs` (5 tests); 17 suites / **144 tests** pass.
+
+## [0.27.0] - 2026-12-29
+
+### Changed: Drive Connections is now a standalone feature
+
+- Under Settings → Search & Reading, "Drive Connections" has been split out of the AI Knowledge File Manager panel into its own feature block: "Drive Connections (WebDAV / local folder / rclone / China Mobile Cloud Drive / Quark Cloud Drive)".
+- The standalone panel adds an "Import to knowledge folder" dropdown (defaults to knowledge root; existing category folders selectable) and the import notice shows the target folder; imported files still honor the auto-parse / AI classify preferences.
+- The AI Knowledge File Manager now only handles local files (path/list/upload/delete/parse/AI classify); its empty-folder hint points to the Drive Connections feature above.
+- Global settings search has a separate Drive Connections entry (matches 网盘 / 夸克 / 移动云盘 / WebDAV / rclone) and the knowledge index no longer mixes in drive keywords.
+- Added `test-v0270.mjs` (5 tests, including RPC import into a specific knowledge subfolder); 16 suites / **139 tests** pass.
+
+## [0.26.0] - 2026-12-29
+
+### Added: Quark Cloud Drive support for knowledge-base drive ingestion
+
+- New drive provider "Quark Cloud Drive (Cookie auth, read-only browse & import)" implemented in pure Node (no Python or extra deps): lists files via the Quark web API with pagination and downloads files via `file/download` for ingestion.
+- Usage: log in at pan.quark.cn in a browser → F12 Network → pick any `drive-pc.quark.cn` request → copy the whole `Cookie` request header → paste it under Settings → AI Knowledge Base → Drive Connections → Quark Cloud Drive. The cookie is stored only in the current bot's config and never returned to the UI; invalid/expired cookies show a readable prompt.
+- Supports root/folder browsing (enter, go up, path title, refresh) and importing a file or whole folder (same 30 files / 50MB per file / 100MB total limits, auto-parse & AI organize).
+- Note: the supplied third-party Python module only covers listing/search/upload/share/transfer and has no download-from-own-drive method; we reimplemented only read-only browse + download in Node and did not enable upload/share/transfer.
+- Version bumped to `0.26.0`; added `test-v0260.mjs` (6 tests); 15 suites / **134 tests** pass.
+
+## [0.25.0] - 2026-12-29
+
+### Added: China Mobile Cloud Drive support for knowledge-base drive ingestion
+
+- New drive provider "China Mobile Cloud Drive (official Skill, no speed limit)" bundling the official `cm-cloud-manage` Skill v2.0.4 CLI scripts and dependencies (Python deps are bootstrapped automatically on first run).
+- In Settings → AI Knowledge Base → Drive Connections, pick China Mobile Cloud Drive, click "Get auth link / QR code", scan with the China Mobile Cloud app or open the link, then click "I've completed authorization". Existing Cloud Drive entries get an "Authorize / QR code" button too.
+- After authorization you can browse Personal Cloud folders (enter / go up / path title), import a file or whole folder into the current knowledge folder (same 30 files / 50MB per file / 100MB total limits, with auto parse & AI organize), and test the connection.
+- Strict multi-bot isolation: credentials live under each bot's knowledge dir in `cmcloud-home/.cmcloud`; unauthorized browse/test returns a readable Chinese guide instead of raw errors.
+- New RPC `drives.cmcloudAuth` on `dsh-qqbot/knowledge`; version bumped to `0.25.0`; added `test-v0250.mjs` (6 tests, including a live call to the official auth CLI).
+
+## [0.24.0] - 2026-12-29
+
+### Added: 10 enhancement features
+
+1. **Auto memory extraction** — buffers chat messages per conversation, extracts preferences/facts/events via the model every N messages (default 20) into long-term memory with `auto` tag (daily cap default 30); `memory_auto_extract` runs immediately.
+2. **Web page change monitor** — `web_monitor_add/list/remove/check` or `name|url` lines in settings; periodic fetch + text diff, pushes a change summary to the last active conversation or a chosen target.
+3. **Group signup chain & simple ledger** — `group_board` with `signup_create/join/list/close` and `ledger_add/list/reset` (split & balance hints), isolated per conversation; polls still use `qqbot_poll`.
+4. **Chat weekly / monthly report** — message count, active members, speaker ranking, active hours, hot keywords; `chat_report` on demand plus scheduled auto delivery.
+5. **AI automation rules** — keyword / schedule (HH:MM, weekday, day) / knowledge file change / web update triggers; reply, AI-generated reply, or notify actions; JSON rules in settings + `automation_add/list/remove`.
+6. **Knowledge folder incremental sync** — scans local folders, adds/updates changed text files into the knowledge base and removes deleted ones; `knowledge_sync_now/status`.
+7. **Multi-role voice presets** — configure `name=provider|voice|speed|tone`; `voice_preset_list/use` applies a preset per conversation (TTS conversation prefs now include `tone`).
+8. **Global settings search** — search box at the top of the settings page across all 14 themes/sub-blocks; expands and scroll-highlights the matched section.
+9. **Daily toolbox** — `toolbox` locally converts timestamps/units, formats JSON, generates passwords/UUIDs, Base64/URL encode/decode, hashes, QR links, and shortens URLs without spending tokens.
+10. **Find sticker by image** — `sticker_find_by_image` labels the image with the sticker management model, then returns the closest 1~5 stickers with file paths.
+
+### Fixed: unified model library mismatch
+
+- **Model reference dropdown in the model library**: replaced the native `datalist` popup with a custom DSH-style picker panel (rounded corners matching the input, "搜索模型..." search box on top, grouped by provider, light-gray hover/selected rows, ✓ on the selected item; keyboard ↑/↓/Enter/Esc supported).
+
+
+- Models already in use (main chat, vision, sticker management, repair, scheduled AI jobs, translation) are now automatically shown in their matching categories and selectable, fixing "all 6 categories show 0 but the main LLM below has a value". Adding/removing models writes these existing entries back.
+- Version bumped to `0.24.0`; added `test-v0240.mjs` (6 tests); all 13 suites / **121 tests** pass. Not pushed to GitHub / published to npm yet.
+
+## [0.23.0] - 2026-12-29
+
+### Added: read-only "Plugin prompts" panel at the bottom of Models & prompts
+
+1. **Read-only view of embedded prompts**: the bottom of the Models & prompts theme now shows every prompt the plugin embeds into model context (fixed system rule, per-turn scene info, recent group background, group/private extra prompts, persona, group digest, translation/bilingual, voice dialog mode, plus task prompts for enabled features: group minutes, knowledge classification, media summary, scheduled AI jobs, daily briefing, sticker labeling, repair, idle heartbeat).
+2. **Strictly read-only**: no inputs, buttons or editable controls — only text with source/condition notes and live counts of active sections and characters.
+3. **Live update on every setting**: the preview is computed from the current settings draft and recalculates automatically whenever any setting item changes, without saving first; prompts for disabled features are hidden.
+4. **Version & tests**: bumped to `0.23.0`; new `test-v0230.mjs` (5 cases); 12 active suites now total **115 passing cases**. Not pushed to GitHub or published to npm yet (awaiting confirmation).
+
+## [0.22.0] - 2026-12-29
+
+### Added & Changed: Q&A/approvals split out + unified model registry
+
+1. **Q&A/approvals independent**: split out of Chat & replies into its own theme card "提问与审批" (Q&A & approvals: answer questions and confirm sensitive actions in QQ), placed between Images & files and Voice & dialog; theme count 13 → 14 and `QQ_THEME_IDS` now includes `interact`.
+2. **Unified model registry in Models & prompts**: at the top of the theme, manage models in 6 categories — LLM, video, image, moderation, voice, video generation. Each category header has the title left and a "＋" add button right, with the model list underneath (name + provider/model + remove); up to 100 per category and no duplicates inside a category.
+3. **All model selectors use the registry**: main LLM, vision model, sticker management model, diagnostics repair model, scheduled AI jobs model and translation model now take candidates from the matching category (with an empty-list hint to add models above first).
+4. **Config & storage**: new `modelRegistry` config key and `lib/shared/model-registry.js` (strict validation / lenient normalization / ref extraction), added to the save whitelist with whole-array replacement (so models can be deleted), stored per bot.
+5. **Version & tests**: bumped to `0.22.0`; new `test-v0220.mjs` (5 cases); 11 active suites now total **110 passing cases**. Not pushed to GitHub or published to npm yet (awaiting confirmation).
+
+## [0.21.0] - 2026-12-28
+
+### Changed: settings reorganized into 13 "X & Y" themes (similar merged, duplicates consolidated)
+
+1. **20 themes reduced to 13**, all named in the "X & Y" pattern: Chat & replies (chat + Q&A/approvals), Models & prompts, Images & files (+ office toolbox), Voice & dialog (TTS + voice dialog + media transcription + TTS cache), Stickers & creation (sticker library + workshop + auto-optimize), Groups & enhancements (group policy + summary + persona + group minutes + auto-compact + retry), Search & reading (search + papers + knowledge base/web reading), Video & music, Todos & schedules (todo board + briefing + AI jobs + subscription jobs panel), Translation & usage (translation + Token usage + cost panel), Permissions & security (isolation switch + capsule + matrix + slash command grants + access control + anti-spam/content safety), Memory & diagnostics (memory + runtime diagnostics + repair), plus Access & binding at the top.
+2. **Duplicate cards removed** (interact / commands / paper / knowledge / creative / languageUsage / diagnostics / repair), all settings moved into the matching themes; no option was removed.
+3. **Collapse fix**: `QQ_THEME_IDS` now matches the new 13-theme list, fixing the missing v0.18 themes in collapse-all.
+4. **Version & tests**: bumped to `0.21.0`; new `test-v0210.mjs` (4 cases); ten active suites now total **105 passing cases**. Not pushed to GitHub or published to npm yet (awaiting confirmation).
+
 ## [0.20.1] - 2026-12-28
 
 ### Changed: "Enable permission isolation" moved to the top; permission capsule follows the toggle
 
 1. **Switch on top**: the "Enable permission isolation" switch is moved out of the "Permission tiers" sub-block to the very top of the "Security & permissions" theme, as its first setting; the switch itself always stays clickable so it can be turned back on.
 2. **Capsule linked**: the bot permission capsule (Chat / Work / Developer / Custom) now sits in the `.imqb-perm-dependent` fade container together with the matrix, hints and "Restore default preset" button; when isolation is off the whole area becomes gray-white (`opacity 0.42 + grayscale(1)`), capsule buttons are `disabled: busy || !permissions.enabled`, and everything restores when switched back on.
-3. **Version & tests**: bumped to `0.20.1`; new `test-v0201.mjs` (3 cases); nine active suites now total **101 passing cases**. Not pushed to GitHub or published to npm yet (awaiting confirmation).
+3. **Version & tests**: bumped to `0.20.1`; new `test-v0201.mjs` (3 cases); nine active suites now total **101 passing cases**. Pushed to GitHub (`fcd8616`) and published to npm as `0.20.1`.
 
 ## [0.20.0] - 2026-12-28
 

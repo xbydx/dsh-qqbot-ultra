@@ -70,10 +70,6 @@ export interface ImQQBotConfig {
     appId: string;
     /** QQ Bot AppSecret */
     appSecret: string;
-    /** dsh LLM 提供商名称 */
-    provider?: string;
-    /** 模型名称 */
-    model?: string;
     /** Agent preset id */
     preset?: string;
     /** Agent 工作目录（缺省 ~/.dsh-qqbot/workspace，不随宿主进程 cwd） */

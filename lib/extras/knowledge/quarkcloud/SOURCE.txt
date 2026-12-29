@@ -1,0 +1,5 @@
+Quark Drive official Skill runtime (quarkclouddrive)
+Official download: https://pdds.quark.cn/download/stfile/uu66xuuuuuvyuw8wx/quarkclouddrive-1.0.20.zip
+Official help: https://www.quark.cn/documents/help/quark-drive-skill
+Version: 1.0.20 (bundled scripts: scripts/quark-drive.cjs, scripts/hash-worker.cjs)
+Retrieved: 2026-12-29

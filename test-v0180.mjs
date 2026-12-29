@@ -37,13 +37,13 @@ async function execTool(defs, name, args = {}) {
 console.log('\n== v0.18.0 新功能测试 ==');
 
 try {
-    await test('1. 版本三处一致为 0.18.0，新增模块文件齐全', async () => {
+    await test('1. 版本三处一致为 0.31.0，新增模块文件齐全', async () => {
         const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
         const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
         const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-        assert.equal(pkg.version, '0.20.1');
-        assert.equal(PLUGIN_VERSION, '0.20.1');
-        assert.ok(client.includes('const PLUGIN_VERSION = "0.20.1"'));
+        assert.equal(pkg.version, '0.31.0');
+        assert.equal(PLUGIN_VERSION, '0.31.0');
+        assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
         for (const f of ['lib/extras/common.js', 'lib/extras/cron-util.js', 'lib/extras/web-extract.js',
             'lib/extras/knowledge/index.js', 'lib/extras/knowledge/extract_text.py', 'lib/extras/webread/index.js',
             'lib/extras/ai-jobs/index.js', 'lib/extras/todo/index.js', 'lib/extras/briefing/index.js',
@@ -52,7 +52,7 @@ try {
             'lib/extras/translate/index.js', 'lib/extras/usage/index.js']) {
             assert.ok(existsSync(new URL(`./${f}`, import.meta.url)), `缺少 ${f}`);
         }
-        assert.ok(client.includes('knowledgeTheme') && client.includes('productivityTheme') && client.includes('creativeTheme') && client.includes('languageUsageTheme'));
+        for (const t of ['chatTheme', 'modelTheme', 'mediaTheme', 'voiceTheme', 'stickerTheme', 'enhanceTheme', 'searchTheme', 'videoTheme', 'productivityTheme', 'usageTheme', 'securityTheme', 'memoryTheme']) assert.ok(client.includes(`const ${t} = theme(`), `缺少主题 ${t}`);
         assert.ok(client.includes('function UsagePanel'));
         assert.ok(client.includes('USAGE_RPC_ENDPOINT'));
     });
@@ -318,8 +318,9 @@ try {
         assert.ok(idx.includes("USAGE_RPC_ENDPOINT") && idx.includes("usage.summary"));
         const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
         assert.ok(client.includes('data?.aiJobs') && client.includes('data?.briefings'));
-        assert.ok(client.includes('知识库与网页阅读（v0.18.0）'));
-        assert.ok(client.includes('语音对话、翻译与用量预算（v0.18.0）'));
+        assert.ok(client.includes('theme("search", "搜索与阅读"'));
+        assert.ok(client.includes('theme("usage", "翻译与用量"'));
+        assert.ok(client.includes('theme("voice", "语音与对话"'));
         const cfgJs = readFileSync(new URL('./lib/config.js', import.meta.url), 'utf8');
         for (const k of ['knowledge', 'webread', 'aiJobs', 'todo', 'briefing', 'groupReport', 'stickerWorkshop', 'voiceDialog', 'mediaInsight', 'officeTools', 'translate', 'usage']) {
             assert.ok(cfgJs.includes(k), `lib/config.js 未说明 ${k}`);
