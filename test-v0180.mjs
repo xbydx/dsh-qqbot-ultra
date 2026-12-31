@@ -1,4 +1,4 @@
-// v0.18.0 测试：12 项新功能（知识库/网页阅读/定时 AI 任务/待办/每日简报/群聊纪要/
+// v0.36.0 测试：12 项新功能（知识库/网页阅读/定时 AI 任务/待办/每日简报/群聊纪要/
 // 表情包工坊/语音对话/音视频转写摘要/办公工具箱/翻译双语/用量费用）+ 配置白名单 + 设置页 + RPC + 版本
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
@@ -34,16 +34,16 @@ async function execTool(defs, name, args = {}) {
     return typeof out === 'string' ? out : (out?.text ?? JSON.stringify(out));
 }
 
-console.log('\n== v0.18.0 新功能测试 ==');
+console.log('\n== v0.36.0 新功能测试 ==');
 
 try {
-    await test('1. 版本三处一致为 0.31.0，新增模块文件齐全', async () => {
+    await test('1. 版本三处一致为 0.51.0，新增模块文件齐全', async () => {
         const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
         const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
         const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-        assert.equal(pkg.version, '0.31.0');
-        assert.equal(PLUGIN_VERSION, '0.31.0');
-        assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
+        assert.equal(pkg.version, '0.51.0');
+        assert.equal(PLUGIN_VERSION, '0.51.0');
+        assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
         for (const f of ['lib/extras/common.js', 'lib/extras/cron-util.js', 'lib/extras/web-extract.js',
             'lib/extras/knowledge/index.js', 'lib/extras/knowledge/extract_text.py', 'lib/extras/webread/index.js',
             'lib/extras/ai-jobs/index.js', 'lib/extras/todo/index.js', 'lib/extras/briefing/index.js',

@@ -1,4 +1,4 @@
-// v0.31.0 测试：网盘接入新增中国移动云盘（内置官方 cm-cloud-manage Skill CLI）
+// v0.35.0 测试：网盘接入新增中国移动云盘（内置官方 cm-cloud-manage Skill CLI）
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,19 +11,19 @@ async function test(name, fn) {
     try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
     catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.31.0 中国移动云盘网盘接入测试 ==');
+console.log('\n== v0.35.0 中国移动云盘网盘接入测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const cloudSrc = readFileSync(new URL('./lib/extras/knowledge/cloud.js', import.meta.url), 'utf8');
 const rpcSrc = readFileSync(new URL('./lib/host/knowledge-rpc.js', import.meta.url), 'utf8');
 const protocolSrc = readFileSync(new URL('./lib/shared/rpc-protocol.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.31.0', async () => {
+await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.31.0');
-    assert.equal(PLUGIN_VERSION, '0.31.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
+    assert.equal(pkg.version, '0.51.0');
+    assert.equal(PLUGIN_VERSION, '0.51.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
 });
 
 await test('2. 内置官方 Skill 脚本与依赖齐全（去掉了 __pycache__）', async () => {

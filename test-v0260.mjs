@@ -1,4 +1,4 @@
-// v0.31.0 测试：夸克网盘改为内置官方 quarkclouddrive Skill CLI（官方 OAuth 授权、官方接口浏览/下载）
+// v0.35.0 测试：夸克网盘改为内置官方 quarkclouddrive Skill CLI（官方 OAuth 授权、官方接口浏览/下载）
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,19 +11,19 @@ async function test(name, fn) {
     try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
     catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.31.0 夸克网盘官方 Skill 接入测试 ==');
+console.log('\n== v0.35.0 夸克网盘官方 Skill 接入测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const cloudSrc = readFileSync(new URL('./lib/extras/knowledge/cloud.js', import.meta.url), 'utf8');
 const protocolSrc = readFileSync(new URL('./lib/shared/rpc-protocol.js', import.meta.url), 'utf8');
 const rpcSrc = readFileSync(new URL('./lib/host/knowledge-rpc.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.31.0', async () => {
+await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.31.0');
-    assert.equal(PLUGIN_VERSION, '0.31.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
+    assert.equal(pkg.version, '0.51.0');
+    assert.equal(PLUGIN_VERSION, '0.51.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
 });
 
 await test('2. 内置官方夸克网盘 Skill 脚本，移除 Cookie 网页版接口', async () => {

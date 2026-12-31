@@ -1,4 +1,4 @@
-// v0.31.0 测试：关闭「启用权限隔离」时，下方权限矩阵/说明/恢复默认/等级名单整体灰白淡化并禁用交互
+// v0.35.0 测试：关闭「启用权限隔离」时，下方权限矩阵/说明/恢复默认/等级名单整体灰白淡化并禁用交互
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -9,16 +9,16 @@ async function test(name, fn) {
     catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
 
-console.log('\n== v0.31.0 权限隔离关闭时的附属选项淡化测试 ==');
+console.log('\n== v0.35.0 权限隔离关闭时的附属选项淡化测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.31.0', async () => {
+await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.31.0');
-    assert.equal(PLUGIN_VERSION, '0.31.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
+    assert.equal(pkg.version, '0.51.0');
+    assert.equal(PLUGIN_VERSION, '0.51.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
 });
 
 await test('2. 权限隔离关闭时下方区域应用灰白淡化样式（含过渡与禁用光标）', async () => {
@@ -31,7 +31,7 @@ await test('3. 权限矩阵/提示/恢复默认/等级名单被包在 data-disab
     assert.ok(client.includes('className: "imqb-perm-dependent",'));
     assert.ok(client.includes('"data-disabled": permissions.enabled ? "false" : "true",'));
     assert.ok(client.includes('"aria-disabled": permissions.enabled ? "false" : "true"'));
-    // v0.31.0：用户角色名单移到页面最上方「用户管理」后，依赖区内仍有矩阵勾选框与「恢复默认预设」受权限隔离开关控制
+    // v0.35.0：用户角色名单移到页面最上方「用户管理」后，依赖区内仍有矩阵勾选框与「恢复默认预设」受权限隔离开关控制
     assert.ok(client.includes('disabled: busy || !permissions.enabled,'));
     assert.ok((client.match(/disabled: busy \|\| !permissions\.enabled,/g) || []).length >= 2);
     // 容器中依次包含矩阵、提示、恢复默认和「名单已移到用户管理」提示，不再重复放角色名单输入

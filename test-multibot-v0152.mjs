@@ -330,10 +330,10 @@ await test('设置页所有按机器人区分的 RPC 都带 appId', async () => 
   assert.ok(cl.includes('function PairClaimPanel({ purpose, title, description, hint, enabled = true, onChange, appId })'));
   assert.ok(cl.includes('createElement)(StickerManager, {') && cl.includes('appId: storageAppId'));
   assert.ok(cl.includes('appId: storageAppId') && (cl.match(/appId: storageAppId/g) || []).length >= 6, '各子组件均应收到 storageAppId');
-  // Sticker 8 个 RPC 全部包了 withApp
+  // Sticker 9 个 RPC 全部包了 withApp
   const lines = cl.split(/\r?\n/);
   const stickerCalls = lines.filter((l) => l.includes('rpcCall(STICKER_RPC_ENDPOINT'));
-  assert.equal(stickerCalls.length, 8);
+  assert.equal(stickerCalls.length, 9);
   for (const line of stickerCalls) assert.ok(line.includes('withApp('), `缺少 appId：${line.trim()}`);
   // 账号配对 RPC 6 个都带 appId
   const accountCalls = lines.filter((l) => l.includes('rpcCall(ACCOUNT_RPC_ENDPOINT'));

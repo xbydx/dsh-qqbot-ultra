@@ -10,8 +10,8 @@ import { join } from 'node:path';
 
 const PNG_1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const BASE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-// 第二张不同的假图（末尾改一字节，sha1 不同但内容不是合法 PNG 也没关系：只做哈希/拷贝）
-const PNG_DIFF = Buffer.from(BASE, 'base64'); PNG_DIFF[PNG_DIFF.length - 1] ^= 0xff;
+// 第二张不同的图：合法 2x2 棋盘格 PNG（与 1x1 纯色图感知哈希相似度约 61%，低于 80% 阈值；避免 Pillow 解码时把改字节的假图判成同图）
+const PNG_DIFF = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFUlEQVR4nAXBAQEAAACAEP9PF1CpMCnkBftM2nerAAAAAElFTkSuQmCC', 'base64');
 
 function mockCtx() {
   const tools = new Map();
@@ -893,7 +893,7 @@ await test('权限目录与三级预设：普通 ⊂ 信任 ⊂ 管理员（管�
   const mod = await import('./lib/security/permissions.js');
   assert.deepEqual(mod.TIER_IDS, ['normal', 'trusted', 'admin']);
   assert.equal(mod.PERMISSION_TIERS.length, 3);
-  assert.deepEqual(mod.PERMISSION_TIERS.map(t => t.label), ['普通', '信任', '管理员']);
+  assert.deepEqual(mod.PERMISSION_TIERS.map(t => t.label), ['访客', '白名单', '管理员']);
   const ids = mod.PERMISSIONS.map(p => p.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(mod.PERMISSION_IDS.length, 22);
@@ -935,7 +935,7 @@ await test('PermissionService：等级判定（管理员/owner/信任/默认）�
   assert.equal(svc.checkTool('bing_search', 'u-random'), null);
   const denied = svc.checkTool('image_gen', 'u-random');
   assert.ok(denied && denied.denied === true, '普通用户不应能用 image_gen');
-  assert.ok(denied.message.includes('权限不足') && denied.message.includes('普通') && denied.message.includes('信任'), denied.message);
+  assert.ok(denied.message.includes('权限不足') && denied.message.includes('访客') && denied.message.includes('白名单'), denied.message);
   assert.equal(svc.checkTool('image_gen', 'u-trust'), null);
   assert.equal(svc.checkTool('make_video', 'u-random').denied, true, '未开放的 video 权限应拒绝');
   // 非 QQ 来源（无 senderId）放行
@@ -1082,7 +1082,7 @@ await test('config.set 权限子 Schema：合法写入归一化名单；非法�
   assert.ok(!cl.includes('perm-default'), '设置页不应再有默认等级选项');
   const permSrc = readFileSync(new URL('./lib/security/permissions.js', import.meta.url), 'utf8');
   assert.ok(!/defaultTier\s*:/.test(permSrc.replace(/\/\/.*$/gm, '')), 'permissions.js 不应再定义 defaultTier 字段');
-  for (const s of ['"安全与权限"', 'PERMISSION_CATALOG', 'DEFAULT_PERMISSION_TIERS', 'OpenIdListField', '恢复默认预设', '启用权限隔离', 'imqb-perm-table', '"permissions"']) {
+  for (const s of ['"权限与安全"', 'PERMISSION_CATALOG', 'DEFAULT_PERMISSION_TIERS', 'OpenIdListField', '恢复默认预设', '启用权限隔离', 'imqb-perm-table', '"permissions"']) {
     assert.ok(cl.includes(s), `client.js 缺少 ${s}`);
   }
   assert.ok(!cl.includes('theme("security", "访问控制与安全"'), '旧标题应已改为「安全与权限」');

@@ -1,4 +1,4 @@
-// v0.31.0 测试：「模型与提示词」底部插件提示词只读展示，随设置实时重算
+// v0.35.0 测试：「模型与提示词」底部插件提示词只读展示，随设置实时重算
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -8,7 +8,7 @@ async function test(name, fn) {
     try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
     catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.31.0 插件提示词只读展示测试 ==');
+console.log('\n== v0.35.0 插件提示词只读展示测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const inbound = readFileSync(new URL('./lib/transport/inbound.js', import.meta.url), 'utf8');
@@ -23,12 +23,12 @@ function loadPreviewBuilder() {
 }
 const build = loadPreviewBuilder();
 
-await test('1. 版本三处一致为 0.31.0', async () => {
+await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.31.0');
-    assert.equal(PLUGIN_VERSION, '0.31.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
+    assert.equal(pkg.version, '0.51.0');
+    assert.equal(PLUGIN_VERSION, '0.51.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
 });
 
 await test('2. 「模型与提示词」最底部是「插件提示词（只读展示）」子块', async () => {
@@ -42,7 +42,7 @@ await test('2. 「模型与提示词」最底部是「插件提示词（只读�
     assert.ok(modelTheme.slice(idxPreview).includes('config: form'));
     assert.ok(client.includes('每调整一个设置项后会自动重新计算并刷新这一栏'));
     assert.ok(client.includes('"data-readonly": "true"'));
-    assert.ok(client.includes('<pre') === false && client.includes('"pre", { className: "imqb-prompttext", "aria-readonly": "true" }'));
+    assert.ok(client.includes('<pre') === false && client.includes('"pre", { className: "imqb-prompttext", "aria-readonly": "true", tabIndex: 0, title: "只读预览，可上下滚动查看完整内容", "aria-label": `${item.title} 提示词预览` }') && client.includes('预览框可上下滚动查看完整内容'));
 });
 
 await test('3. 只读展示：预览组件内没有任何输入/按钮/可编辑控件', async () => {

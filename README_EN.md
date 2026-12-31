@@ -6,7 +6,7 @@
 
 **A multi-bot QQ plugin for DeepSeek Harness (DSH), deeply enhanced from [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6.**
 
-**Current version: v0.31.0** · Unified model registry · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG & file manager panel / cloud-drive import / top user management with five roles / slash-command drag-and-drop grants / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
+**Current version: v0.51.0** · Unified model registry · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG & file manager panel / cloud-drive import / top user management with five roles / slash-command drag-and-drop grants / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -175,18 +175,18 @@ A fixed User Management panel sits at the very top (Super Admin / Admin / Whitel
 
 1. **接入与绑定** (Access & binding) — credentials, binding status, QR bind / change credentials / unbind.
 2. **聊天与回复** (Chat & replies) — mention requirement, streaming, tool results, quote/mention, split sending + pacing, queue/interrupt, idle heartbeat.
-3. **模型与提示词** (Models & prompts) — unified model registry (LLM / video / image / moderation / voice / video generation; category title left, "＋" right, model list below with add/remove), Agent preset, working directory, group/direct extra prompts, and a read-only "Plugin prompts" panel at the bottom (shows embedded prompts, refreshes on every setting change, not editable); vision, sticker management, repair, scheduled AI jobs and translation models all pick from the matching registry category.
-4. **图片与文件** (Images & files) — vision enable/model (from the registry's Image category), extra send directories, media cleanup, office toolbox (Word/Excel/PPT/PDF/image conversion).
+3. **模型与提示词** (Models & prompts) — unified model registry (LLM / video / image / moderation / voice / video generation; category title left, "＋" right, model list below with add/remove), Agent preset, working directory, group/direct extra prompts, and a read-only "Plugin prompts" panel at the bottom (shows embedded prompts, refreshes on every setting change, not editable); all feature-level model choices live only under the matching registry category: vision toggle/vision model/sticker model under 图片模型, and repair model / scheduled AI job default model / translation model under 大语言模型.
+4. **图片与文件** (Images & files) — extra send directories, media cleanup, office toolbox (Word/Excel/PPT/PDF/image conversion; always on by default, no enable switch and no Python path field — auto-detects python3/python, with its description shown right under the 办公文件工具箱 heading). The vision-understanding toggle now lives under 模型与提示词 → 图片模型; the old vision-model input was removed.
 5. **提问与审批** (Q&A & approvals) — standalone theme: answer questions and confirm sensitive actions in QQ.
 6. **语音与对话** (Voice & dialog) — multi-engine TTS (engine/keys/voice/speed/tone/format/fallback/auto reply), voice dialog mode, audio/video transcription & summary, TTS cache.
-7. **表情包与创作** (Stickers & creation) — library switch, auto GIF, tag folders, auto-label, dedicated sticker model, upload/grid/search/bulk tools, sticker workshop, auto-optimize.
+7. **表情包与创作** (Stickers & creation) — library switch, auto GIF, tag folders, auto-label, upload/grid/search/bulk tools, sticker workshop, auto-optimize (sticker model is chosen under 模型与提示词 → 图片模型).
 8. **群聊与增强** (Groups & enhancements) — group speaking policy, group context summary, group/user persona, group minutes & export, auto-compact, send retry.
 9. **搜索与阅读** (Search & reading) — Bing search & market `mkt`, hot lists, open-access paper search & PDF extraction, knowledge base Q&A/file manager/cloud drives, web reading & read-later.
 10. **视频与音乐** (Video & music) — Bilibili, QQ Music, code-animation video.
 11. **待办与定时** (Todos & schedules) — todo board, daily briefing, scheduled AI jobs (Cron), subscriptions (weather/RSS/GitHub/news) & jobs panel.
 12. **翻译与用量** (Translation & usage) — translation & bilingual chat, Token usage switch, usage cost panel & budget alerts.
-13. **权限与安全** (Permissions & security) — isolation switch (top), bot permission capsule, 3-tier matrix & restore defaults, slash-command drag-and-drop grants, private/group/command access, pairing-code allowlists, anti-spam & content safety.
-14. **记忆与诊断** (Memory & diagnostics) — long-term memory manager, runtime diagnostics, diagnostics & repair (5 groups / 33 checks, progress order, diagnose-then-fix, repair model, report export).
+13. **权限与安全** (Permissions & security) — isolation switch (top), bot permission capsule, 3-tier matrix & restore defaults, slash-command drag-and-drop grants, private/group/command access, pairing-code allowlists, anti-spam & content safety (user blacklist lives only in the top User Management → 黑名单).
+14. **记忆与诊断** (Memory & diagnostics) — long-term memory manager, runtime diagnostics, diagnostics & repair (5 groups / 33 checks, progress order, diagnose-then-fix, report export; repair model is chosen under 模型与提示词 → 大语言模型).
 
 ---
 
@@ -307,7 +307,7 @@ Private chat, group chat and slash commands each support **Open / Allowlist / Cl
 - **Sticker workshop**: `sticker_make` chains image generation / caption / GIF conversion / tagging into the sticker library using the existing image generation and sticker library settings.
 - **Voice dialog mode**: when enabled, incoming QQ voice is auto-transcribed via ASR, the model is asked for a short spoken-style reply, and the reply is optionally synthesized via TTS and sent as a voice message. Requires a TTS engine and `extras.asr.baseUrl/apiKey`; see FAQ.
 - **Audio/video insight**: `media_transcribe` transcribes local audio/video via ffmpeg + ASR; `media_summarize` produces summary, points and approximate chapter timestamps and exports Markdown + transcript txt (`maxMB` default 500, optional `send_file:true`).
-- **Office toolbox**: `office_create` generates Word/Excel/PPT/Markdown/CSV/HTML/TXT; `pdf_tool` supports merge/split/extract/compress/ocr (PDF via `pypdf`; OCR also needs `fitz` + `pytesseract` + `tesseract`); `image_convert` batch-compresses/resizes/converts images (Pillow).
+- **Office toolbox** (on by default, no switch): `office_create` generates Word/Excel/PPT/Markdown/CSV/HTML/TXT; `pdf_tool` supports merge/split/extract/compress/ocr (PDF via `pypdf`; OCR also needs `fitz` + `pytesseract` + `tesseract`); `image_convert` batch-compresses/resizes/converts images (Pillow).
 - **Translation & bilingual groups**: `translate_text` translates text; `translate_mode` toggles per-chat auto-translation/bilingual replies; `translate_status` shows settings. Foreign-language inbound messages get a target-language translation appended; bilingual mode asks the model to reply in both languages.
 - **Usage & cost panel**: records token usage from session events per day/model in `bots/<appId>/usage/usage.json`; the settings theme shows today/week/month/all stats, a daily bar chart and estimated cost; `usage_summary` / `usage_reset_today` tools; alerts `usage.alertTarget` (`c2c:OpenID` or `group:OpenID`) when daily/monthly budgets are exceeded. Prices are estimates, not provider bills.
 
@@ -368,7 +368,7 @@ Yes. Primary bot keeps migrated data; extra bot directories are separate and nev
 
 ## Testing, Development & Version
 
-- Current version: `0.29.0` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
+- Current version: `0.51.0` (consistent in `package.json`, `lib/shared/plugin-version.js`, `lib/client.js`).
 - This repository is a compiled runtime distribution (`lib/` contains plain JavaScript, declarations, client UI, assets and locales); it does not include the upstream TypeScript `src/` or build pipeline. Install from npm/GitHub; no local build needed.
 - Regression tests (run in the repository root):
 
@@ -384,7 +384,7 @@ node test-multibot-v0152.mjs
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md).
 - Issues: <https://github.com/xbydx/dsh-qqbot-ultra/issues>.
-- Documentation updated 2026-12-29 for code version v0.31.0.
+- Documentation updated 2026-12-30 for code version v0.35.0.
 
 ---
 

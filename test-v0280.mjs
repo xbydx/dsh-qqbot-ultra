@@ -1,4 +1,4 @@
-// v0.31.0 测试：统一模型库「删除」自动补齐的当前使用中模型无效的问题修复
+// v0.35.0 测试：统一模型库「删除」自动补齐的当前使用中模型无效的问题修复
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -8,7 +8,7 @@ async function test(name, fn) {
     try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
     catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.31.0 统一模型库删除修复测试 ==');
+console.log('\n== v0.35.0 统一模型库删除修复测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 
@@ -20,12 +20,12 @@ function loadRegistryFns() {
     return new Function(`${src}`)();
 }
 
-await test('1. 版本三处一致为 0.31.0', async () => {
+await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.31.0');
-    assert.equal(PLUGIN_VERSION, '0.31.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
+    assert.equal(pkg.version, '0.51.0');
+    assert.equal(PLUGIN_VERSION, '0.51.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
 });
 
 await test('2. 复现截图场景：删除「当前视觉模型 / 当前表情包管理模型」后不再自动补回', async () => {
@@ -50,7 +50,7 @@ await test('2. 复现截图场景：删除「当前视觉模型 / 当前表情�
     assert.equal(seedModelRegistry(formAfterDelete2).vision.length, 0);
     // 不影响其他分类自动补齐
     const seeded3 = seedModelRegistry(formAfterDelete2);
-    assert.equal(seeded3.llm.length, 0, 'v0.31.0 起主对话模型字段已删除，旧配置残留的 provider/model 不再自动补进 llm 分类');
+    assert.equal(seeded3.llm.length, 0, 'v0.35.0 起主对话模型字段已删除，旧配置残留的 provider/model 不再自动补进 llm 分类');
 });
 
 await test('3. 手动重新添加同分类同模型时恢复显示（添加会清掉对应 hidden）', async () => {

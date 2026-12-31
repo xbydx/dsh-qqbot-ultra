@@ -93,11 +93,11 @@ const warnings = [];
         assert.ok(names.has(want), `core 未注册 ${want}`);
     assert.ok(tools.length >= 15, `core 注册工具数过少: ${tools.length}`);
     console.log(`ok core: ${tools.length} tools`);
-    // 关闭时一个也不注册
+    // v0.33+：旧的 extras.enabled=false 总开关已废弃，附加工具默认全部加载（各模块仍可单独 enabled:false）
     const off = mockCtx({});
     await mod.registerExtras(off.ctx, { cwd: tmpdir(), extras: { enabled: false } }, logger, {});
-    assert.equal(off.tools.length, 0);
-    console.log('ok core disabled');
+    assert.ok(off.tools.length >= 15, `旧 extras.enabled=false 不应再关闭模块，实际 ${off.tools.length}`);
+    console.log('ok core ignores legacy extras.enabled');
 }
 
 // ---- heartbeat：记录群消息、过滤私聊、tick 在未启用时不跑 ----

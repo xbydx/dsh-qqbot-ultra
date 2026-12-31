@@ -41,15 +41,15 @@ try {
         const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
         const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
         const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-        assert.equal(pkg.version, '0.31.0');
-        assert.equal(PLUGIN_VERSION, '0.31.0');
-        assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
+        assert.equal(pkg.version, '0.51.0');
+        assert.equal(PLUGIN_VERSION, '0.51.0');
+        assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
         assert.ok(existsSync(new URL('./lib/extras/knowledge/cloud.js', import.meta.url)));
         assert.ok(existsSync(new URL('./lib/host/knowledge-rpc.js', import.meta.url)));
         assert.ok(client.includes('function KnowledgePanel'));
         assert.ok(client.includes('KNOWLEDGE_RPC_ENDPOINT') && client.includes('KNOWLEDGE_METHODS'));
-        assert.ok(client.includes('AI 知识库文件管理（v0.19.0 · 本地面板）'));
-        assert.ok(client.includes('网盘接入（v0.27.0 · 独立功能'));
+        assert.ok(client.includes('AI 知识库文件管理（Windows 风格文件树 · 本地）'));
+        assert.ok(client.includes('subblock("存储与缓存清理中心"') && client.includes('key: "drive-panel"'));
         assert.ok(client.includes('文件自动解析') && client.includes('解析后由 AI 自动分类管理'));
     });
 

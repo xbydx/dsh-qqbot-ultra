@@ -324,7 +324,7 @@ await test('会话搜索与 /find 命令；自动压缩、分页、任务面板�
         if (key === 'tts-profile') continue;
         assert.ok(cl.includes(key), `设置页缺少 ${key}`);
     }
-    assert.ok(cl.includes('"enhance"') && cl.includes('enhanceTheme,'));
+    assert.ok(cl.includes('"enhance"') && /enhanceTheme\b/.test(cl) && cl.includes('const activeThemePanel'));
     const cr = read('lib/runtime/config-routes.js');
     for (const key of ['groupPolicy', 'groupSummary', 'subscriptions', 'security', 'persona', 'autoCompact', 'retry', 'cacheEnabled', 'autoOptimize']) {
         assert.ok(cr.includes(key), `配置白名单缺少 ${key}`);

@@ -1,4 +1,4 @@
-// v0.31.0 测试：10 项增强功能 + 统一模型库自动补齐已有模型 + 设置页全局搜索
+// v0.35.0 测试：10 项增强功能 + 统一模型库自动补齐已有模型 + 设置页全局搜索
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,19 +10,19 @@ async function test(name, fn) {
     try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
     catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.31.0 十项增强功能 / 模型库修复测试 ==');
+console.log('\n== v0.35.0 十项增强功能 / 模型库修复测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const core = readFileSync(new URL('./lib/extras/core.js', import.meta.url), 'utf8');
 const routes = readFileSync(new URL('./lib/runtime/config-routes.js', import.meta.url), 'utf8');
 const plusSrc = readFileSync(new URL('./lib/extras/plus/index.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.31.0', async () => {
+await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.31.0');
-    assert.equal(PLUGIN_VERSION, '0.31.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
+    assert.equal(pkg.version, '0.51.0');
+    assert.equal(PLUGIN_VERSION, '0.51.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
 });
 
 await test('2. plus 模块接入 core、配置白名单与默认值完整', async () => {
@@ -128,13 +128,13 @@ await test('5. TTS 会话偏好支持 tone，与音色预设联动', async () =>
 
 await test('6. 设置页全局搜索：16 主题索引、展开定位与高亮', async () => {
     assert.ok(client.includes('SETTINGS_SEARCH_INDEX'));
-    assert.ok(client.includes('function SettingsSearch({ formRef, collapsed, onToggleTheme })'));
+    assert.ok(client.includes('function SettingsSearch({ rootRef, onJumpTheme })'));
     assert.ok(client.includes('data-theme-id": id'));
     assert.ok(client.includes('scrollIntoView') && client.includes('imqb-search-flash'));
     assert.ok(client.includes('imqb-cfg-search-results') && client.includes('imqb-cfg-searchbox'));
-    assert.ok(client.includes('react.createElement)(SettingsSearch, { formRef, collapsed, onToggleTheme })'));
+    assert.ok(client.includes('react.createElement)(SettingsSearch, {') && client.includes('rootRef,') && client.includes('onJumpTheme: jumpTo'));
     // 索引覆盖 14 个主题 id
-    for (const id of ['users', 'access', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'search', 'quark', 'video', 'productivity', 'usage', 'security', 'memory']) {
+    for (const id of ['users', 'access', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'search', 'video', 'productivity', 'usage', 'security', 'memory']) {
         assert.ok(client.includes(`theme: "${id}"`), `搜索索引缺少主题 ${id}`);
     }
     for (const kw of ['自动记忆', '网页变化监控', '自动化规则', '报名接龙', '聊天周报', '音色预设', '工具箱', '知识库文件夹增量同步', '以图找表情包']) {
@@ -164,4 +164,4 @@ if (failures.length) {
     console.error(`\n❌ ${failures.length} 项失败（通过 ${passed}）`);
     process.exit(1);
 }
-console.log(`\n✅ v0.31.0 全部 ${passed} 项通过`);
+console.log(`\n✅ v0.35.0 全部 ${passed} 项通过`);

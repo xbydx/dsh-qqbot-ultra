@@ -1,4 +1,4 @@
-// v0.31.0 测试：设置页顶部「用户管理」（超管/管理员/白名单/访客/黑名单互斥名单）
+// v0.35.0 测试：设置页顶部「用户管理」（超管/管理员/白名单/访客/黑名单互斥名单）
 //            + 斜杠指令拖拽权限面板（双排宫格 / 鼠标框选 / 拖到四个圆角权限块 / 点击权限块查看可用命令）
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -16,18 +16,20 @@ async function test(name, fn) {
 }
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 
-console.log('\n== v0.31.0 用户管理 + 斜杠命令拖拽权限面板测试 ==');
+console.log('\n== v0.35.0 用户管理 + 斜杠命令拖拽权限面板测试 ==');
 
-await test('1. 版本三处一致为 0.31.0，顶部用户管理与拖拽面板组件齐全', async () => {
+await test('1. 版本三处一致为 0.35.0，顶部用户管理与拖拽面板组件齐全', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.31.0');
-    assert.equal(PLUGIN_VERSION, '0.31.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
+    assert.equal(pkg.version, '0.51.0');
+    assert.equal(PLUGIN_VERSION, '0.51.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
     assert.ok(client.includes('function SlashCommandPermissionBoard'));
     assert.ok(client.includes('const userManagementPanel = (0, react.createElement)("section"'));
-    // 用户管理面板位于整个设置页主题列表最前面（所有主题之前）
-    assert.ok(client.includes('"imqb-cfg-themes" }, userManagementPanel, chatTheme, modelTheme'));
+    // v0.51.0：顶部栏目切换，用户管理为独立栏目，表单只渲染当前栏目
+    assert.ok(client.includes('QQ_THEME_IDS = ["access", "appearance", "users", "chat"'));
+    assert.ok(client.includes('"imqb-cfg-themes" }, activeThemePanel'));
+    assert.ok(client.includes('activeTheme === "users" ? userManagementPanel : activeTheme === "chat" ? chatTheme : activeTheme === "model" ? modelTheme'));
     // 旧安全主题中不再重复放角色名单输入
     const depStart = client.indexOf('key: "perm-dependent"');
     const depEnd = client.indexOf('subblock("接入控制（私聊 / 群聊 / 斜杠命令准入）"', depStart);

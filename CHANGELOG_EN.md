@@ -6,6 +6,56 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.51.0] - 2026-12-31
+
+### Added: Runtime dependency panel and unified hover glow
+
+- **New "Runtime Environment & Dependencies" tab** (23 tabs in total): inventories 28 dependencies (4 bundled / 16 external / 8 services) with per-item status, purpose and impact, plus a persistent readiness banner across tabs. Current state: 22 ready, 3 missing (rclone / PyMuPDF / pytesseract), 3 unconfigured.
+- **No silent installs**: `puppeteer-core` and `silk-wasm` are bundled; external pip/npm dependencies require a confirmation dialog explaining what will be installed, why it is needed and its impact; system packages only show a copyable command; repair-engine pip installs also require explicit confirmation.
+- **Cross-platform Chromium detection** for code-animation video (CHROME_PATH, common install paths and PATH instead of a hard-coded macOS path).
+- **Unified hover glow**: all clickable tabs, buttons, role pills and theme swatches reuse the same three-layer halo as the main card on hover (including the classic theme); toggle switches keep their original ring. Fixed the modal being clipped/offset while hovering the main card by removing the hover transform containing block.
+- Added `test-v0510.mjs`, updated historical test assertions; all 41 test files pass; version bumped to `0.51.0`.
+
+## [0.35.0] - 2026-12-30
+
+### Cleanup: duplicate options consolidated into unified entries
+
+- **All feature-level model choices now live only in 模型与提示词 → 统一模型库**:
+  - Under 图片模型: vision-understanding toggle, vision model, sticker management model.
+  - Under 大语言模型: repair model (optional), scheduled AI job default model, translation model.
+  - Removed the duplicated model inputs from Stickers, Productivity, Translation/Usage and Diagnostics & Repair; the repair panel now reads the repair model from the registry.
+- **Merged duplicate blacklist entries**: removed the “黑名单用户 OpenID” field from Permissions & Security; user blacklist is managed only at the top User Management → 黑名单 (legacy `extras.security.blacklist` still honored for compatibility, just no longer shown).
+- **Clarified the two auto-voice-reply options**: renamed `voiceDialog.autoReply` to “语音消息触发的回复自动回语音” to distinguish it from the TTS “自动语音回复（短文字回复直接发成语音条）” switch.
+- Removed any remaining duplicate “大语言模型” input; the LLM category in the unified registry remains, and the main chat model still inherits the DSH default.
+- Added `test-v0350.mjs` (6 checks); all 23 suites / **174 checks** pass; version bumped to `0.35.0`.
+
+## [0.34.0] - 2026-12-30
+
+### Changed: Python path field hidden in office toolbox; auto-detect Python
+
+- Removed the “Python 路径（留空用全局 pythonBin）” input and its hint from 图片与文件 → 办公文件工具箱.
+- The backend now auto-detects Python: configured path or `QQBOT_PYTHON` first, then falls back to `python3`, `python` (and `py` on Windows); when none works it returns a readable Chinese error listing the missing Python packages.
+- Legacy `extras.officeTools.pythonBin` / global `extras.pythonBin` config remains compatible, just no longer shown in the UI.
+- Added `test-v0340.mjs` (4 checks); all 22 suites / **168 checks** pass; version bumped to `0.34.0`.
+
+## [0.33.0] - 2026-12-30
+
+### Changed: office toolbox toggle hidden, always on by default
+
+- Removed the “启用办公文件工具箱” switch from 图片与文件 → 办公文件工具箱; the module is always on by default, and legacy `enabled: false` no longer disables it.
+- Moved the feature description (`office_create` / `pdf_tool` / `image_convert` / exports) directly under the “办公文件工具箱” heading so it is visible at a glance.
+- Kept the remaining `extras.officeTools` settings (Python path, batch image limit, default compression quality) and config validation compatibility.
+- Added `test-v0330.mjs` (4 checks); all 21 suites / **164 checks** pass; version bumped to `0.33.0`.
+
+## [0.32.0] - 2026-12-30
+
+### Changed: vision-understanding toggle moved under the Image-model category
+
+- Moved the “启用视觉理解” (Enable vision understanding) toggle from “图片与文件” to “模型与提示词 → 统一模型库 → 图片模型”, directly below the image-model list.
+- Removed the old “视觉模型” input from “图片与文件”; both controls are gone from their old location. That tab now contains send directories, media cleanup notes and the office toolbox only.
+- Vision config/runtime is unchanged (`vision.enabled` / `provider` / `model` kept); only the settings entry point moved. Global search now files “视觉理解 / 视觉模型” under the Models & prompts theme.
+- Added `test-v0320.mjs` (5 checks); version bumped to `0.32.0`.
+
 ## [0.31.0] - 2026-12-29
 
 ### Fixed & changed: collapsible User Management + standalone Quark Cloud Drive module

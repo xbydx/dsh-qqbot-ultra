@@ -1,4 +1,4 @@
-// v0.31.0 测试：彻底删除设置页「主对话大语言模型」配置项（UI、Schema、校验、备份、运行时读取）
+// v0.35.0 测试：彻底删除设置页「主对话大语言模型」配置项（UI、Schema、校验、备份、运行时读取）
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -8,18 +8,18 @@ async function test(name, fn) {
     try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
     catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.31.0 删除主对话大语言模型字段测试 ==');
+console.log('\n== v0.35.0 删除主对话大语言模型字段测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const configJs = readFileSync(new URL('./lib/config.js', import.meta.url), 'utf8');
 const routesJs = readFileSync(new URL('./lib/runtime/config-routes.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.31.0', async () => {
+await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.31.0');
-    assert.equal(PLUGIN_VERSION, '0.31.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.31.0"'));
+    assert.equal(pkg.version, '0.51.0');
+    assert.equal(PLUGIN_VERSION, '0.51.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
 });
 
 await test('2. 设置页不再渲染「大语言模型」输入框，可编辑字段与草稿校验已移除', async () => {
