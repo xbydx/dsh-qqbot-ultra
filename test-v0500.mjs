@@ -1,4 +1,4 @@
-// v0.51.0 测试：新增「备份和恢复」独立栏目（顶部最后一项）+ 备份与效率总开关解耦
+// v0.52.0 测试：新增「备份和恢复」独立栏目（顶部最后一项）+ 备份与效率总开关解耦
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,23 +21,23 @@ function mockCtx() {
   return { ctx, tools, dispose: () => { for (const d of disposers.splice(0)) { try { d(); } catch {} } } };
 }
 const execTool = async (defs, name, args = {}) => { const def = defs.find((d) => d.name === name); assert.ok(def, `工具 ${name} 未注册`); const out = await def.execute(args, { session: { senderId: 'admin-1' } }); return typeof out === 'string' ? out : (out?.text ?? JSON.stringify(out)); };
-console.log('\n== v0.51.0 备份和恢复独立栏目测试 ==');
+console.log('\n== v0.52.0 备份和恢复独立栏目测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const lifeSrc = readFileSync(new URL('./lib/extras/life/index.js', import.meta.url), 'utf8');
 
-await test('1. 版本统一为 0.51.0，顶部栏目 23 项且最后一个为「备份和恢复」', async () => {
+await test('1. 版本统一为 0.52.0，顶部栏目 26 项且最后一个为「备份和恢复」', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.51.0');
-  assert.equal(PLUGIN_VERSION, '0.51.0');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0";'));
+  assert.equal(pkg.version, '0.52.0');
+  assert.equal(PLUGIN_VERSION, '0.52.0');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0";'));
   const ids = [...client.match(/QQ_THEME_IDS = \[([^\]]+)\]/)[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
-  assert.equal(ids.length, 23);
+  assert.equal(ids.length, 27);
   assert.equal(ids[ids.length - 1], 'backup');
   const nav = client.slice(client.indexOf('const QQ_THEME_NAV = ['), client.indexOf('];', client.indexOf('const QQ_THEME_NAV = [')));
   const labels = [...nav.matchAll(/\{ id: "([^"]+)", label: "([^"]+)" \}/g)].map((m) => ({ id: m[1], label: m[2] }));
-  assert.equal(labels.length, 23);
+  assert.equal(labels.length, 27);
   assert.deepEqual(labels[labels.length - 1], { id: 'backup', label: '备份和恢复' });
 });
 

@@ -33,9 +33,9 @@ const themes = [
 await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.51.0');
-    assert.equal(PLUGIN_VERSION, '0.51.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+    assert.equal(pkg.version, '0.52.0');
+    assert.equal(PLUGIN_VERSION, '0.52.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
 });
 
 await test('2. 主要设置主题全部命名为「XX与XX」且渲染顺序正确', async () => {
@@ -43,7 +43,7 @@ await test('2. 主要设置主题全部命名为「XX与XX」且渲染顺序正�
         assert.ok(client.includes(`theme("${id}", "${title}"`), `缺少主题 ${id} / ${title}`);
         if (id !== 'memory') assert.ok(/与/.test(title), `${title} 未采用 XX与XX 命名`);
     }
-    const expected = 'activeTheme === "chat" ? chatTheme : activeTheme === "model" ? modelTheme : activeTheme === "media" ? mediaTheme : activeTheme === "interact" ? interactTheme : activeTheme === "voice" ? voiceTheme : activeTheme === "sticker" ? stickerTheme : activeTheme === "enhance" ? enhanceTheme : activeTheme === "search" ? searchTheme : activeTheme === "files" ? filesTheme : activeTheme === "video" ? videoTheme : activeTheme === "productivity" ? productivityTheme : activeTheme === "usage" ? usageTheme : activeTheme === "security" ? securityTheme : activeTheme === "memory" ? memoryTheme : activeTheme === "ops" ? opsTheme : activeTheme === "diag" ? diagTheme : activeTheme === "deps" ? depsTheme : activeTheme === "pro" ? proTheme : activeTheme === "life" ? lifeTheme';
+    const expected = 'activeTheme === "chat" ? chatTheme : activeTheme === "model" ? modelTheme : activeTheme === "media" ? mediaTheme : activeTheme === "interact" ? interactTheme : activeTheme === "voice" ? voiceTheme : activeTheme === "sticker" ? stickerTheme : activeTheme === "enhance" ? enhanceTheme : activeTheme === "assistant" ? assistantTheme : activeTheme === "email" ? emailTheme : activeTheme === "search" ? searchTheme : activeTheme === "files" ? filesTheme : activeTheme === "video" ? videoTheme : activeTheme === "productivity" ? productivityTheme : activeTheme === "usage" ? usageTheme : activeTheme === "pluginhub" ? pluginhubTheme : activeTheme === "decoder" ? decoderTheme : activeTheme === "security" ? securityTheme : activeTheme === "memory" ? memoryTheme : activeTheme === "ops" ? opsTheme : activeTheme === "diag" ? diagTheme : activeTheme === "deps" ? depsTheme : activeTheme === "pro" ? proTheme : activeTheme === "life" ? lifeTheme';
     assert.ok(client.includes(expected), '主题渲染顺序不符合新分类');
     assert.ok(client.includes('"imqb-cfg-themes" }, activeThemePanel'));
     assert.ok(client.includes('QQ_THEME_IDS = ["access", "appearance", "users", "chat", "model"'));
@@ -91,7 +91,7 @@ await test('3. 相近功能合并到同一主题，不再保留旧的重复卡�
     for (const key of ['const stickerCfg = extrasGroup("sticker");', 'const stickerLabelProvider =', 'const stickerLabelModel =', 'const stickerLabelRef = modelRefOf({']) {
         assert.ok(client.indexOf(key) < client.indexOf('const stickerTheme = theme("sticker"'), `${key} 必须在表情包主题之前声明`);
     }
-    // v0.51.0：长期记忆独立，运行诊断 + 诊断与修复 -> 诊断与维护
+    // v0.52.0：长期记忆独立，运行诊断 + 诊断与修复 -> 诊断与维护
     const mem = client.slice(client.indexOf('const memoryTheme = theme("memory"'), client.indexOf('const diagTheme = theme("diag"'));
     for (const key of ['智能记忆自动提炼', '长期记忆管理']) assert.ok(mem.includes(key), `长期记忆缺少 ${key}`);
     assert.ok(!mem.includes('运行诊断') && !mem.includes('诊断与修复'), '诊断与维护不应留在长期记忆主题');
@@ -103,7 +103,7 @@ await test('4. 顶部栏目 ID 列表与全部主题一一对应', async () => {
     const m = client.match(/QQ_THEME_IDS = \[([^\]]+)\]/);
     assert.ok(m);
     const ids = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
-    assert.deepEqual(ids, ['access', 'appearance', 'users', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'search', 'files', 'video', 'productivity', 'usage', 'security', 'memory', 'ops', 'diag', 'deps', 'pro', 'life', 'backup']);
+    assert.deepEqual(ids, ['access', 'appearance', 'users', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'assistant', 'email', 'search', 'files', 'video', 'productivity', 'usage', 'pluginhub', 'decoder', 'security', 'memory', 'ops', 'diag', 'deps', 'pro', 'life', 'backup']);
 });
 
 console.log(`\n结果：${passed} 项通过，${failures.length} 项失败`);

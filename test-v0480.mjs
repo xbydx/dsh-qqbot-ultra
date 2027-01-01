@@ -1,4 +1,4 @@
-// v0.51.0 测试：流光溢彩 · 协调性与 12 套完整色系 token
+// v0.52.0 测试：流光溢彩 · 协调性与 12 套完整色系 token
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -8,7 +8,7 @@ async function test(name, fn) {
   try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
   catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.51.0 流光溢彩 · 协调性与完整色系测试 ==');
+console.log('\n== v0.52.0 流光溢彩 · 协调性与完整色系测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const css = client.slice(client.indexOf('/* ===== v0.48.0'), client.indexOf('\n`;\n\t\tconst PAIRING_CSS'));
@@ -22,12 +22,12 @@ const lum = (hex) => {
 };
 const contrast = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
 
-await test('1. 版本 0.51.0 三处一致，v0.48 样式块存在且规模完整', async () => {
+await test('1. 版本 0.52.0 三处一致，v0.48 样式块存在且规模完整', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.51.0');
-  assert.equal(PLUGIN_VERSION, '0.51.0');
-  assert.ok(client.includes('PLUGIN_VERSION = "0.51.0"'));
+  assert.equal(pkg.version, '0.52.0');
+  assert.equal(PLUGIN_VERSION, '0.52.0');
+  assert.ok(client.includes('PLUGIN_VERSION = "0.52.0"'));
   assert.ok(css.length > 20000, 'v0.48 样式块不应过短');
 });
 

@@ -1,4 +1,4 @@
-// v0.51.0 测试：顶部栏目切换布局 + 单栏目大标题卡片 + 主题与色彩（经典 / 流光溢彩）
+// v0.52.0 测试：顶部栏目切换布局 + 单栏目大标题卡片 + 主题与色彩（经典 / 流光溢彩）
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -8,39 +8,41 @@ async function test(name, fn) {
   try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
   catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.51.0 顶部栏目布局 + 主题与色彩测试 ==');
+console.log('\n== v0.52.0 顶部栏目布局 + 主题与色彩测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const css = client.slice(client.indexOf('/* ===== v0.47.0'), client.indexOf('\n`;\n\t\tconst PAIRING_CSS'));
 
-await test('1. 版本三处一致为 0.51.0', async () => {
+await test('1. 版本三处一致为 0.52.0', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.51.0');
-  assert.equal(PLUGIN_VERSION, '0.51.0');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+  assert.equal(pkg.version, '0.52.0');
+  assert.equal(PLUGIN_VERSION, '0.52.0');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
 });
 
 await test('2. 顶部栏目顺序：接入与绑定 → 主题与色彩 → 用户管理 → 原有栏目顺序不变', async () => {
   const ids = [...client.match(/QQ_THEME_IDS = \[([^\]]+)\]/)[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
-  assert.deepEqual(ids, ['access', 'appearance', 'users', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'search', 'files', 'video', 'productivity', 'usage', 'security', 'memory', 'ops', 'diag', 'deps', 'pro', 'life', 'backup']);
+  assert.deepEqual(ids, ['access', 'appearance', 'users', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'assistant', 'email', 'search', 'files', 'video', 'productivity', 'usage', 'pluginhub', 'decoder', 'security', 'memory', 'ops', 'diag', 'deps', 'pro', 'life', 'backup']);
   const navBlock = client.slice(client.indexOf('const QQ_THEME_NAV = ['), client.indexOf('];', client.indexOf('const QQ_THEME_NAV = [')));
   assert.ok(navBlock.includes('{ id: "appearance", label: "主题与色彩" }'));
   assert.ok(navBlock.includes('{ id: "access", label: "接入与绑定" }'));
   const navIds = [...navBlock.matchAll(/id: "([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(navIds, ids, '导航栏与主题 ID 顺序应一致');
-  assert.ok(!client.includes('"全部折叠"') && !client.includes('"全部展开"'), '不再提供全部折叠/展开按钮');
-  assert.ok(!client.includes('imqb-theme-toggle') && !client.includes('imqb-users-chevron {'), '主题折叠按钮样式/组件已移除');
+  // v0.52.5：独立模块（含「格式转换与解码」）恢复可折叠，并接入全部折叠/全部展开
+  assert.ok(client.includes('className: "imqb-theme-toggle"') && client.includes('"aria-expanded": collapsed ? "false" : "true"'), '主题卡片应可折叠');
+  assert.ok(client.includes('"data-theme-collapse": "all"') && client.includes('"data-theme-collapse": "none"'), '应提供全部折叠/全部展开');
 });
 
 await test('3. 顶部栏目条渲染：纯文字大标题按钮，无打勾、选中常亮并带 aria-current', async () => {
   const start = client.indexOf('"imqb-quicknav imqb-section-tabs"');
-  const block = client.slice(start, start + 950);
+  const block = client.slice(start, start + 1600);
   assert.ok(block.includes('...QQ_THEME_NAV.map((item) =>'));
   assert.ok(block.includes('className: "imqb-quicknav-btn" + (activeTheme === item.id ? " is-active" : "")'));
   assert.ok(block.includes('"aria-current": activeTheme === item.id ? "page" : void 0'));
   assert.ok(block.includes('"data-tab-theme": item.id'));
-  assert.ok(block.includes('}, item.label))),'), '栏目按钮只渲染文字标签');
+  assert.ok(block.includes('}, item.label)), (0, react.createElement)("span", { className: "imqb-theme-collapse-tools"'), '栏目按钮只渲染文字标签，其后接全部折叠/展开工具');
+  assert.ok(block.includes('"data-theme-collapse": "all"') && block.includes('"data-theme-collapse": "none"'));
   assert.ok(!block.includes('✓') && !block.includes('svg') && !block.includes('createElement)("i"'), '栏目按钮不得出现打勾图标');
   assert.ok(css.includes('.imqb-pluginPage .imqb-quicknav-btn.is-active') && css.includes('background: var(--imqb-accent-1)'));
   assert.ok(css.includes('.imqb-pluginPage[data-ui-theme="glow"] .imqb-quicknav') && css.includes('border-radius: 0;'));
@@ -58,11 +60,10 @@ await test('4. 每次只显示当前栏目：ConfigPanel 仅渲染 activeThemePa
   }
   assert.ok(client.includes('activeTheme === "access" ? (0, react.createElement)(ThemeSection'));
   assert.ok(client.includes('activeTheme === "appearance" ? (0, react.createElement)(ThemeSection'));
-  assert.ok(!client.includes('collapsed') || !client.includes('onToggleTheme'), '旧折叠回调已移除');
   assert.ok(!client.includes('function SettingsSearch({ formRef'));
 });
 
-await test('5. 单栏目大标题卡片：不可折叠、含大标题/副标题/正文', async () => {
+await test('5. 单栏目大标题卡片：独立可折叠（aria-expanded / data-collapsed），含大标题/副标题/正文与全部折叠工具', async () => {
   const hero = client.slice(client.indexOf('function ThemeHero({'), client.indexOf('function ThemeSection({'));
   const fn = client.slice(client.indexOf('function ThemeSection({'), client.indexOf('function CfgSwitch({') > 0 ? client.indexOf('/** 开关行') : client.indexOf('/** 开关行'));
   assert.ok(hero.includes('className: "imqb-theme-hero"'));
@@ -73,7 +74,9 @@ await test('5. 单栏目大标题卡片：不可折叠、含大标题/副标题/
   assert.ok(fn.includes('"data-theme-id": id'));
   assert.ok(fn.includes('createElement)(ThemeHero'));
   assert.ok(fn.includes('className: "imqb-theme-body"'));
-  assert.ok(!fn.includes('aria-expanded') && !fn.includes('imqb-theme-toggle'), '主题卡片不再折叠');
+  assert.ok(fn.includes('const [collapsed, setCollapsed]') && fn.includes('imqb-theme-collapse'), 'ThemeSection 应管理折叠状态并列监听全局折叠事件');
+  assert.ok(hero.includes('"aria-expanded": collapsed ? "false" : "true"'), '折叠按钮应带 aria-expanded');
+  assert.ok(fn.includes('"data-collapsed": collapsed ? "true" : "false"') && fn.includes('collapsed ? null :'), '折叠时隐藏正文');
   assert.ok(client.includes('className: "imqb-users imqb-theme"') && client.includes('"data-theme-id": "users"'));
 });
 

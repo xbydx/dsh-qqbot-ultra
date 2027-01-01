@@ -36,13 +36,13 @@ async function execTool(defs, name, args = {}) {
 
 console.log('\n== v0.36.0 新功能测试 ==');
 
-await test('1. 版本三处一致为 0.51.0，新增文件与设置页 UI 齐全', async () => {
+await test('1. 版本三处一致为 0.52.0，新增文件与设置页 UI 齐全', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
     const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-    assert.equal(pkg.version, '0.51.0');
-    assert.equal(PLUGIN_VERSION, '0.51.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+    assert.equal(pkg.version, '0.52.0');
+    assert.equal(PLUGIN_VERSION, '0.52.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
     assert.ok(existsSync(new URL('./lib/extras/ops/index.js', import.meta.url)));
     for (const marker of ['const opsTheme = theme("ops"', 'bot_health_report', 'sticker.audit', 'sticker.dedupe', 'drives.search', 'drives.send', 'drives.upload', 'memory.export', 'memory.import', 'jobs.runNow', '按模型统计', '体检完成']) {
         assert.ok(client.includes(marker), `client.js 缺少 ${marker}`);
@@ -73,9 +73,9 @@ await test('3. ops 版本比较/更新判定/中文日期解析', async () => {
     assert.equal(ops.compareVersions('0.36.0', '0.35.0'), 1);
     assert.equal(ops.compareVersions('0.36.0', '0.36.0'), 0);
     assert.equal(ops.compareVersions('0.9.0', '0.10.0'), -1);
-    const d1 = ops.decideVersionUpdate('0.36.0', '0.51.0', null);
+    const d1 = ops.decideVersionUpdate('0.36.0', '0.52.0', null);
     assert.equal(d1.updateAvailable, true);
-    assert.equal(d1.latest, '0.51.0');
+    assert.equal(d1.latest, '0.52.0');
     const d2 = ops.decideVersionUpdate('0.36.0', '0.36.0', '0.36.0');
     assert.equal(d2.updateAvailable, false);
     const due = ops.parseChineseDue('明天下午3点前交作业');
@@ -128,9 +128,10 @@ await test('4. ops 入站：安全提醒事件、群待办自动提取、自动�
         replyTarget: { scope: 'group', targetId: 'G1' },
         state: { downloadedFiles: [{ filename: 'meme.png', name: 'meme.png', localPath: imgPath }] },
     });
-    await tick(200);
     const stickerMod = await import('./lib/extras/sticker/index.js');
-    const idx = stickerMod.loadIndex(stickerDir);
+    let idx = stickerMod.loadIndex(stickerDir);
+    // 异步收藏需计算哈希并写盘，固定等 1.5s 在高负载下易踩边界；改为轮询最多 5s
+    for (let i = 0; i < 50 && idx.items.length < 1; i++) { await tick(100); idx = stickerMod.loadIndex(stickerDir); }
     assert.ok(idx.items.length >= 1, '应自动收藏表情包');
 
     const health = await execTool(tools, 'bot_health_report', {});

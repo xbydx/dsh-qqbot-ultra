@@ -1,4 +1,4 @@
-// v0.51.0 测试：设置页保存栏固定底部、始终可见且不遮挡内容
+// v0.52.0 测试：设置页保存栏固定底部、始终可见且不遮挡内容
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 let passed = 0; const failures = [];
@@ -6,13 +6,13 @@ async function test(name, fn) {
   try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
   catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.51.0 固定底部保存栏测试 ==');
+console.log('\n== v0.52.0 固定底部保存栏测试 ==');
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-await test('1. 版本三处一致为 0.51.0', async () => {
+await test('1. 版本三处一致为 0.52.0', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.51.0'); assert.equal(PLUGIN_VERSION, '0.51.0');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+  assert.equal(pkg.version, '0.52.0'); assert.equal(PLUGIN_VERSION, '0.52.0');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
 });
 await test('2. 保存栏为 fixed 底部固定条，带不透明背景/圆角/阴影/层级', async () => {
   const css = client.slice(client.indexOf('/* v0.45.0：保存栏固定在视口底部'), client.indexOf('.imqb-cfg-footer-actions'));

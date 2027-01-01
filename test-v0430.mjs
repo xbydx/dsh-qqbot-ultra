@@ -1,4 +1,4 @@
-// v0.51.0 测试：提问与审批 → 敏感权限私发给超级管理员
+// v0.52.0 测试：提问与审批 → 敏感权限私发给超级管理员
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ApprovalChannel } from './lib/features/approval-channel.js';
@@ -8,7 +8,7 @@ async function test(name, fn) {
   try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
   catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.51.0 敏感权限私发给超级管理员测试 ==');
+console.log('\n== v0.52.0 敏感权限私发给超级管理员测试 ==');
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const routes = readFileSync(new URL('./lib/runtime/config-routes.js', import.meta.url), 'utf8');
 
@@ -30,12 +30,12 @@ function buttonData(keyboard, which = 0) {
   return keyboard.content.rows[0].buttons[which].action.data;
 }
 
-await test('1. 版本三处一致为 0.51.0', async () => {
+await test('1. 版本三处一致为 0.52.0', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.51.0');
-  assert.equal(PLUGIN_VERSION, '0.51.0');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+  assert.equal(pkg.version, '0.52.0');
+  assert.equal(PLUGIN_VERSION, '0.52.0');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
 });
 
 await test('2. 设置页「提问与审批」包含私发超级管理员开关与搜索入口', async () => {

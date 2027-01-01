@@ -17,9 +17,9 @@ const office = readFileSync(new URL('./lib/extras/office-tools/index.js', import
 await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.51.0');
-    assert.equal(PLUGIN_VERSION, '0.51.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+    assert.equal(pkg.version, '0.52.0');
+    assert.equal(PLUGIN_VERSION, '0.52.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
 });
 
 await test('2. 「图片与文件」不再显示「启用办公文件工具箱」开关', async () => {

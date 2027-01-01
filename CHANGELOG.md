@@ -1,3 +1,82 @@
+# 0.52.0（FFmpeg 外置与十项解码增强版，2027-01-01 更新）
+
+- **前置边界**：FFmpeg / FFprobe 按要求保持**外部安装**，不随 npm 包分发（不含 `@ffmpeg-installer` 等任何 ffmpeg 二进制包）；纯 JS / WASM 能力全部内置。
+
+### 四项核查问题修复（已逐项实测验证）
+1. **外部 FFmpeg 路径全局互通**：统一「格式转换与解码 → 自定义 ffmpeg 路径」（`extras.decoder.ffmpegPath`）为唯一共享入口；解码器、TTS 转 Silk/变速、ASR 语音转文字、媒体摘要转写、视频合成与字幕烧录全部读取同一配置；ffprobe 自动在 ffmpeg 同目录探测。依赖状态、运行诊断与修复模块同步采用该口径。
+2. **缺失外部 FFmpeg 时不再抛英文空参数错误或静默吞错**：TTS、ASR、视频处理在调用前检查外部 ffmpeg 路径，缺失时抛出中文安装/配置指引（不拼空字符串命令、不返回原始 ENOENT）；媒体时长探测失败时写入明确的 `durationNote` 并在工具结果中以 `⚠️` 标注，不再静默当作“无音轨”。
+3. **环境依赖状态横幅不再把“可选兜底未就绪”当成告警**：新增 `requiredMissing` / `optionalMissing` 统计；只有必需依赖未就绪才亮告警色，可选兜底未就绪单独计数并说明“不影响内置功能”。
+4. **界面与 Schema 文案、弹窗收尾一致**：解码器工具说明同步为 4 个工具（`decoder_formats` / `decoder_convert` / `decoder_image` / `decoder_dedupe`）；开源库标题与许可证说明明确区分“内置纯 JS/WASM”与“外部安装 FFmpeg”；确认安装弹窗补传并展示 `guide` 处理步骤、支持多行命令换行，复制按钮一并复制步骤，纯手动外部安装弹窗只保留单个「我知道了」关闭按钮（不再同时出现「取消」与「我知道了」）。
+
+### 十项新功能（F1–F10，全部本地执行 0 Token）
+- **F1 在线转换工作台**：设置页「格式转换与解码」内直接完成文本互转、单文件转换（含 PDF/DOCX/字幕/二维码导出与 SRT 烧录视频）并自动浏览器下载。
+- **F2 批量转换 + ZIP**：一次最多 30 个文件批量转换，逐个报告成功/失败原因并自动打包 ZIP 下载（fflate 内置）。
+- **F3 图片拼接与宫格切图**：上下/左右长图拼接、1×1~12×12 宫格切图（支持九宫格朋友圈图），输出 PNG 或 ZIP。
+- **F4 文字水印 / 局部马赛克 / GIF 工坊**：中文水印（支持全屏斜铺）、比例/像素区域马赛克、多图合成 GIF（gifenc）、GIF 拆帧为逐帧 PNG（gifwrap）。
+- **F5 二维码识别、防钓鱼与生成、入站自动扫码**：内置 jsQR（Apache-2.0）识别 QR 二维码并给链接风险分级提示（非 HTTPS、IP 直连、短链、仿冒域名、punycode 等）；支持生成二维码 PNG；QQ 收到图片默认自动本地扫码并把结果与防钓鱼提示注入上下文（`qrAutoScan` 可关，识别不到二维码时消息零改动）。仅支持 QR 二维码，不含一维条形码。
+- **F6 字幕导出与烧录**：SRT ↔ VTT 互转、文本/分段 JSON 导出字幕（自动均分的时间轴明确标注为估算值）、上传视频+SRT 调用外部 FFmpeg 烧录字幕。修复同格式（如 mp4→mp4 带字幕/压缩/重编码参数）被误拦为「源格式与目标格式相同」的边界问题。
+- **F7 PDF 与 Word 导出**：Markdown / TXT / HTML 导出带中文排版、页码的 A4 PDF（pdf-lib + @napi-rs/canvas，自动加载系统开源中文字体），MD/TXT 导出 DOCX（docx 库）。
+- **F8 本地自动投递箱（热文件夹）**：独立监控目录、文件体积稳定后才处理、「已完成 / 失败」自动分拣并写中文失败原因 txt；可配置目标格式并手动触发立即扫描，多机器人目录与实例隔离，定时器 `unref()` 不阻塞进程退出。
+- **F9 转换历史与输出目录管理**：自动记录成功与失败原因（最多 300 条）、统计目录/回收区容量、按天数或容量上限先预览再确认清理（移入 `.trash` 而非直接抹除，支持二次确认彻底清空回收区）、一键在桌面打开输出目录（无桌面会话时给出路径提示）。
+- **F10 重复文件与相似图片查重**：SHA-256 精确查重 + dHash 相似图片辅助分组（明确区分可信度），只读扫描、双确认勾选清理；清理仅把勾选副本移入 `dedupe-quarantine` 隔离区（移动前复核大小与 SHA-256，保留项绝不动），支持一键还原到原路径。
+
+## v0.52.0（2027-01-01，FFmpeg / FFprobe 改为外部安装）
+
+- 按要求将 FFmpeg 相关能力全部改为外部安装：`package.json` 移除 `@ffmpeg-installer/ffmpeg` 与 `@ffprobe-installer/ffprobe`，插件包不再携带任何 FFmpeg 二进制；`lib/shared/runtime-tools.js` 探测顺序改为「设置页自定义路径 / 环境变量 → 系统常见目录与 PATH → 旧版托管目录兼容副本」。
+- 「运行环境与依赖」分组改为「已内置组件 / 外部安装与自动准备兜底 / 第三方服务与授权」；`ffmpeg-ffprobe` 从内置项移出，改为外部安装项（kind=external，manual 安装指引，按 Windows / macOS / Linux 给出可直接执行的命令，缺失时可在设置页点「处理步骤…」查看，不自动下载、不静默安装）。
+- 解码器：音频/视频 FFmpeg 相关条目与开源库清单改为「外部安装 · 不随插件分发」，`audio-other` / `video-transcode` 标记 `builtin:false, external:true`；缺失 ffmpeg 时给出按平台的中文安装指引与「格式转换与解码 → 自定义 ffmpeg 路径」入口；纯 JS/WASM 能力（SILK/MP3/WAV/图片/文档/OCR/文本）不受影响。
+- 诊断与修复：`env.ffmpeg`（标签「外部 FFmpeg / FFprobe」）同时探测 ffmpeg 与 ffprobe，缺失时给中文安装指引；`lib/repair/catalog.js`、`diagnostics.js` 文案同步。
+- 设置页文案同步：依赖面板、解码器栏目、TTS/视频/媒体摘要提示均如实说明 FFmpeg 需外部安装；`lib/extras/decoder/LICENSES.md` 与本节同步更新。
+- 测试：更新 test-v0170 / v0510 / v0523 / v0525 期望，新增断言确认 package.json 不含 ffmpeg-installer 包、依赖项为 external/manual、解码器 FFmpeg 项标记 external，并实测系统 ffmpeg 探测与转码。
+
+## v0.52.0（2027-01-01，全面内置化 + 三平台适配）
+
+### 变更（不再要求用户安装第三方软件）
+- 「运行环境与依赖」重构为三组：**已内置组件** / **自动准备的外部兜底** / **第三方服务与授权**。移除全部 `py-pillow / py-numpy / py-docx / py-openpyxl / py-pptx / py-pypdf / py-pymupdf / py-pytesseract / py-cmcloud` 与系统 `ffmpeg / ffprobe / tesseract / edge-tts` 手动安装项，对应能力改写为「已内置」状态，不留死按钮与假检测。
+- 新增内置依赖：`@ffmpeg-installer/ffmpeg`、`@ffprobe-installer/ffprobe`（按 win32/darwin/linux 与 x64/arm64 自动选包）、`msedge-tts`、`tesseract.js` + 本地 `eng/chi_sim` 语言包、`@napi-rs/canvas`、`pdfjs-dist`、`pdf-lib`、`docx`、`exceljs`、`pptxgenjs`、`gifenc`、`tar`、`@puppeteer/browsers`。
+- 新增 `lib/shared/runtime-tools.js`：三平台数据目录（%APPDATA% / ~/Library/Application Support / ~/.config，可用 `QQBOT_HOME` 覆盖）、ffmpeg/ffprobe/rclone 解析（显式配置 → npm 平台包 → 托管目录 → 系统命令）、POSIX chmod、托管 Chrome 探测与 `probeTool`；所有子进程使用 `spawn/execFile` 参数数组，不拼 shell。
+- 新增 `lib/shared/ocr.js`：内置 tesseract.js WASM 离线 OCR（图片与 PDF 页面渲染），`lib/shared/doc-text.js`：内置 PDF/DOCX/PPTX/XLSX/HTML/TXT 文本提取。
+- 表情包：`img_hash.py / img_optimize.py / gif_convert.py` 全部改写为内置 JS（jimp 感知哈希、自动裁边缩放、gifenc 转 GIF）；`image_gen` 的加字/转 GIF 改用 @napi-rs/canvas + gifenc。
+- 视频：`video-qc.py`（黑帧/定格检测）与 `video-audio.py`（环境音床合成）改写为 `video-helpers.mjs`；旁白合成改用内置 msedge-tts；`video-render.mjs` 质检不再调用 Python。
+- 办公文件工具箱：docx/xlsx/pptx/md/csv/html/txt 生成、PDF 合并/拆分/压缩/文本提取/OCR、图片转换全部改为内置 JS/WASM，移除 `runPy`。
+- 知识库/论文：文本提取改用内置 pdfjs-dist + mammoth + fflate；TTS/ASR/媒体摘要/解码器统一使用内置 ffmpeg 与 msedge-tts。
+- 中国移动云盘：保留为唯一可选 Python 兜底（3.10+，依赖由官方脚本首次自动 pip 准备到托管目录）；缺失时给中文可操作提示，不影响其他功能。
+- 自动准备兜底：Chromium（@puppeteer/browsers 官方源）与 rclone（downloads.rclone.org）在设置页点「自动下载…」并确认后下载到插件托管目录；失败给中文原因。
+- 解码器栏目：音频/视频条目改为内置 ffmpeg/ffprobe，文档/OCR 条目说明 pdfjs-dist + tesseract.js 内置，库清单与许可证说明同步更新；`lib/extras/decoder/LICENSES.md` 写清 FFmpeg 为 GPL-3.0 构建及源码获取方式与 LGPL 替换方法。
+- 诊断与修复：`env.pillow / env.ffmpeg / env.edge_tts` 改为检测内置库/二进制；移除 Pillow / edge-tts 的 pip 安装确认与修复动作。
+- 测试：更新 test-v0160 / v0170 / v0340 / v0360 / v0510 / v0523 期望，新增 `test-v0525.mjs`（内置化/三端适配/自动准备/解码器/诊断用例）。
+
+## v0.52.0（2026-12-31，修复合集 / 解码器）
+
+### 修复
+- 「运行环境与依赖」修复 silk-wasm / puppeteer-core 点击确认安装后报 `connection: invalid server-response failure`：
+  `installDependencyAsync` 改为 spawn 异步子进程（不再 spawnSync 阻塞宿主事件循环），npm 安装超时/网络错误自动切换 npmmirror 镜像重试，失败原因翻译成中文分类（网络超时/版本不存在/依赖冲突/无权限/未找到 npm）；设置页安装超时放宽到 260s，并对连接中断给出中文提示。
+- silk-wasm 改为真正随插件内置（`lib/extras/decoder/vendor/silk-wasm`，MIT），环境依赖中显示「已内置」并移除 npm 安装按钮；TTS/ASR 统一走内置 `loadSilk()` 加载器。
+- 修复 edge-tts 检测误用 Pillow 探测结果作门控的问题；修复 config-routes 中 automation/pluginhub/decoder 数值范围键前缀写错导致越界校验不生效的问题。
+- 最终核查补修：解码器外部 ffmpeg 失败时删除 0 字节残留输出；补齐 CSV↔TSV 互转并把 WAV 项文案改为「WAV ↔ PCM；WAV → Base64」；npm 安装优先用 node 直接执行 npm-cli.js（避免 Windows 下 npm.cmd 路径含空格/中文时的引号转义问题）。
+- 合入 0.52 审阅补丁并补充核查（`test-v052-bugfix.mjs` 12 项 + `test-v0524.mjs` 4 项）：
+  - 「什么与什么」权限判定 fail-closed、设置页 RPC 改用服务端 `trustedAdmin` 上下文；hub/pro/life 同款 `!senderId/!role` 放行写法一并改为 fail-closed。
+  - 压缩包安装修复 tar 符号链接/硬链接识别、解压后链接复查、200MB 下载上限与 512MB/20000 条目解压上限、zip-slip 精确校验、根目录有 `package.json` 时不再误下探唯一子目录。
+  - 插件卸载删除目录前校验沙箱边界；安装/更新/卸载串行化并补写盘失败回滚；GitHub 子目录用 `relative` 判越界、支持指定分支、更新时 npm 去掉锁版本。
+  - 解绑凭据：后端校验 `payload.appId` 与当前绑定一致；前端解绑与「解绑并重新扫码」统一先弹确认框；副机器人设置视图不再展示主号绑定面板（防误删主号凭据）。
+  - 用量统计：token 数值归一化、重置今日同步清逐轮明细、清空统计重置预算告警去重标记；用量面板副号加载不再被主号 bindPhase 卡死。
+  - 设置页表单行内红框红字生效（保存按钮不再因空值禁用），去掉全部 `required: true` 原生气泡；备份导入、机器人删除、插件更新/卸载均改应用内确认弹窗，卸载的「同时删除数据」勾选移入卸载弹窗；插件安装/更新超时放宽到 600s，文案改为如实说明当前暂不自动加载第三方插件工具。
+
+### 新增
+- 新增独立可折叠主题「格式转换与解码」（id `decoder`），统一解码器模块 `lib/extras/decoder/index.js` + 工具 `decoder_formats` / `decoder_convert`，收编分散的转换/解码入口。
+- 内置开源库：jimp、webp-wasm、silk-wasm（vendor 兜底）、mpg123-decoder、marked、turndown、mammoth、unpdf、fflate、js-yaml，许可证见 `lib/extras/decoder/LICENSES.md`。
+- 支持音频（SILK↔WAV/PCM、MP3→WAV/PCM、WAV↔PCM/Base64）、图片（PNG/JPG/BMP/TIFF/GIF/WebP 互转、缩放、压缩）、文档（MD↔HTML、DOCX→TXT/MD、PDF→TXT、CSV/TSV↔JSON、JSON↔YAML、TXT↔HTML）、其他编码（Base64/Hex/URL/UTF-16LE）、MP4/MOV 信息读取；视频转码与特殊音频回退外部 ffmpeg，缺失时给中文指引。
+- 旧 `office_tools` 的 `image_convert` 改为内置 jimp/webp-wasm（不再依赖 Python Pillow），保留兼容。
+- 新增 `test-v0523.mjs`（9 项）：解码器能力/失败中文/隔离/不覆盖/配置白名单/依赖状态等。
+
+## 0.52.0 新增（三项功能迭代）
+
+- 修复设置页 `.imqb-dep-btn` 主按钮鼠标悬停/按下时背景变白导致白色文字不可见的问题：普通按钮 hover 限定 `:not(.imqb-dep-btn--primary)`，主按钮 hover/active/focus-visible 显式保持蓝青渐变背景与白色文字，并保留外圈柔光与轻微按下缩放反馈（已用真实鼠标四态实测 + 渲染像素对比度 ≥4.8 验证）。
+- 用量逐轮明细：`usage.json` 增加 `records`（botId/session/turn/time/model/input/output/reasoning/cacheRead/cacheWrite/total），支持按会话/天/轮查询与清空（二次确认）；新增 `usage_turns` 工具；QQ 回复默认附本轮用量尾注（简洁/详细两种样式，可关，缺失字段显示—，不额外调用模型）；设置页「用量」面板新增逐轮明细表与清空统计。
+- 「什么与什么」插件模块：新增独立可折叠主题、全局搜索索引与 RPC 端点；按机器人独立插件沙箱；支持 npm / GitHub / 压缩包(zip/tar.gz) / 本地目录 / 镜像源导入；安装前确认弹框展示来源、版本说明、安装脚本策略、外部地址与写入范围；zip-slip/符号链接校验；失败清理回滚；操作日志；卸载二次确认并可选择删除数据；`plugin_hub_list/install/uninstall/logs` 工具。
+- 说明与 Token 成本提示：设置页为视觉理解、表情包标签/生成、语音转写与自动语音、联网搜索/网页阅读、知识库检索注入、插件工具新增统一「⚠️ 消耗 Token」提示块（为什么多耗/量级经验区间/怎么省）；新增插件日志与安装流程段落注释。
+- 测试：新增 `test-v0522.mjs`（7 项），全量 44 个测试文件通过；新增 v0522 设置页截图自查（v0522-shots）。
+
 # Changelog
 
 > [English](./CHANGELOG_EN.md)
@@ -5,6 +84,17 @@
 本文件从产品视角记录 dsh-qqbot 的重要更新，聚焦用户可感知的变化。
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
+
+## [0.52.0] - 2026-12-31
+
+### 新增：邮箱接入 + 智能增强（hub 模块）+ 设置页栏目重排
+
+- **新增「邮箱与通信」栏目**（设置页共 25 个顶部栏目）：内置零第三方依赖的 IMAP4rev1 / SMTP 客户端，支持 QQ 邮箱、网易 163、Outlook、Gmail 与自定义 IMAP/SMTP 服务器；账号行格式 `provider|email|secret|备注名|auth|IMAP主机:端口|SMTP主机:端口`，支持 `password`（授权码/应用专用密码）与 `oauth2`；提供 `email_status`、`email_test`、`email_folders`、`email_list`、`email_search`、`email_read`、`email_send`、`email_mark` 工具；发信与修改需管理员并带 `confirm=true`；读信自动脱敏手机号/身份证/银行卡；凭据按机器人数据目录独立保存且不在状态中回显。
+- **新增「智能增强」栏目**：外源内容安全防护（提示词注入/角色劫持/套取系统提示词/特殊控制符检测，网页正文与邮件正文接入）、智能收件箱（转入知识库/待办）、群风格学习（样本分析→确认后写入人设）、跨群公告同步、多机器人任务交接（共享目录仅显式交接消息可见，inbox 按 appId 隔离）、群互动小游戏（签到/积分/猜数/抽奖/积分榜）、图片转表格/公式/文本、插件一键升级与回滚（ZIP 备份 + tar.gz 解析 + sha512 校验，升级/回滚需管理员 `confirm=true`）。
+- **新增「运行环境与依赖」内置项 `mail-builtin` 与外部服务项 `svc-email`**：未配置邮箱时显示待配置，配置后自动就绪。
+- **多机器人隔离**：hub 状态按 `resolveBotDataDir('hub', appId)` 隔离，邮箱缓存按 `resolveBotDataDir('email', appId)` 隔离；新增 `test-v0520.mjs` 覆盖邮箱 mock 联调与多机器人隔离，全量 42 个测试通过。
+- **基础版升级**：协作交接新增 4 跳上限与 60 秒 20 条频率限制（防死循环/抢话）；智能收件箱新增 `inbox_rename` 批量重命名；跨群公告支持置顶、定时、已读回执、撤回；小游戏新增成语接龙、猜歌、每日任务；知识库 PDF/文件/网页入库接入外源内容安全检测与隐私脱敏并在检索上下文中警示；事件规则新增 `member_join` / `cold_topic` 触发与 `automation_trigger`；安静时段支持按群/用户规则与早间积压摘要；预算新增预警比例、自动降级标记、建议便宜模型与降级通知；`image_extract` 本地图片路径限制在本机器人目录内。
+- 新增开源配套文档（CONTRIBUTING / SECURITY / SUPPORT / ARCHITECTURE / DEVELOPMENT）、主题与栏目布局配置说明以及 AI 形态改造提示词与模板插件。
 
 ## [0.51.0] - 2026-12-31
 

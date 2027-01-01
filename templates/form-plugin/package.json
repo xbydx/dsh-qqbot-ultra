@@ -1,0 +1,25 @@
+{
+  "name": "dsh-qqbot-ultra-form-example",
+  "version": "0.1.0",
+  "description": "dsh-qqbot-ultra 配套形态插件模板：通过注入 CSS/布局脚本改变设置页形态，不改动核心源码。",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "keywords": ["deepseek-harness", "dsh-plugin", "dsh-qqbot-ultra", "theme", "form-pack"],
+  "license": "MIT",
+  "peerDependencies": {
+    "dsh-qqbot-ultra": ">=0.52.0"
+  },
+  "dsh": {
+    "formPack": {
+      "target": "dsh-qqbot-ultra",
+      "targetVersion": ">=0.52.0",
+      "form": "compact-ops",
+      "reversible": true
+    }
+  }
+}

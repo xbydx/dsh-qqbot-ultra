@@ -6,7 +6,7 @@
 
 **DeepSeek Harness（DSH）的多机器人 QQ 插件，基于 [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6 深度增强。**
 
-**当前版本：v0.51.0** · 统一模型库 · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复 · 知识库 RAG 与文件管理面板 / 网盘接入 / 顶部用户管理五角色 / 斜杠指令拖拽授权 / 每日简报 / 定时 AI 任务 / 语音对话模式 / 办公文件工具箱
+**当前版本：v0.52.0** · 统一模型库 · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复 · 知识库 RAG 与文件管理面板 / 网盘接入 / 顶部用户管理五角色 / 斜杠指令拖拽授权 / 每日简报 / 定时 AI 任务 / 语音对话模式 / 办公文件工具箱
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,7 @@
 - [安装与首次使用](#安装与首次使用)
 - [多机器人管理](#多机器人管理)
 - [在 QQ 里怎么用](#在-qq-里怎么用)
-- [设置页 14 个主题](#设置页-14-个主题)
+- [设置页 25 个栏目](#设置页-25-个栏目)
 - [权限体系](#权限体系)
 - [功能详解与用法](#功能详解与用法)
 - [全部工具速查表](#全部工具速查表)
@@ -208,7 +208,7 @@ https://github.com/xbydx/dsh-qqbot-ultra.git
 
 ---
 
-## 设置页 22 个栏目
+## 设置页 25 个栏目
 
 设置页顶部为横向栏目条（单栏目大标题切换），每个机器人保存各自的设置，共 22 个栏目（从上到下）：
 
@@ -619,7 +619,7 @@ A：主机器人自动使用迁移后的原数据目录；额外机器人各自�
 
 ## 测试、开发与版本
 
-- 当前版本：`0.51.0`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
+- 当前版本：`0.52.0`（`package.json`、`lib/shared/plugin-version.js`、`lib/client.js` 三处一致）。
 - 本仓库 `lib/` 为已编译的纯 JavaScript 运行时文件；仓库不含 TypeScript `src/`，日常安装请直接从 npm 或 GitHub 获取，无需本地 `npm run build`。
 - 回归测试（在仓库目录直接运行）：
 
@@ -634,8 +634,11 @@ node test-multibot-v0152.mjs
 ```
 
 - 完整变更记录：[CHANGELOG.md](./CHANGELOG.md) / [CHANGELOG_EN.md](./CHANGELOG_EN.md)。
+- 主题与栏目布局配置：[docs/THEME_LAYOUT.md](./docs/THEME_LAYOUT.md) / `config/theme-layout.json`。
+- AI 形态改造提示词与模板插件：[docs/AI_FORM_CHANGE_PROMPT.md](./docs/AI_FORM_CHANGE_PROMPT.md) / `templates/form-plugin/`。
+- 开源配套文档：[CONTRIBUTING.md](./CONTRIBUTING.md)、[ARCHITECTURE.md](./ARCHITECTURE.md)、[DEVELOPMENT.md](./DEVELOPMENT.md)、[SECURITY.md](./SECURITY.md)、[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)。
 - 反馈问题：<https://github.com/xbydx/dsh-qqbot-ultra/issues>。
-- 文档更新日期：2026-12-29，对应代码版本 v0.29.0。
+- 文档更新日期：2026-12-29，对应代码版本 v0.52.0。
 
 ---
 

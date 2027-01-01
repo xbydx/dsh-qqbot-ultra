@@ -15,9 +15,9 @@ const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8')
 await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.51.0');
-    assert.equal(PLUGIN_VERSION, '0.51.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+    assert.equal(pkg.version, '0.52.0');
+    assert.equal(PLUGIN_VERSION, '0.52.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
 });
 
 await test('2. 用户管理模块为独立顶部栏目，使用统一大标题卡片且不再折叠', async () => {
@@ -35,7 +35,7 @@ await test('3. 取消夸克网盘独立栏目：QQ_THEME_IDS 不再包含 quark�
     assert.ok(!client.includes('"quark", "video"'));
     assert.ok(!client.includes('theme("quark"'));
     assert.ok(!client.includes('quarkTheme'));
-    assert.ok(client.includes('QQ_THEME_IDS = ["access", "appearance", "users", "chat", "model", "media", "interact", "voice", "sticker", "enhance", "search", "files", "video"'));
+    assert.ok(client.includes('QQ_THEME_IDS = ["access", "appearance", "users", "chat", "model", "media", "interact", "voice", "sticker", "enhance", "assistant", "email", "search", "files", "video"'));
     const navBlock = client.slice(client.indexOf('const QQ_THEME_NAV = ['), client.indexOf('];', client.indexOf('const QQ_THEME_NAV = [')));
     assert.ok(!navBlock.includes('夸克网盘'));
 });

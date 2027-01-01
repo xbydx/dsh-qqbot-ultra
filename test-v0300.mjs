@@ -17,9 +17,9 @@ const routesJs = readFileSync(new URL('./lib/runtime/config-routes.js', import.m
 await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.51.0');
-    assert.equal(PLUGIN_VERSION, '0.51.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+    assert.equal(pkg.version, '0.52.0');
+    assert.equal(PLUGIN_VERSION, '0.52.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
 });
 
 await test('2. 设置页不再渲染「大语言模型」输入框，可编辑字段与草稿校验已移除', async () => {

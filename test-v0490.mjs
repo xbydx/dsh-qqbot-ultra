@@ -1,4 +1,4 @@
-// v0.51.0 测试：顶部栏目条重做 + 取消夸克网盘独立栏目，网盘接入统一归入存储并支持下载到本地
+// v0.52.0 测试：顶部栏目条重做 + 取消夸克网盘独立栏目，网盘接入统一归入存储并支持下载到本地
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,20 +10,20 @@ async function test(name, fn) {
   try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
   catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.51.0 栏目条 + 网盘归入存储与下载测试 ==');
+console.log('\n== v0.52.0 栏目条 + 网盘归入存储与下载测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const protocolSrc = readFileSync(new URL('./lib/shared/rpc-protocol.js', import.meta.url), 'utf8');
 const rpcSrc = readFileSync(new URL('./lib/host/knowledge-rpc.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.51.0，顶部栏目移除夸克网盘独立项', async () => {
+await test('1. 版本三处一致为 0.52.0，顶部栏目移除夸克网盘独立项', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.51.0');
-  assert.equal(PLUGIN_VERSION, '0.51.0');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0";'));
+  assert.equal(pkg.version, '0.52.0');
+  assert.equal(PLUGIN_VERSION, '0.52.0');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0";'));
   const ids = [...client.match(/QQ_THEME_IDS = \[([^\]]+)\]/)[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
-  assert.equal(ids.length, 23);
+  assert.equal(ids.length, 27);
   assert.equal(ids[ids.length - 1], 'backup');
   assert.ok(!ids.includes('quark'));
   const nav = client.slice(client.indexOf('const QQ_THEME_NAV = ['), client.indexOf('];', client.indexOf('const QQ_THEME_NAV = [')));

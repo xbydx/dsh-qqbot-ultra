@@ -1,4 +1,4 @@
-// v0.51.0 测试：交付文件（present）自动发送开关与单轮上限成为可编辑设置
+// v0.52.0 测试：交付文件（present）自动发送开关与单轮上限成为可编辑设置
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -7,17 +7,17 @@ async function test(name, fn) {
   try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
   catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.51.0 文件发送可编辑选项测试 ==');
+console.log('\n== v0.52.0 文件发送可编辑选项测试 ==');
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const routes = readFileSync(new URL('./lib/runtime/config-routes.js', import.meta.url), 'utf8');
 const configSrc = readFileSync(new URL('./lib/config.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.51.0', async () => {
+await test('1. 版本三处一致为 0.52.0', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.51.0');
-  assert.equal(PLUGIN_VERSION, '0.51.0');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+  assert.equal(pkg.version, '0.52.0');
+  assert.equal(PLUGIN_VERSION, '0.52.0');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
 });
 
 await test('2. 设置页「图片与文件 → 文件发送」包含开关与单轮上限控件', async () => {

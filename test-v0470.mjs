@@ -1,4 +1,4 @@
-// v0.51.0 测试：Material 3 Expressive 视觉升级（高级质感、单行吸顶栏目、统一控件、复杂面板融合）
+// v0.52.0 测试：Material 3 Expressive 视觉升级（高级质感、单行吸顶栏目、统一控件、复杂面板融合）
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -8,16 +8,16 @@ async function test(name, fn) {
   try { await fn(); passed += 1; console.log(`  ✅ ${name}`); }
   catch (err) { failures.push({ name, err }); console.log(`  ❌ ${name}: ${err?.message ?? err}`); }
 }
-console.log('\n== v0.51.0 Material 3 Expressive 视觉升级测试 ==');
+console.log('\n== v0.52.0 Material 3 Expressive 视觉升级测试 ==');
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const css = client.slice(client.indexOf('/* ===== v0.47.0'), client.indexOf('\n`;\n\t\tconst PAIRING_CSS'));
 
-await test('1. 版本为 0.51.0 且 v0.47 样式块完整', async () => {
+await test('1. 版本为 0.52.0 且 v0.47 样式块完整', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.51.0');
-  assert.equal(PLUGIN_VERSION, '0.51.0');
+  assert.equal(pkg.version, '0.52.0');
+  assert.equal(PLUGIN_VERSION, '0.52.0');
   assert.ok(css.length > 20000, 'v0.47 样式块不应为空');
   assert.ok(css.includes('--imqb-font: "Google Sans Text", "Google Sans", "Roboto Flex", "Roboto", "Noto Sans SC"'));
 });
@@ -27,16 +27,17 @@ await test('2. 页面骨架：1040 宽纯白内容列、机器人栏在栏目条
   assert.ok(css.includes('background: #ffffff;'));
   const page = client.slice(client.indexOf('className: "imqb-pluginPageContent"'), client.indexOf('className: "imqb-pluginPageContent"') + 300);
   assert.ok(page.indexOf('BotSwitcher') < page.indexOf('QQBotView'), '机器人选择必须在栏目视图上方');
-  const view = client.slice(client.indexOf('className: "imqb-themes"'), client.indexOf('className: "imqb-themes"') + 900);
+  const view = client.slice(client.indexOf('className: "imqb-themes"'), client.indexOf('className: "imqb-themes"') + 2400);
   assert.ok(view.indexOf('imqb-quicknav imqb-section-tabs') < view.indexOf('SettingsSearch'), '栏目条必须在搜索框上方');
   assert.ok(client.includes('className: "imqb-botSwitcherLabel"') && client.includes('"当前机器人"'));
   assert.ok(css.includes('.imqb-botSwitcherCopy'));
 });
 
 await test('3. 单行吸顶玻璃胶囊栏目条：不换行、可横向滚动、top 0 不露底、右侧渐隐、无打勾', async () => {
-  const nav = client.slice(client.indexOf('className: "imqb-quicknav imqb-section-tabs"'), client.indexOf('className: "imqb-quicknav imqb-section-tabs"') + 600);
+  const nav = client.slice(client.indexOf('className: "imqb-quicknav imqb-section-tabs"'), client.indexOf('className: "imqb-quicknav imqb-section-tabs"') + 1200);
   assert.ok(nav.includes('...QQ_THEME_NAV.map((item) =>'));
-  assert.ok(nav.includes('}, item.label))),'), '栏目按钮只渲染文字');
+  assert.ok(nav.includes('}, item.label)),'), '栏目按钮只渲染文字');
+  assert.ok(nav.includes('imqb-theme-collapse-tools'), '栏目条末尾接入全部折叠/全部展开工具');
   assert.ok(!nav.includes('✓') && !nav.includes('svg'), '栏目按钮不得有勾或图标');
   assert.ok(css.includes('position: sticky; top: 0; z-index: 40;'));
   assert.ok(css.includes('flex-wrap: nowrap; align-items: center; gap: 2px;'));

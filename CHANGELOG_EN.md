@@ -6,6 +6,17 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.52.0] - 2026-12-31
+
+### Added: Email access + Smart Enhancements (hub module) + settings tab reorganisation
+
+- **New "Email & Communication" tab** (25 top-level tabs): zero-dependency IMAP4rev1 / SMTP client supporting QQ Mail, NetEase 163, Outlook, Gmail and custom IMAP/SMTP; account line format `provider|email|secret|label|auth|imapHost:port|smtpHost:port` with `password` or `oauth2`; tools `email_status/test/folders/list/search/read/send/mark`; sending requires admin + `confirm=true`; reading redacts phone/ID/bank numbers; credentials are stored per bot and never echoed.
+- **New "Smart Enhancements" tab**: external-content guard (prompt-injection / role hijack / system-prompt extraction detection, applied to web and mail content), smart inbox (to knowledge base / to-do), group style learning (sample analysis → confirmed apply to persona), cross-group broadcast, multi-bot task handoff (only explicitly handed-off messages are shared; inbox isolated per appId), group mini-games (sign-in / points / guess / lucky draw / leaderboard), image-to-table/formula/text, one-click plugin upgrade & rollback (ZIP backup, tar.gz parsing, sha512 verification, admin + `confirm=true`).
+- **Dependency panel**: built-in `mail-builtin` and service `svc-email` entries.
+- **Multi-bot isolation**: hub state and mail cache live under per-appId bot data dirs; new `test-v0520.mjs` covers mock IMAP/SMTP round trips and multi-bot isolation; all 42 tests pass.
+- **Basic-to-upgraded**: handoff anti-loop (max 4 hops, 20 msgs/min per pair); inbox batch rename; broadcast pin/schedule/read receipts/recall; idiom chain, song guessing and daily tasks; external-content guard on PDF/file/web knowledge ingestion and retrieval context; automation `member_join` / `cold_topic` triggers and `automation_trigger`; per-group quiet rules and morning backlog digest; budget degrade warning ratio, cheap model hint and alert; `image_extract` local paths restricted to the bot's own directories.
+- Added open-source docs (CONTRIBUTING / SECURITY / SUPPORT / ARCHITECTURE / DEVELOPMENT), theme/layout configuration guide and an AI form-change prompt + template plugin.
+
 ## [0.51.0] - 2026-12-31
 
 ### Added: Runtime dependency panel and unified hover glow

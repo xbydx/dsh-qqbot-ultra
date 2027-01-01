@@ -65,39 +65,36 @@ await test('1. 目录结构：5 个大项、>=30 个小项、每个小项有说�
     console.log(`     共 ${REPAIR_CATALOG.length} 大项 / ${ALL_REPAIR_ITEMS.length} 小项`);
 });
 
-await test('2. 环境检查：python 可用 / Pillow 缺失可修 / ffmpeg 正常 / edge-tts 缺失可修 / Node 正常 / 目录可写', async () => {
+await test('2. 环境检查：Python 可用 / 内置图片库正常 / 外部 FFmpeg 正常 / 内置 msedge-tts 正常 / Node 正常 / 目录可写', async () => {
     const cfg = baseConfig('1001');
     const ctx = createRepairContext({ config: cfg, appId: '1001', home, execProbe: makeProbe() });
     const res = await diagnoseItems(['env.node', 'env.python', 'env.pillow', 'env.ffmpeg', 'env.edge_tts', 'env.storage'], ctx);
     const map = Object.fromEntries(res.map((r) => [r.id, r.result]));
     assert.equal(map['env.node'].status, 'ok');
     assert.equal(map['env.python'].status, 'ok');
-    assert.equal(map['env.pillow'].status, 'fail');
-    assert.equal(map['env.pillow'].repairable, true);
+    assert.equal(map['env.pillow'].status, 'ok');
+    assert.equal(map['env.pillow'].repairable, false);
+    assert.match(map['env.pillow'].detail, /已内置|无需 Pillow/);
     assert.equal(map['env.ffmpeg'].status, 'ok');
-    assert.equal(map['env.edge_tts'].status, 'warn');
-    assert.equal(map['env.edge_tts'].repairable, true);
+    assert.match(map['env.ffmpeg'].detail, /外部安装/);
+    assert.equal(map['env.edge_tts'].status, 'ok');
+    assert.equal(map['env.edge_tts'].repairable, false);
+    assert.match(map['env.edge_tts'].detail, /已内置 msedge-tts/);
     assert.equal(map['env.storage'].status, 'ok');
 });
 
-await test('3. 环境修复：pip install --user pillow 默认需用户确认，确认后才执行修复', async () => {
+await test('3. 内置组件不再触发 pip 安装：env.pillow 修复为检查通过跳过，不执行任何 pip', async () => {
     const cfg = baseConfig('1001');
-    const ctxNoConfirm = createRepairContext({
-        config: cfg, appId: '1001', home,
-        execProbe: makeProbe({ 'python -c': { ok: false, output: 'no PIL' } }),
+    let pipRan = false;
+    const ctx = createRepairContext({
+        config: cfg, appId: '1001', home, allowPipInstall: true,
+        execProbe: async (cmd, args) => { if ((args ?? []).includes('install')) pipRan = true; return makeProbe()(cmd, args); },
     });
-    const blocked = await repairItem('env.pillow', ctxNoConfirm);
-    assert.equal(blocked.repair.ok, false);
-    assert.equal(blocked.repair.requiresConfirm, true);
-    assert.match(blocked.repair.detail, /用户先确认/);
-    const ctxConfirmed = createRepairContext({
-        config: cfg, appId: '1001', home,
-        execProbe: makeProbe({ 'python -c': { ok: false, output: 'no PIL' } }),
-        allowPipInstall: true,
-    });
-    const out = await repairItem('env.pillow', ctxConfirmed);
+    const out = await repairItem('env.pillow', ctx);
+    assert.equal(pipRan, false, '内置图片库不应执行 pip install');
     assert.equal(out.repair.ok, true);
-    assert.match(out.repair.detail, /pip install --user pillow/);
+    assert.equal(out.repair.skipped, true);
+    assert.match(out.repair.detail, /无需|通过/);
 });
 
 await test('4. 配置体检：越界/非法值全部识别并可自动修复写回', async () => {
@@ -416,16 +413,16 @@ await test('15. 批量修复 repair.fix：先诊断再自动修复，返回 afte
     assert.equal(cfg.extras.tts.provider, 'edge');
 });
 
-await test('16. 版本三处一致为 0.51.0', () => {
+await test('16. 版本三处一致为 0.52.0', () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-    assert.equal(pkg.version, '0.51.0');
-    assert.equal(PLUGIN_VERSION, '0.51.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+    assert.equal(pkg.version, '0.52.0');
+    assert.equal(PLUGIN_VERSION, '0.52.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
     assert.ok(client.includes('const REPAIR_RPC_ENDPOINT = "dsh-qqbot/repair"'));
     assert.ok(client.includes('const memoryTheme = theme("memory", "长期记忆"'));
     assert.ok(client.includes('const diagTheme = theme("diag", "诊断与维护"'));
-    assert.ok(client.includes('QQ_THEME_IDS = ["access", "appearance", "users", "chat", "model", "media", "interact", "voice", "sticker", "enhance", "search", "files", "video", "productivity", "usage", "security", "memory", "ops", "diag", "deps", "pro", "life", "backup"]'));
+    assert.ok(client.includes('QQ_THEME_IDS = ["access", "appearance", "users", "chat", "model", "media", "interact", "voice", "sticker", "enhance", "assistant", "email", "search", "files", "video", "productivity", "usage", "pluginhub", "decoder", "security", "memory", "ops", "diag", "deps", "pro", "life", "backup"]'));
     assert.ok(client.includes('开始诊断') && client.includes('开始修复（先诊断再自动修复）'));
     assert.ok(client.includes('修复模型（可选）') && client.includes('导出详细诊断报告') && client.includes('imqq-repair-model'));
     assert.ok(!client.includes('设为默认修复模型'), 'v0.36.0 修复模型选择已统一到模型库，不再在修复面板重复提供');

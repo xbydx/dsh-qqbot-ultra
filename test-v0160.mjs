@@ -167,10 +167,10 @@ console.log('[4] 功能6/15 表情包增强');
 await test('表情包源码接线：sticker_suggest / sticker_save_image / 自动整理脚本与入库调用', async () => {
     const src = read('lib/extras/sticker/index.js');
     assert.ok(src.includes("name: 'sticker_suggest'") && src.includes("name: 'sticker_save_image'"));
-    assert.ok(src.includes('optimizeStickerFile(cfg, dest)') && src.includes('img_optimize.py'));
+    assert.ok(src.includes('optimizeStickerFile(cfg, dest)') && src.includes('loadJimpImage'));
     assert.ok(src.includes('autoOptimize'));
-    const py = read('lib/extras/sticker/img_optimize.py');
-    assert.ok(py.includes('thumbnail') && py.includes('ImageChops') && py.includes('is_animated'));
+    assert.ok(src.includes("import('jimp')") && src.includes("import('gifenc')"), '表情包图片处理应内置 jimp/gifenc（不依赖 Python Pillow）');
+    assert.ok(!src.includes('execFileAsync(cfg.pythonBin'), '表情包不应再调用 Python 脚本');
 });
 
 console.log('[5] 功能7/8 防刷、敏感词、审计日志');

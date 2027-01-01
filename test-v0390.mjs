@@ -21,7 +21,7 @@ function mockCtx(services = {}) {
   };
   return { ctx, tools, dispose: () => { for (const d of disposers.splice(0)) { try { d(); } catch { /* ignore */ } } } };
 }
-async function execTool(defs, name, args = {}, exec = {}) {
+async function execTool(defs, name, args = {}, exec = { session: { senderId: 'admin1', senderName: '管理员' } }) {
   const def = defs.find((d) => d.name === name);
   assert.ok(def, `工具 ${name} 未注册`);
   const out = await def.execute(args, exec);
@@ -36,13 +36,13 @@ const zipMod = await import('./lib/extras/life/zip.js');
 const lifeMod = await import('./lib/extras/life/index.js');
 const shareMod = await import('./lib/extras/life/share.js');
 
-await test('1. 版本三处一致为 0.51.0，设置页 UI / 默认配置 / 文档标记齐全', async () => {
+await test('1. 版本三处一致为 0.52.0，设置页 UI / 默认配置 / 文档标记齐全', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '0.51.0');
+  assert.equal(pkg.version, '0.52.0');
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(PLUGIN_VERSION, '0.51.0');
+  assert.equal(PLUGIN_VERSION, '0.52.0');
   const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
   for (const marker of ['"ops", "diag", "deps", "pro", "life", "backup"]', 'id: "life"', '// v0.39.0 效率与记忆', 'const lifeTheme = theme("life"', '效率与记忆', 'lifeTheme', '番茄专注计时', '记忆闪卡', '倒数日 / 纪念日', '数据自动备份与恢复', '重复文件扫描与清理', '临时文件分享']) {
     assert.ok(client.includes(marker), `client.js 缺少 ${marker}`);
   }

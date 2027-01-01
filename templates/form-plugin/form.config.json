@@ -1,0 +1,14 @@
+{
+  "id": "compact-ops",
+  "title": "紧凑运维台",
+  "description": "示例形态：压缩设置页留白、强化顶部栏目条与卡片边界；仅注入作用域样式，不改核心代码。",
+  "target": "dsh-qqbot-ultra",
+  "targetVersion": ">=0.52.0",
+  "cssPrefix": "qqfp-compact-ops",
+  "options": {
+    "hideTabs": [],
+    "prioritizeTabs": ["deps", "diag", "assistant", "email", "backup"],
+    "accent": null,
+    "density": "compact"
+  }
+}

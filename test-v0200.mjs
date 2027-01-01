@@ -21,12 +21,12 @@ console.log('\n== v0.35.0 用户管理 + 斜杠命令拖拽权限面板测试 ==
 await test('1. 版本三处一致为 0.35.0，顶部用户管理与拖拽面板组件齐全', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.51.0');
-    assert.equal(PLUGIN_VERSION, '0.51.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+    assert.equal(pkg.version, '0.52.0');
+    assert.equal(PLUGIN_VERSION, '0.52.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
     assert.ok(client.includes('function SlashCommandPermissionBoard'));
     assert.ok(client.includes('const userManagementPanel = (0, react.createElement)("section"'));
-    // v0.51.0：顶部栏目切换，用户管理为独立栏目，表单只渲染当前栏目
+    // v0.52.0：顶部栏目切换，用户管理为独立栏目，表单只渲染当前栏目
     assert.ok(client.includes('QQ_THEME_IDS = ["access", "appearance", "users", "chat"'));
     assert.ok(client.includes('"imqb-cfg-themes" }, activeThemePanel'));
     assert.ok(client.includes('activeTheme === "users" ? userManagementPanel : activeTheme === "chat" ? chatTheme : activeTheme === "model" ? modelTheme'));

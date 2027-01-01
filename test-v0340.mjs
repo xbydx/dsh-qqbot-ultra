@@ -16,9 +16,9 @@ const officeMod = await import('./lib/extras/office-tools/index.js');
 await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.51.0');
-    assert.equal(PLUGIN_VERSION, '0.51.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.51.0"'));
+    assert.equal(pkg.version, '0.52.0');
+    assert.equal(PLUGIN_VERSION, '0.52.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
 });
 
 await test('2. 「办公文件工具箱」不再显示 Python 路径字段及其提示', async () => {
@@ -34,37 +34,29 @@ await test('2. 「办公文件工具箱」不再显示 Python 路径字段及其
     assert.ok(block.includes('extrasNumber("officeTools", "maxFiles"') && block.includes('extrasNumber("officeTools", "imageQuality"'));
 });
 
-await test('3. 后端自动查找 Python：配置缺失时回退到 python3 / python', async () => {
-    const calls = [];
-    const cfgs = [];
-    const argv = [];
-    const out = await officeMod.runPy({ pythonBin: 'missing-python-bin', timeoutMs: 1000 }, ['create'], async (bin, args) => {
-        calls.push(bin);
-        cfgs.push(args[0]);
-        argv.push(args);
-        if (bin === 'missing-python-bin') {
-            const err = new Error('spawn missing-python-bin ENOENT');
-            err.code = 'ENOENT';
-            throw err;
-        }
-        return { stdout: 'log line\n{"ok":true,"format":"docx"}\n' };
-    });
-    assert.deepEqual(out, { ok: true, format: 'docx' });
-    assert.equal(calls[0], 'missing-python-bin', '仍优先尝试配置的 pythonBin');
-    assert.ok(calls.includes(process.platform === 'win32' ? 'python' : 'python3'), '应自动尝试平台默认 Python');
-    assert.ok(cfgs.every((p) => p.endsWith('officetool.py')));
-    assert.deepEqual(argv[0].slice(1), ['create']);
+await test('3. 后端办公转换已完全内置 JS：不再导出 runPy / 不调用 Python', async () => {
+    assert.equal(officeMod.runPy, undefined, '旧 runPy Python 入口应已移除');
+    const src = readFileSync(new URL('./lib/extras/office-tools/index.js', import.meta.url), 'utf8');
+    assert.ok(!src.includes('pythonBin'), '办公工具箱不应再读取 pythonBin');
+    assert.ok(!src.includes('execFile'), '办公工具箱不应再启动 Python 子进程');
+    assert.ok(src.includes("import('docx')") && src.includes("import('exceljs')") && src.includes("import('pptxgenjs')"));
 });
 
-await test('4. 所有 Python 都找不到时返回可读中文提示', async () => {
-    await assert.rejects(
-        () => officeMod.runPy({ pythonBin: 'missing-a', timeoutMs: 1000 }, ['create'], async () => {
-            const err = new Error('spawn ENOENT');
-            err.code = 'ENOENT';
-            throw err;
-        }),
-        /未找到可用的 Python（尝试过：missing-a.*）。请安装 Python 3/
-    );
+await test('4. 内置图片转换（jimp + webp-wasm）：PNG→JPG 输出到独立目录且不覆盖原文件', async () => {
+    const { mkdtempSync, writeFileSync, existsSync, rmSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const dir = mkdtempSync(join(tmpdir(), 'qqbot-office-img-'));
+    try {
+        const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082', 'hex');
+        const srcPath = join(dir, 'in.png');
+        writeFileSync(srcPath, png);
+        const outDir = join(dir, 'out');
+        const results = await officeMod.imageConvert({ outDir, imageQuality: 82 }, { file_path: srcPath, format: 'jpg' });
+        assert.equal(results.length, 1);
+        assert.ok(results[0].path && existsSync(results[0].path) && results[0].path.endsWith('.jpg'));
+        assert.notEqual(results[0].path, srcPath, '不能覆盖原文件');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 console.log(`\n结果：${passed} 项通过，${failures.length} 项失败`);
