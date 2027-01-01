@@ -41,9 +41,9 @@ try {
         const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
         const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
         const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-        assert.equal(pkg.version, '0.52.0');
-        assert.equal(PLUGIN_VERSION, '0.52.0');
-        assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
+        assert.equal(pkg.version, '0.54.0');
+        assert.equal(PLUGIN_VERSION, '0.54.0');
+        assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
         assert.ok(existsSync(new URL('./lib/extras/knowledge/cloud.js', import.meta.url)));
         assert.ok(existsSync(new URL('./lib/host/knowledge-rpc.js', import.meta.url)));
         assert.ok(client.includes('function KnowledgePanel'));

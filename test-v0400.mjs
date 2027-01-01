@@ -41,13 +41,13 @@ const loc = await import('./lib/shared/data-location.js');
 const storageMod = await import('./lib/shared/bot-storage.js');
 const pro = await import('./lib/extras/pro/index.js');
 
-await test('1. 版本三处一致为 0.52.0，设置页数据存储位置 UI 与搜索入口齐全', async () => {
+await test('1. 版本三处一致为 0.54.0，设置页数据存储位置 UI 与搜索入口齐全', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '0.52.0');
+  assert.equal(pkg.version, '0.54.0');
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(PLUGIN_VERSION, '0.52.0');
+  assert.equal(PLUGIN_VERSION, '0.54.0');
   const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
   for (const marker of [
     '数据存储位置', '存储方式', '云盘优先（本地热数据 + 自动同步到云盘，云盘连不上自动回退本地）', '仅本地（默认，只保存在本机目录）',
     '本地存储位置（留空使用默认目录）', '云盘存储位置（云盘同步目录 / 挂载路径）', '云盘同步间隔（分钟）',

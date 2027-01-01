@@ -413,16 +413,16 @@ await test('15. 批量修复 repair.fix：先诊断再自动修复，返回 afte
     assert.equal(cfg.extras.tts.provider, 'edge');
 });
 
-await test('16. 版本三处一致为 0.52.0', () => {
+await test('16. 版本三处一致为 0.54.0', () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-    assert.equal(pkg.version, '0.52.0');
-    assert.equal(PLUGIN_VERSION, '0.52.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
+    assert.equal(pkg.version, '0.54.0');
+    assert.equal(PLUGIN_VERSION, '0.54.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
     assert.ok(client.includes('const REPAIR_RPC_ENDPOINT = "dsh-qqbot/repair"'));
     assert.ok(client.includes('const memoryTheme = theme("memory", "长期记忆"'));
     assert.ok(client.includes('const diagTheme = theme("diag", "诊断与维护"'));
-    assert.ok(client.includes('QQ_THEME_IDS = ["access", "appearance", "users", "chat", "model", "media", "interact", "voice", "sticker", "enhance", "assistant", "email", "search", "files", "video", "productivity", "usage", "pluginhub", "decoder", "security", "memory", "ops", "diag", "deps", "pro", "life", "backup"]'));
+    assert.ok(client.includes('QQ_THEME_IDS = ["access", "appearance", "users", "chat", "model", "media", "interact", "voice", "sticker", "enhance", "assistant", "email", "search", "files", "video", "productivity", "usage", "pluginhub", "decoder", "security", "memory", "ops", "diag", "deps", "pro", "life", "mods", "backup"]'));
     assert.ok(client.includes('开始诊断') && client.includes('开始修复（先诊断再自动修复）'));
     assert.ok(client.includes('修复模型（可选）') && client.includes('导出详细诊断报告') && client.includes('imqq-repair-model'));
     assert.ok(!client.includes('设为默认修复模型'), 'v0.36.0 修复模型选择已统一到模型库，不再在修复面板重复提供');

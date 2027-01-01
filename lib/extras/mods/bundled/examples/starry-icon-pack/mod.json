@@ -1,0 +1,42 @@
+{
+  "id": "starry-icon-pack",
+  "name": "星光图标包",
+  "version": "1.0.0",
+  "author": "dsh-qqbot-ultra 官方示例",
+  "description": "星光夜空风格图标包：覆盖机器人头像、品牌图标、「模组与工坊」栏目角标与表情徽章，并附赠一套星雾蓝紫主题色板。",
+  "minPluginVersion": "0.54.0",
+  "license": "MIT",
+  "keywords": [
+    "图标包",
+    "星空",
+    "官方示例"
+  ],
+  "permissions": [
+    "icons.override",
+    "theme.extend",
+    "storage.own"
+  ],
+  "contributes": {
+    "icons": {
+      "bot-avatar": "icons/bot-avatar.svg",
+      "sidebar-logo": "icons/sidebar-logo.svg",
+      "nav-mods": "icons/nav-mods.svg",
+      "emoji-badge": "icons/emoji-badge.svg"
+    },
+    "themes": [
+      {
+        "id": "starry-mist",
+        "name": "星雾蓝紫",
+        "description": "清透靛蓝与柔和星紫搭配，低占比点缀边框与选中指示",
+        "vars": {
+          "--imqb-accent-1": "#4F46E5",
+          "--imqb-accent-2": "#6366F1",
+          "--imqb-accent-3": "#7C3AED",
+          "--imqb-accent-container": "#EEF2FF",
+          "--imqb-accent-on-container": "#3730A3",
+          "--imqb-halo-rgb": "79, 70, 229"
+        }
+      }
+    ]
+  }
+}

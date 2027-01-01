@@ -16,14 +16,14 @@ const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8')
 const protocolSrc = readFileSync(new URL('./lib/shared/rpc-protocol.js', import.meta.url), 'utf8');
 const rpcSrc = readFileSync(new URL('./lib/host/knowledge-rpc.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.52.0，顶部栏目移除夸克网盘独立项', async () => {
+await test('1. 版本三处一致为 0.54.0，顶部栏目移除夸克网盘独立项', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.52.0');
-  assert.equal(PLUGIN_VERSION, '0.52.0');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0";'));
+  assert.equal(pkg.version, '0.54.0');
+  assert.equal(PLUGIN_VERSION, '0.54.0');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0";'));
   const ids = [...client.match(/QQ_THEME_IDS = \[([^\]]+)\]/)[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
-  assert.equal(ids.length, 27);
+  assert.equal(ids.length, 28);
   assert.equal(ids[ids.length - 1], 'backup');
   assert.ok(!ids.includes('quark'));
   const nav = client.slice(client.indexOf('const QQ_THEME_NAV = ['), client.indexOf('];', client.indexOf('const QQ_THEME_NAV = [')));

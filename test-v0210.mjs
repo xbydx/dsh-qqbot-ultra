@@ -33,9 +33,9 @@ const themes = [
 await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.52.0');
-    assert.equal(PLUGIN_VERSION, '0.52.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
+    assert.equal(pkg.version, '0.54.0');
+    assert.equal(PLUGIN_VERSION, '0.54.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
 });
 
 await test('2. 主要设置主题全部命名为「XX与XX」且渲染顺序正确', async () => {
@@ -103,7 +103,7 @@ await test('4. 顶部栏目 ID 列表与全部主题一一对应', async () => {
     const m = client.match(/QQ_THEME_IDS = \[([^\]]+)\]/);
     assert.ok(m);
     const ids = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
-    assert.deepEqual(ids, ['access', 'appearance', 'users', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'assistant', 'email', 'search', 'files', 'video', 'productivity', 'usage', 'pluginhub', 'decoder', 'security', 'memory', 'ops', 'diag', 'deps', 'pro', 'life', 'backup']);
+    assert.deepEqual(ids, ['access', 'appearance', 'users', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'assistant', 'email', 'search', 'files', 'video', 'productivity', 'usage', 'pluginhub', 'decoder', 'security', 'memory', 'ops', 'diag', 'deps', 'pro', 'life', 'mods', 'backup']);
 });
 
 console.log(`\n结果：${passed} 项通过，${failures.length} 项失败`);

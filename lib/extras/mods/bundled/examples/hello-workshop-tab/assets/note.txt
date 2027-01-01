@@ -1,0 +1,1 @@
+这是一份随模组打包的 assets/note.txt 静态资源。只有声明了 assets.read 权限并在 contributes.assets 中列出，玩家才能在详情页预览或导出我。

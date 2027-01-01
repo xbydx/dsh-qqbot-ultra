@@ -15,20 +15,20 @@ async function test(name, fn) {
 
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.52.0', async () => {
+await test('1. 版本三处一致为 0.54.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.52.0');
-    assert.equal(PLUGIN_VERSION, '0.52.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
+    assert.equal(pkg.version, '0.54.0');
+    assert.equal(PLUGIN_VERSION, '0.54.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
 });
 
 await test('2. 新增「文件与知识库」独立主题，顺序与折叠 ID 一致', async () => {
     assert.ok(client.includes('theme("files", "文件与知识库"'));
     assert.ok(client.includes('activeTheme === "chat" ? chatTheme : activeTheme === "model" ? modelTheme : activeTheme === "media" ? mediaTheme : activeTheme === "interact" ? interactTheme : activeTheme === "voice" ? voiceTheme : activeTheme === "sticker" ? stickerTheme : activeTheme === "enhance" ? enhanceTheme : activeTheme === "assistant" ? assistantTheme : activeTheme === "email" ? emailTheme : activeTheme === "search" ? searchTheme : activeTheme === "files" ? filesTheme : activeTheme === "video" ? videoTheme : activeTheme === "productivity" ? productivityTheme : activeTheme === "usage" ? usageTheme : activeTheme === "pluginhub" ? pluginhubTheme : activeTheme === "decoder" ? decoderTheme : activeTheme === "security" ? securityTheme : activeTheme === "memory" ? memoryTheme : activeTheme === "ops" ? opsTheme : activeTheme === "diag" ? diagTheme : activeTheme === "deps" ? depsTheme : activeTheme === "pro" ? proTheme : activeTheme === "life" ? lifeTheme'));
     const ids = [...client.match(/QQ_THEME_IDS = \[([^\]]+)\]/)[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
-    assert.deepEqual(ids, ['access', 'appearance', 'users', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'assistant', 'email', 'search', 'files', 'video', 'productivity', 'usage', 'pluginhub', 'decoder', 'security', 'memory', 'ops', 'diag', 'deps', 'pro', 'life', 'backup']);
-    assert.ok(client.includes('"memory", "ops", "diag", "deps", "pro", "life", "backup"]'), '栏目列表需包含 ops/diag/pro/life');
+    assert.deepEqual(ids, ['access', 'appearance', 'users', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'assistant', 'email', 'search', 'files', 'video', 'productivity', 'usage', 'pluginhub', 'decoder', 'security', 'memory', 'ops', 'diag', 'deps', 'pro', 'life', 'mods', 'backup']);
+    assert.ok(client.includes('"memory", "ops", "diag", "deps", "pro", "life", "mods", "backup"]'), '栏目列表需包含 ops/diag/pro/life');
     const files = client.slice(client.indexOf('const filesTheme = theme("files"'), client.indexOf('const videoTheme = theme("video"'));
     for (const key of ['subblock("知识库问答"', 'subblock("AI 知识库文件管理（Windows 风格文件树 · 本地）"', 'subblock("知识库文件夹增量同步（v0.24.0）"']) assert.ok(files.includes(key), `文件与知识库缺少 ${key}`);
     const pro = client.slice(client.indexOf('const proTheme = theme("pro"'), client.indexOf('const lifeTheme = theme("life"'));

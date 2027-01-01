@@ -17,10 +17,10 @@ async function test(name, fn) {
 console.log('\n== v0.52.0 依赖治理与悬停泛光测试 ==');
 
 await test('1. 版本 0.52.0，内置依赖 puppeteer-core / silk-wasm 写入 package.json', async () => {
-    assert.equal(pkg.version, '0.52.0');
+    assert.equal(pkg.version, '0.54.0');
     assert.equal(pkg.dependencies['puppeteer-core'], '^26.3.0');
     assert.equal(pkg.dependencies['silk-wasm'], '^3.7.1');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0";'));
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0";'));
 });
 
 await test('2. 依赖目录覆盖内置组件 / 系统引擎 / Python 库 / 第三方服务，每项都有用途、影响功能与影响范围', async () => {

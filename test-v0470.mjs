@@ -16,8 +16,8 @@ const css = client.slice(client.indexOf('/* ===== v0.47.0'), client.indexOf('\n`
 await test('1. 版本为 0.52.0 且 v0.47 样式块完整', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.52.0');
-  assert.equal(PLUGIN_VERSION, '0.52.0');
+  assert.equal(pkg.version, '0.54.0');
+  assert.equal(PLUGIN_VERSION, '0.54.0');
   assert.ok(css.length > 20000, 'v0.47 样式块不应为空');
   assert.ok(css.includes('--imqb-font: "Google Sans Text", "Google Sans", "Roboto Flex", "Roboto", "Noto Sans SC"'));
 });
@@ -117,7 +117,7 @@ await test('9. 悬浮胶囊保存栏：93% 白底毛玻璃、22px 圆角、40px 
   assert.ok(css.includes('background: rgba(255, 255, 255, 0.93);'));
   assert.ok(css.includes('backdrop-filter: blur(20px) saturate(1.4);'));
   assert.ok(css.includes('.imqb-pluginPage .imqb-cfg-footer-actions button {') && css.includes('height: 40px; padding: 0 18px; border-radius: 999px;'));
-  assert.ok(css.includes('.imqb-pluginPage .imqb-cfg-footer-actions button[type="submit"]') && css.includes('background: linear-gradient(110deg, var(--imqb-accent-1) 0%, var(--imqb-accent-2) 58%, var(--imqb-accent-3) 100%) !important;'));
+  assert.ok(css.includes('.imqb-pluginPage .imqb-cfg-footer-actions button[type="submit"]') && css.includes('background: #0B57D0 !important; background-image: none !important;'));
 });
 
 await test('10. 复杂面板融入同一视觉：文件树、网盘、语音、诊断与外层按钮', async () => {

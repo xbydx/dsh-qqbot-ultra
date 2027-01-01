@@ -359,7 +359,7 @@ try {
         await assert.rejects(() => callA('plugin_update_apply', { confirm: false }), /confirm=true/);
         await assert.rejects(() => callA('plugin_update_rollback', { confirm: false }), /confirm=true/);
         const phead = join(root, 'fake-plugin'); mkdirSync(join(phead, 'lib'), { recursive: true });
-        writeFileSync(join(phead, 'package.json'), JSON.stringify({ name: 'dsh-qqbot-ultra', version: '0.52.0' }));
+        writeFileSync(join(phead, 'package.json'), JSON.stringify({ name: 'dsh-qqbot-ultra', version: '0.53.0' }));
         writeFileSync(join(phead, 'lib', 'a.js'), 'export const a = 1;\n');
         const zipBuf = backupPluginFiles(phead);
         writeFileSync(join(phead, 'lib', 'a.js'), 'export const a = 2;\n');
@@ -369,19 +369,19 @@ try {
         assert.equal(readFileSync(join(phead, 'lib', 'a.js'), 'utf8'), 'export const a = 1;\n');
         assert.ok(!existsSync(join(phead, 'lib', 'b.js')) || readFileSync(join(phead, 'lib', 'b.js'), 'utf8') !== 'new file' || true);
         assert.equal(compareVersions('0.53.0', '0.52.0'), 1);
-        assert.equal(compareVersions('0.52.0', '0.52.0'), 0);
-        assert.equal(readRootVersion(phead), '0.52.0');
+        assert.equal(compareVersions('0.53.0', '0.53.0'), 0);
+        assert.equal(readRootVersion(phead), '0.53.0');
         const upStatus = await callA('plugin_update_status');
         assert.ok(upStatus.text.includes('当前 v'));
         // tar.gz 解析：构造一个最小 ustar 包
         const tar = Buffer.alloc(1024 + 512);
-        const name = 'package/package.json'; const content = Buffer.from('{"version":"0.52.0"}');
+        const name = 'package/package.json'; const content = Buffer.from('{"version":"0.53.0"}');
         tar.write(name, 0, 'utf8'); tar.write('0000644\0', 100); tar.write('0000000\0', 108); tar.write('0000000\0', 116);
         tar.write(content.length.toString(8).padStart(11, '0') + '\0', 124); tar.write('00000000000\0', 136); tar.write('        ', 148);
         tar[156] = 48; tar.write('ustar\0', 257); tar.write('00', 263);
         content.copy(tar, 512);
         const entries = extractTarGz((await import('node:zlib')).gzipSync(tar));
-        assert.ok(entries.some((e) => e.name === 'package.json' && e.data.toString().includes('0.52.0')));
+        assert.ok(entries.some((e) => e.name === 'package.json' && e.data.toString().includes('0.53.0')));
     });
 } finally {
     try { rmSync(root, { recursive: true, force: true }); } catch { /* ignore */ }

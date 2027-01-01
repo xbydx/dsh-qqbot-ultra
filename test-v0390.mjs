@@ -36,18 +36,18 @@ const zipMod = await import('./lib/extras/life/zip.js');
 const lifeMod = await import('./lib/extras/life/index.js');
 const shareMod = await import('./lib/extras/life/share.js');
 
-await test('1. 版本三处一致为 0.52.0，设置页 UI / 默认配置 / 文档标记齐全', async () => {
+await test('1. 版本三处一致为 0.54.0，设置页 UI / 默认配置 / 文档标记齐全', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '0.52.0');
+  assert.equal(pkg.version, '0.54.0');
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(PLUGIN_VERSION, '0.52.0');
+  assert.equal(PLUGIN_VERSION, '0.54.0');
   const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
-  for (const marker of ['"ops", "diag", "deps", "pro", "life", "backup"]', 'id: "life"', '// v0.39.0 效率与记忆', 'const lifeTheme = theme("life"', '效率与记忆', 'lifeTheme', '番茄专注计时', '记忆闪卡', '倒数日 / 纪念日', '数据自动备份与恢复', '重复文件扫描与清理', '临时文件分享']) {
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
+  for (const marker of ['"ops", "diag", "deps", "pro", "life", "mods", "backup"]', 'id: "life"', '// v0.39.0 效率与记忆', 'const lifeTheme = theme("life"', '效率与记忆', 'lifeTheme', '番茄专注计时', '记忆闪卡', '倒数日 / 纪念日', '数据自动备份与恢复', '重复文件扫描与清理', '临时文件分享']) {
     assert.ok(client.includes(marker), `client.js 缺少 ${marker}`);
   }
   assert.ok(client.includes('activeTheme === "diag" ? diagTheme : activeTheme === "deps" ? depsTheme : activeTheme === "pro" ? proTheme : activeTheme === "life" ? lifeTheme'), '设置页应渲染 diagTheme/proTheme/lifeTheme');
-  assert.ok(client.includes('ops: "运维与洞察", diag: "诊断与维护", deps: "运行环境与依赖", pro: "实用增强与远控", life: "效率与记忆", backup: "备份和恢复"'), '搜索标题映射应包含 ops/diag/pro/life');
+  assert.ok(client.includes('ops: "运维与洞察", diag: "诊断与维护", deps: "运行环境与依赖", pro: "实用增强与远控", life: "效率与记忆", mods: "模组与工坊", backup: "备份和恢复"'), '搜索标题映射应包含 ops/diag/pro/life');
   const cfg = readFileSync(new URL('./lib/config.js', import.meta.url), 'utf8');
   assert.ok(cfg.includes('life: Schema.any()'));
   const core = readFileSync(new URL('./lib/extras/core.js', import.meta.url), 'utf8');

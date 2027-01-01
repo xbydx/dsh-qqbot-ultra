@@ -1,0 +1,136 @@
+{
+  "id": "hello-workshop-tab",
+  "name": "星光手账",
+  "version": "1.0.0",
+  "author": "dsh-qqbot-ultra 官方示例",
+  "description": "新增「星光手账」设置页选项卡示例：演示声明式内容块（markdown / notice / kv / setting / link）与模组独立配置项、主题扩展、静态资源读取。",
+  "minPluginVersion": "0.54.0",
+  "license": "MIT",
+  "keywords": [
+    "选项卡",
+    "手账",
+    "配置项",
+    "官方示例"
+  ],
+  "permissions": [
+    "tabs.add",
+    "settings.own",
+    "theme.extend",
+    "assets.read",
+    "storage.own"
+  ],
+  "contributes": {
+    "tabs": [
+      {
+        "id": "journal",
+        "title": "星光手账",
+        "description": "来自 hello-workshop-tab 模组的新增选项卡，全部内容声明式渲染，不执行脚本",
+        "blocks": [
+          {
+            "type": "markdown",
+            "content": "## 欢迎来到星光手账 ✨\n\n这个选项卡是由模组 `contributes.tabs` **声明式新增**的设置页选项卡。\n\n- 下方所有开关、输入框和下拉框都是**模组自己的配置项**\n- 修改后立即保存到模组独立 `settings.json`，不进入核心插件配置，也不影响任何机器人"
+          },
+          {
+            "type": "notice",
+            "text": "试试修改下方「手账签名」，切走再切回来或打开模组详情，值都会保留；撤销 settings.own 权限后输入框会变为只读提示。"
+          },
+          {
+            "type": "kv",
+            "items": [
+              {
+                "label": "所属模组",
+                "value": "hello-workshop-tab v1.0.0"
+              },
+              {
+                "label": "渲染方式",
+                "value": "声明式 React 节点渲染（不使用 innerHTML）"
+              },
+              {
+                "label": "数据隔离",
+                "value": "模组独立目录存储，不触碰多机器人隔离数据"
+              }
+            ]
+          },
+          {
+            "type": "setting",
+            "key": "promptText"
+          },
+          {
+            "type": "setting",
+            "key": "showTips"
+          },
+          {
+            "type": "setting",
+            "key": "moodColor"
+          },
+          {
+            "type": "link",
+            "label": "打开官方模组规范仓库",
+            "url": "https://github.com/xbydx/dsh-qqbot-ultra-skin"
+          }
+        ]
+      }
+    ],
+    "settings": {
+      "title": "星光手账 · 我的偏好",
+      "fields": [
+        {
+          "key": "promptText",
+          "label": "今日手账签名",
+          "type": "string",
+          "default": "今天也要收集一点点星光 ✨",
+          "help": "保存在模组自己的 settings.json 里，可随时修改"
+        },
+        {
+          "key": "showTips",
+          "label": "显示顶部温馨提示",
+          "type": "boolean",
+          "default": true,
+          "help": "开关式布尔配置示例"
+        },
+        {
+          "key": "moodColor",
+          "label": "手账纸色调",
+          "type": "select",
+          "default": "mist",
+          "options": [
+            {
+              "value": "mist",
+              "label": "晨雾蓝"
+            },
+            {
+              "value": "mint",
+              "label": "薄荷青"
+            },
+            {
+              "value": "lavender",
+              "label": "薰衣草紫"
+            }
+          ],
+          "help": "下拉选择配置示例"
+        }
+      ]
+    },
+    "themes": [
+      {
+        "id": "mint-journal",
+        "name": "手账薄荷青",
+        "description": "清新薄荷青主题色板，清爽不刺眼",
+        "vars": {
+          "--imqb-accent-1": "#0F766E",
+          "--imqb-accent-2": "#0D9488",
+          "--imqb-accent-3": "#14B8A6",
+          "--imqb-accent-container": "#E6F6F3",
+          "--imqb-accent-on-container": "#115E59",
+          "--imqb-halo-rgb": "15, 118, 110"
+        }
+      }
+    ],
+    "assets": [
+      {
+        "path": "assets/note.txt",
+        "label": "示例附赠小纸条（纯文本静态资源）"
+      }
+    ]
+  }
+}

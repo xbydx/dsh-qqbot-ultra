@@ -1,0 +1,30 @@
+{
+  "repoName": "dsh-qqbot-ultra-skin",
+  "specFiles": [
+    "README.md",
+    "MOD_SPEC.md",
+    "ICON_SPEC.md",
+    "TABS_SPEC.md",
+    "PERMISSIONS.md",
+    "CONTRIBUTING.md",
+    "mod.schema.json",
+    "LICENSE"
+  ],
+  "builtZips": [
+    {
+      "exampleDir": "hello-workshop-tab",
+      "zipName": "hello-workshop-tab-1.0.0.zip",
+      "id": "hello-workshop-tab",
+      "version": "1.0.0",
+      "bytes": 3062
+    },
+    {
+      "exampleDir": "starry-icon-pack",
+      "zipName": "starry-icon-pack-1.0.0.zip",
+      "id": "starry-icon-pack",
+      "version": "1.0.0",
+      "bytes": 3208
+    }
+  ],
+  "syncedAt": "2027-01-01T07:21:02.634Z"
+}

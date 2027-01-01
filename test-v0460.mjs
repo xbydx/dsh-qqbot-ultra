@@ -13,17 +13,17 @@ console.log('\n== v0.52.0 顶部栏目布局 + 主题与色彩测试 ==');
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 const css = client.slice(client.indexOf('/* ===== v0.47.0'), client.indexOf('\n`;\n\t\tconst PAIRING_CSS'));
 
-await test('1. 版本三处一致为 0.52.0', async () => {
+await test('1. 版本三处一致为 0.54.0', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.52.0');
-  assert.equal(PLUGIN_VERSION, '0.52.0');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.52.0"'));
+  assert.equal(pkg.version, '0.54.0');
+  assert.equal(PLUGIN_VERSION, '0.54.0');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
 });
 
 await test('2. 顶部栏目顺序：接入与绑定 → 主题与色彩 → 用户管理 → 原有栏目顺序不变', async () => {
   const ids = [...client.match(/QQ_THEME_IDS = \[([^\]]+)\]/)[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
-  assert.deepEqual(ids, ['access', 'appearance', 'users', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'assistant', 'email', 'search', 'files', 'video', 'productivity', 'usage', 'pluginhub', 'decoder', 'security', 'memory', 'ops', 'diag', 'deps', 'pro', 'life', 'backup']);
+  assert.deepEqual(ids, ['access', 'appearance', 'users', 'chat', 'model', 'media', 'interact', 'voice', 'sticker', 'enhance', 'assistant', 'email', 'search', 'files', 'video', 'productivity', 'usage', 'pluginhub', 'decoder', 'security', 'memory', 'ops', 'diag', 'deps', 'pro', 'life', 'mods', 'backup']);
   const navBlock = client.slice(client.indexOf('const QQ_THEME_NAV = ['), client.indexOf('];', client.indexOf('const QQ_THEME_NAV = [')));
   assert.ok(navBlock.includes('{ id: "appearance", label: "主题与色彩" }'));
   assert.ok(navBlock.includes('{ id: "access", label: "接入与绑定" }'));

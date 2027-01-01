@@ -1,0 +1,87 @@
+{
+  "id": "my-first-mod",
+  "name": "我的第一个模组",
+  "version": "0.1.0",
+  "author": "在这里填写你的名字",
+  "description": "从官方模板复制改造的模组模板：演示图标、选项卡、配置项、主题与静态资源全部声明式写法。",
+  "minPluginVersion": "0.54.0",
+  "license": "MIT",
+  "permissions": [
+    "icons.override",
+    "tabs.add",
+    "settings.own",
+    "theme.extend",
+    "assets.read",
+    "storage.own"
+  ],
+  "contributes": {
+    "icons": {
+      "bot-avatar": "icons/bot-avatar.svg"
+    },
+    "tabs": [
+      {
+        "id": "home",
+        "title": "模组首页",
+        "description": "模板新增的设置页选项卡",
+        "blocks": [
+          {
+            "type": "markdown",
+            "content": "## 你好，模组玩家！\n\n把 `mod.json` 里的 `id`、`name` 改成你自己的模组信息，然后打包成 zip 导入吧。"
+          },
+          {
+            "type": "setting",
+            "key": "welcomeText"
+          },
+          {
+            "type": "setting",
+            "key": "showExtra"
+          },
+          {
+            "type": "link",
+            "label": "查阅 MOD_SPEC 官方规范",
+            "url": "https://github.com/xbydx/dsh-qqbot-ultra-skin/blob/main/MOD_SPEC.md"
+          }
+        ]
+      }
+    ],
+    "settings": {
+      "title": "模板模组配置",
+      "fields": [
+        {
+          "key": "welcomeText",
+          "label": "欢迎语",
+          "type": "string",
+          "default": "你好，这是模组自己的配置项",
+          "help": "字符串类型示例"
+        },
+        {
+          "key": "showExtra",
+          "label": "显示附加说明",
+          "type": "boolean",
+          "default": true
+        }
+      ]
+    },
+    "themes": [
+      {
+        "id": "ocean-soft",
+        "name": "晴空浅蓝",
+        "description": "清爽的海风浅蓝",
+        "vars": {
+          "--imqb-accent-1": "#0369A1",
+          "--imqb-accent-2": "#0284C7",
+          "--imqb-accent-3": "#0EA5E9",
+          "--imqb-accent-container": "#E0F2FE",
+          "--imqb-accent-on-container": "#075985",
+          "--imqb-halo-rgb": "3, 105, 161"
+        }
+      }
+    ],
+    "assets": [
+      {
+        "path": "assets/sample.txt",
+        "label": "模板示例资源说明"
+      }
+    ]
+  }
+}
