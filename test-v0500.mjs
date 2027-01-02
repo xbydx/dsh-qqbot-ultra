@@ -29,9 +29,9 @@ const lifeSrc = readFileSync(new URL('./lib/extras/life/index.js', import.meta.u
 await test('1. 版本统一为 0.52.0，顶部栏目 26 项且最后一个为「备份和恢复」', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.54.0');
-  assert.equal(PLUGIN_VERSION, '0.54.0');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0";'));
+  assert.equal(pkg.version, '0.56.1');
+  assert.equal(PLUGIN_VERSION, '0.56.1');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1";'));
   const ids = [...client.match(/QQ_THEME_IDS = \[([^\]]+)\]/)[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
   assert.equal(ids.length, 28);
   assert.equal(ids[ids.length - 1], 'backup');

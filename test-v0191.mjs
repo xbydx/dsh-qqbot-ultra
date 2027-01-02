@@ -16,9 +16,9 @@ const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8')
 await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.54.0');
-    assert.equal(PLUGIN_VERSION, '0.54.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
+    assert.equal(pkg.version, '0.56.1');
+    assert.equal(PLUGIN_VERSION, '0.56.1');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1"'));
 });
 
 await test('2. 权限隔离关闭时下方区域应用灰白淡化样式（含过渡与禁用光标）', async () => {

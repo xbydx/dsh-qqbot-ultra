@@ -36,13 +36,13 @@ async function execTool(defs, name, args = {}) {
 
 console.log('\n== v0.36.0 新功能测试 ==');
 
-await test('1. 版本三处一致为 0.54.0，新增文件与设置页 UI 齐全', async () => {
+await test('1. 版本三处一致为 0.56.1，新增文件与设置页 UI 齐全', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
     const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-    assert.equal(pkg.version, '0.54.0');
-    assert.equal(PLUGIN_VERSION, '0.54.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
+    assert.equal(pkg.version, '0.56.1');
+    assert.equal(PLUGIN_VERSION, '0.56.1');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1"'));
     assert.ok(existsSync(new URL('./lib/extras/ops/index.js', import.meta.url)));
     for (const marker of ['const opsTheme = theme("ops"', 'bot_health_report', 'sticker.audit', 'sticker.dedupe', 'drives.search', 'drives.send', 'drives.upload', 'memory.export', 'memory.import', 'jobs.runNow', '按模型统计', '体检完成']) {
         assert.ok(client.includes(marker), `client.js 缺少 ${marker}`);

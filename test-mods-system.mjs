@@ -52,10 +52,10 @@ const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
 
 console.log('\n== v0.54.0 模组体系与模组工坊测试 ==');
 
-await test('1. 版本 0.54.0、模组 RPC 端点已挂载、常量完整', async () => {
+await test('1. 版本 0.56.1、模组 RPC 端点已挂载、常量完整', async () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-    assert.equal(pkg.version, '0.54.0');
-    assert.equal(PLUGIN_VERSION, '0.54.0');
+    assert.equal(pkg.version, '0.56.1');
+    assert.equal(PLUGIN_VERSION, '0.56.1');
     assert.equal(MODS_RPC_ENDPOINT, 'dsh-qqbot/mods');
     const index = readFileSync(join(ROOT, 'lib/index.js'), 'utf8');
     assert.ok(index.includes('createModsRpcHandler') && index.includes('registerPluginRpc(ctx, MODS_RPC_ENDPOINT, createModsRpcHandler({ logger }))'), 'index.js 未注册模组 RPC');

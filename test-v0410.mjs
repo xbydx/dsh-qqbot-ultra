@@ -10,12 +10,12 @@ async function test(name, fn) {
 console.log('\n== v0.52.0 诊断与维护独立主题测试 ==');
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.54.0', async () => {
+await test('1. 版本三处一致为 0.56.1', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.54.0');
-  assert.equal(PLUGIN_VERSION, '0.54.0');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
+  assert.equal(pkg.version, '0.56.1');
+  assert.equal(PLUGIN_VERSION, '0.56.1');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1"'));
 });
 
 await test('2. 诊断与维护是独立栏目主题，位于运维与洞察之后', async () => {

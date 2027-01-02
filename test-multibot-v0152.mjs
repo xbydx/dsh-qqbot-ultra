@@ -328,13 +328,14 @@ await test('设置页所有按机器人区分的 RPC 都带 appId', async () => 
   assert.ok(cl.includes('function MemoryManager({ appId })'));
   assert.ok(cl.includes('function DiagnosticsPanel({ appId })'));
   assert.ok(cl.includes('function PairClaimPanel({ purpose, title, description, hint, enabled = true, onChange, appId })'));
-  assert.ok(cl.includes('createElement)(StickerManager, {') && cl.includes('appId: storageAppId'));
-  assert.ok(cl.includes('appId: storageAppId') && (cl.match(/appId: storageAppId/g) || []).length >= 6, '各子组件均应收到 storageAppId');
-  // Sticker 9 个 RPC 全部包了 withApp
+  assert.ok(cl.includes('createElement)(StickerPanel, {') && cl.includes('appId: storageAppId'), 'StickerPanel 应收到 storageAppId');
+  assert.ok(cl.includes('_stickerH(StickerManager, props)'), 'StickerPanel 应把 appId 等 props 原样透传给 StickerManager');
+  assert.ok(cl.includes('appId: props.appId') && (cl.match(/appId: storageAppId/g) || []).length >= 6, '各子组件均应收到 appId');
+  // Sticker 原有 9 个 RPC + v0.56 新增 4 个只读目录 RPC，全部带 appId（withApp 或 _stickerWithApp）
   const lines = cl.split(/\r?\n/);
   const stickerCalls = lines.filter((l) => l.includes('rpcCall(STICKER_RPC_ENDPOINT'));
-  assert.equal(stickerCalls.length, 9);
-  for (const line of stickerCalls) assert.ok(line.includes('withApp('), `缺少 appId：${line.trim()}`);
+  assert.equal(stickerCalls.length, 13);
+  for (const line of stickerCalls) assert.ok(line.includes('withApp(') || line.includes('_stickerWithApp('), `缺少 appId：${line.trim()}`);
   // 账号配对 RPC 6 个都带 appId
   const accountCalls = lines.filter((l) => l.includes('rpcCall(ACCOUNT_RPC_ENDPOINT'));
   assert.ok(accountCalls.length >= 6);

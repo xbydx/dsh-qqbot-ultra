@@ -20,12 +20,12 @@ const usageTheme = client.slice(client.indexOf('const usageTheme = theme("usage"
 const memoryTheme = client.slice(client.indexOf('const memoryTheme = theme("memory"'), client.indexOf('const staleHostNotice'));
 const repairPanel = client.slice(client.indexOf('function RepairPanel('), client.indexOf('function SegmentedRow'));
 
-await test('1. 版本三处一致为 0.54.0', async () => {
+await test('1. 版本三处一致为 0.56.1', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.54.0');
-    assert.equal(PLUGIN_VERSION, '0.54.0');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.54.0"'));
+    assert.equal(pkg.version, '0.56.1');
+    assert.equal(PLUGIN_VERSION, '0.56.1');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1"'));
 });
 
 await test('2. 不再有重复的「大语言模型」输入框，所有功能模型只在统一模型库出现一次', async () => {
