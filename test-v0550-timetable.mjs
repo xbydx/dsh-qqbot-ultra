@@ -36,13 +36,13 @@ async function execTool(defs, name, args = {}, exec = {}) {
 
 console.log('\n== v0.55.0 课程表多方案测试 ==');
 
-await test('1. 版本 0.56.1 三处一致 + 新增文件/UI 标记齐全 + 无外部 CDN/危险 HTML', async () => {
+await test('1. 版本 0.57.0 三处一致 + 新增文件/UI 标记齐全 + 无外部 CDN/危险 HTML', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '0.56.1');
+  assert.equal(pkg.version, '0.57.0');
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(PLUGIN_VERSION, '0.56.1');
+  assert.equal(PLUGIN_VERSION, '0.57.0');
   const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1";'));
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.57.0";'));
   assert.ok(client.includes('function TtTimeInput'), '缺少课表时间输入组件 TtTimeInput');
   assert.ok(!client.includes('type: "time"'), '不应使用原生 time 控件（12 小时制下会被截断）');
   for (const marker of ['function TimetableSchemesEditor', 'const TIMETABLE_UI_CSS', '"data-timetable-editor": "true"', '"data-tt-scheme-select": "true"', '"data-tt-period-count": "true"', '"data-tt-cell": key', '"data-tt-import-input": "true"', 'ttNormalizeTimetables', 'dsh-qqbot-ultra.timetables']) {

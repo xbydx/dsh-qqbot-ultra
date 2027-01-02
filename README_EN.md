@@ -6,7 +6,7 @@
 
 **A multi-bot QQ plugin for DeepSeek Harness (DSH), deeply enhanced from [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6.**
 
-**Current version: v0.52.0** · Unified model registry · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG & file manager panel / cloud-drive import / top user management with five roles / slash-command drag-and-drop grants / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
+**Current version: v0.57.0** · Unified model registry · Strict multi-bot isolation · 22 granular permissions · Multi-engine TTS · Semantic sticker library · Reminders & subscriptions · Diagnostics & auto-repair · Knowledge-base RAG & file manager panel / cloud-drive import / top user management with five roles / slash-command drag-and-drop grants / daily briefing / scheduled AI jobs / voice dialog mode / office toolbox
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)

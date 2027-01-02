@@ -1,3 +1,16 @@
+# 0.57.0（插件图标 + 插件详情页四组件可独立开关，2027-01-02）
+
+- **插件图标**：`package.json` 的 `icon` 切换为新图标 `assets/icons/qqbot_gemini.svg`——QQ 机器人蓝色轮廓，右上角叠加纯黑色四芒星 Gemini AI 标识（白色底圈分隔，透明底，体积约 1.6KB）。
+- **详情页四组件**：`cordis.patch.yml` 新增 3 个组件行，官方插件详情页「包含的组件」现在列出：
+  1. `im-qqbot`（主进程与网关：QQ 机器人、会话、RPC、设置页）
+  2. `im-qqbot-tasks`（核心常驻后台任务：提醒、订阅、AI 定时任务、简报、主动关怀、群公告、增强合集、运维、解码热文件夹等定时器）
+  3. `im-qqbot-servers`（本地服务端口：临时文件分享 `life/share`、安卓远程控制桥 `pro/remote`）
+  4. `im-qqbot-external`（解码与文件处理子进程：ffmpeg / ffprobe / python / rclone / npm / unzip / tar 等）
+- **可独立开关**：新增 `lib/process/supervisor.js`、`lib/process/{tasks,servers,external}.js` 与各组件 locale 元数据；关掉「核心常驻后台任务」暂停全部受控定时器、重新开启自动恢复；关掉「本地服务端口」立即关闭 HTTP 监听、重新开启自动恢复；关掉「解码与文件处理子进程」立即终止全部活动子进程并阻止新子进程启动、重新开启自动恢复。
+- **停用即全停**：主插件入口在 DSH 内按组件认领状态启动各组；停用整个插件或主组件时，补齐清理生命周期（`hub` 定时器清理、解码投递箱关闭、`bot.stop()` 等待、兜底终止所有活动子进程），避免卸载/更新时残留端口、定时器或子进程。
+- **子进程统一托管**：所有 `node:child_process` 的 spawn/execFile 调用改用 `lib/process/child-processes.js` 包装，并保留 `promisify.custom` 返回值 `{ stdout, stderr }` 兼容。
+- **测试**：新增 `test-v0570-process-groups.mjs`（组件导出与元数据、受控定时器、受控服务、真实 life/share 端口释放与恢复、子进程阻止/终止、启停状态），全量 57 个 `test-*.mjs` 通过。
+
 # 0.56.1（颜文字目录扩充至 490 条，2027-01-02）
 
 - **颜文字扩量**：从 227 条扩充到 **490 条**，仍沿用原 18 个情绪 / 场景分类（每类 22–44 条），每条保留中文标签。

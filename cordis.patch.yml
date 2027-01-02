@@ -25,3 +25,10 @@
         processingTimeoutMs: 1800000
         historyLimit: 10
         debug: false
+    # ── v0.57.0：进程分组组件（详情页「包含的组件」可独立开关） ──
+    - id: im-qqbot-tasks
+      name: 'dsh-qqbot-ultra/process/tasks'
+    - id: im-qqbot-servers
+      name: 'dsh-qqbot-ultra/process/servers'
+    - id: im-qqbot-external
+      name: 'dsh-qqbot-ultra/process/external'

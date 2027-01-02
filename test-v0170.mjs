@@ -413,12 +413,12 @@ await test('15. 批量修复 repair.fix：先诊断再自动修复，返回 afte
     assert.equal(cfg.extras.tts.provider, 'edge');
 });
 
-await test('16. 版本三处一致为 0.56.1', () => {
+await test('16. 版本三处一致为 0.57.0', () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-    assert.equal(pkg.version, '0.56.1');
-    assert.equal(PLUGIN_VERSION, '0.56.1');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1"'));
+    assert.equal(pkg.version, '0.57.0');
+    assert.equal(PLUGIN_VERSION, '0.57.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.57.0"'));
     assert.ok(client.includes('const REPAIR_RPC_ENDPOINT = "dsh-qqbot/repair"'));
     assert.ok(client.includes('const memoryTheme = theme("memory", "长期记忆"'));
     assert.ok(client.includes('const diagTheme = theme("diag", "诊断与维护"'));

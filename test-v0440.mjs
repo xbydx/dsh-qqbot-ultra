@@ -10,12 +10,12 @@ async function test(name, fn) {
 console.log('\n== v0.52.0 提问与审批详细分类测试 ==');
 const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.56.1', async () => {
+await test('1. 版本三处一致为 0.57.0', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.56.1');
-  assert.equal(PLUGIN_VERSION, '0.56.1');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1"'));
+  assert.equal(pkg.version, '0.57.0');
+  assert.equal(PLUGIN_VERSION, '0.57.0');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.57.0"'));
 });
 
 await test('2. 提问与审批按 5 个分区详细分类，顺序固定', async () => {

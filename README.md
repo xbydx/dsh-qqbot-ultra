@@ -6,7 +6,7 @@
 
 **DeepSeek Harness（DSH）的多机器人 QQ 插件，基于 [@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.6 深度增强。**
 
-**当前版本：v0.56.1** · 统一模型库 · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复 · 知识库 RAG 与文件管理面板 / 网盘接入 / 顶部用户管理五角色 / 斜杠指令拖拽授权 / 每日简报 / 定时 AI 任务 / 语音对话模式 / 办公文件工具箱
+**当前版本：v0.57.0** · 统一模型库 · 多机器人严格隔离 · 22 项精细权限 · 多引擎 TTS · 表情包语义库 · 定时提醒与订阅 · 诊断与自动修复 · 知识库 RAG 与文件管理面板 / 网盘接入 / 顶部用户管理五角色 / 斜杠指令拖拽授权 / 每日简报 / 定时 AI 任务 / 语音对话模式 / 办公文件工具箱
 
 [![npm version](https://img.shields.io/npm/v/dsh-qqbot-ultra)](https://www.npmjs.com/package/dsh-qqbot-ultra)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)

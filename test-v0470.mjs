@@ -16,8 +16,8 @@ const css = client.slice(client.indexOf('/* ===== v0.47.0'), client.indexOf('\n`
 await test('1. 版本为 0.52.0 且 v0.47 样式块完整', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.56.1');
-  assert.equal(PLUGIN_VERSION, '0.56.1');
+  assert.equal(pkg.version, '0.57.0');
+  assert.equal(PLUGIN_VERSION, '0.57.0');
   assert.ok(css.length > 20000, 'v0.47 样式块不应为空');
   assert.ok(css.includes('--imqb-font: "Google Sans Text", "Google Sans", "Roboto Flex", "Roboto", "Noto Sans SC"'));
 });

@@ -75,6 +75,8 @@ export declare class SessionManager {
      */
     private resolvePersistedPreset;
     getEffectiveModel(scope: ChatScope, peerId: string): ModelRoute | undefined;
+    /** 将宿主当前生效的模型选择（含 reasoningEffort）同步到已有会话的 agent.model */
+    syncAgentModel(record: { agent?: any; [key: string]: any }): boolean;
     /**
      * 获取指定 peer 的生效 preset（per-peer 覆盖 > config.preset）
      */

@@ -15,9 +15,9 @@ const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8')
 await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.56.1');
-    assert.equal(PLUGIN_VERSION, '0.56.1');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1"'));
+    assert.equal(pkg.version, '0.57.0');
+    assert.equal(PLUGIN_VERSION, '0.57.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.57.0"'));
 });
 
 await test('2. 用户管理模块为独立顶部栏目，使用统一大标题卡片且不再折叠', async () => {

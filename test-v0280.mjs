@@ -23,9 +23,9 @@ function loadRegistryFns() {
 await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.56.1');
-    assert.equal(PLUGIN_VERSION, '0.56.1');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1"'));
+    assert.equal(pkg.version, '0.57.0');
+    assert.equal(PLUGIN_VERSION, '0.57.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.57.0"'));
 });
 
 await test('2. 复现截图场景：删除「当前视觉模型 / 当前表情包管理模型」后不再自动补回', async () => {

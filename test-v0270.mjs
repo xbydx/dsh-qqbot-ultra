@@ -17,9 +17,9 @@ const client = (await import('node:fs')).readFileSync(new URL('./lib/client.js',
 await test('1. 版本三处一致为 0.35.0', async () => {
     const pkg = JSON.parse((await import('node:fs')).readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
     const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-    assert.equal(pkg.version, '0.56.1');
-    assert.equal(PLUGIN_VERSION, '0.56.1');
-    assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1"'));
+    assert.equal(pkg.version, '0.57.0');
+    assert.equal(PLUGIN_VERSION, '0.57.0');
+    assert.ok(client.includes('const PLUGIN_VERSION = "0.57.0"'));
 });
 
 await test('2. 网盘接入统一归入存储区，文件与知识库不再包含网盘子块', async () => {

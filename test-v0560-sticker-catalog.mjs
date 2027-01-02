@@ -14,13 +14,13 @@ const { createStickerRpcHandler } = await import('./lib/host/sticker-rpc.js');
 
 console.log('\n== v0.56.0 表情包分栏（QQ 原生表情包 / emoji / 颜文字）测试 ==');
 
-await test('1. 版本 0.56.1 三处一致 + 新增目录与客户端/宿主标记齐全', async () => {
+await test('1. 版本 0.57.0 三处一致 + 新增目录与客户端/宿主标记齐全', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '0.56.1');
+  assert.equal(pkg.version, '0.57.0');
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(PLUGIN_VERSION, '0.56.1');
+  assert.equal(PLUGIN_VERSION, '0.57.0');
   const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1";'));
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.57.0";'));
   for (const marker of [
     'function StickerPanel', 'function QQFaceCatalog', 'function EmojiCatalog', 'function KaomojiCatalog',
     'QQ 原生表情包', '颜文字', 'data-sticker-tab', '"data-catalog": "qqface"', '"data-catalog": "emoji"', '"data-catalog": "kaomoji"',

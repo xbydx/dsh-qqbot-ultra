@@ -12,12 +12,12 @@ const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8')
 const routes = readFileSync(new URL('./lib/runtime/config-routes.js', import.meta.url), 'utf8');
 const configSrc = readFileSync(new URL('./lib/config.js', import.meta.url), 'utf8');
 
-await test('1. 版本三处一致为 0.56.1', async () => {
+await test('1. 版本三处一致为 0.57.0', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.56.1');
-  assert.equal(PLUGIN_VERSION, '0.56.1');
-  assert.ok(client.includes('const PLUGIN_VERSION = "0.56.1"'));
+  assert.equal(pkg.version, '0.57.0');
+  assert.equal(PLUGIN_VERSION, '0.57.0');
+  assert.ok(client.includes('const PLUGIN_VERSION = "0.57.0"'));
 });
 
 await test('2. 设置页「图片与文件 → 文件发送」包含开关与单轮上限控件', async () => {

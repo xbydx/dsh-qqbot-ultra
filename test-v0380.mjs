@@ -38,7 +38,7 @@ const remote = await import('./lib/extras/pro/remote.js');
 
 await test('1. 版本与设置页 UI / 默认配置齐全', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '0.56.1');
+  assert.equal(pkg.version, '0.57.0');
   const client = readFileSync(new URL('./lib/client.js', import.meta.url), 'utf8');
   for (const marker of ['"ops", "diag", "deps", "pro", "life", "mods", "backup"]', 'id: "pro"', '// v0.38.0 实用增强与安卓远程控制', 'const proTheme = theme("pro"', '实用增强与远控', 'proTheme', '安卓远程控制', '课表 / 日历提醒', '模型故障自动兜底与预算熔断']) {
     assert.ok(client.includes(marker), `client.js 缺少 ${marker}`);

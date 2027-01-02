@@ -25,9 +25,9 @@ const contrast = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la
 await test('1. 版本 0.52.0 三处一致，v0.48 样式块存在且规模完整', async () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const { PLUGIN_VERSION } = await import('./lib/shared/plugin-version.js');
-  assert.equal(pkg.version, '0.56.1');
-  assert.equal(PLUGIN_VERSION, '0.56.1');
-  assert.ok(client.includes('PLUGIN_VERSION = "0.56.1"'));
+  assert.equal(pkg.version, '0.57.0');
+  assert.equal(PLUGIN_VERSION, '0.57.0');
+  assert.ok(client.includes('PLUGIN_VERSION = "0.57.0"'));
   assert.ok(css.length > 20000, 'v0.48 样式块不应过短');
 });
 

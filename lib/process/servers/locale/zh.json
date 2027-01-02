@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "QQBot Ultra · 本地服务端口",
+    "description": "临时文件分享站（life/share）与安卓远程控制桥（pro/remote）两个本地 HTTP 服务。关闭后释放监听端口，重新开启自动恢复监听。"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "QQBot Ultra · 解码与文件处理子进程",
+    "description": "ffmpeg / ffprobe / Python / rclone / 网盘 CLI / npm / unzip / tar 等按需子进程，以及解码器热文件夹监视。关闭后立即终止全部活动子进程并阻止新子进程启动。"
+  }
+}
